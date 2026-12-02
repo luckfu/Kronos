@@ -1,0 +1,425 @@
+{
+  "schema_version": 1,
+  "vault_slug": "kronos-w2w5-frozen-weights-vault",
+  "cutoff_date": "2026-07-02",
+  "leak_free_guarantee": "Contains only pre-2026-07-02 frozen weights, trees, PCA projections, and selection metadata; zero OOS CSVs or 2026-07-17+ files.",
+  "file_count": 69,
+  "total_bytes": 122982255,
+  "total_mb": 117.285,
+  "files": [
+    {
+      "vault_relpath": "v1/head_val_alpha1e4.npy",
+      "source_relpath": "deploy/oracle-kronos/head_val_alpha1e4.npy",
+      "bytes": 2176,
+      "sha256": "5b372471215668ff45238cc086521865c8f8244e4a6761794a62bd7df1a89722"
+    },
+    {
+      "vault_relpath": "g25/g25_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g25_out/g25_heads.npz",
+      "bytes": 123342,
+      "sha256": "d1441a0597c2c31fc57974a8b57caa1da424aa6749d82ed911f6dd6c1e400813"
+    },
+    {
+      "vault_relpath": "g25/g25_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g25_out/g25_summary.json",
+      "bytes": 15579,
+      "sha256": "dd7b907c2120beecd30768483a8dc5e036253621b2d4a345e0ce4772758143af"
+    },
+    {
+      "vault_relpath": "g26/g26_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g26_out/g26_heads.npz",
+      "bytes": 133094,
+      "sha256": "0aeca2c36b0c33d1573c008fe92328de0a9c58c7f05cc1cdbc0c2ddf85c5834d"
+    },
+    {
+      "vault_relpath": "g26/g26_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g26_out/g26_summary.json",
+      "bytes": 22694,
+      "sha256": "05fec4b8398b053ca486b199e4db824a26ca0ff6169ea7e59830de5ca9cc8782"
+    },
+    {
+      "vault_relpath": "g27/g27_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g27_out/g27_heads.npz",
+      "bytes": 1418432,
+      "sha256": "60fb90cb4735ee232bdcddcd4ea607da8be2a255344a7f0747c7280441632ce7"
+    },
+    {
+      "vault_relpath": "g27/g27_lgbm.txt",
+      "source_relpath": "scratch/gpu_alpha_g27_out/g27_lgbm.txt",
+      "bytes": 36706,
+      "sha256": "945e44678d51eeaaef07fe85c97cc5548c1828acc7ca8252ddae1157dbc2e8e8"
+    },
+    {
+      "vault_relpath": "g27/g27_models.pt",
+      "source_relpath": "scratch/gpu_alpha_g27_out/g27_models.pt",
+      "bytes": 653574,
+      "sha256": "216ed9578266aebd06bbab9c7b98ec2a192c9621ac03bf9a59774c1dbc71dbc3"
+    },
+    {
+      "vault_relpath": "g27/g27_score_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g27_out/g27_score_summary.json",
+      "bytes": 700,
+      "sha256": "632b51500525cdc75961ff0f9cb2999bd018b21efe32294a0f2b9b6b35b60ffe"
+    },
+    {
+      "vault_relpath": "g28/g28_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g28_out/g28_heads.npz",
+      "bytes": 42652,
+      "sha256": "76f2522b6d1ad05cb666bee945dab67f5e2ea19b041cd68a42af2e8b54596a3f"
+    },
+    {
+      "vault_relpath": "g28/g28_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g28_out/g28_summary.json",
+      "bytes": 5753,
+      "sha256": "666c60ffdfaa637c00faf0bb8c912bc6921d24e4b5b84d5f65beb8645a550edf"
+    },
+    {
+      "vault_relpath": "g29/g29_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g29_out/g29_heads.npz",
+      "bytes": 221724,
+      "sha256": "b62d10697004cce14b7c19a8abed0ca3bf200a869d34cdea5102e68df9cd233d"
+    },
+    {
+      "vault_relpath": "g29/g29_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g29_out/g29_summary.json",
+      "bytes": 19219,
+      "sha256": "ce76bdab4ecf063424af4b1a354a4a71e72186126616b0099edf94e31979a7c1"
+    },
+    {
+      "vault_relpath": "g30/g30_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g30_out/g30_heads.npz",
+      "bytes": 1894324,
+      "sha256": "0082de18c0a27bf7fd348d5949a2f87968d990acd60a746a4df4addafd9d8c6a"
+    },
+    {
+      "vault_relpath": "g30/g30_lgbm_multi.txt",
+      "source_relpath": "scratch/gpu_alpha_g30_out/g30_lgbm_multi.txt",
+      "bytes": 30612,
+      "sha256": "b9865a534d679881cf10af0f322d88e26ef0eda8787bb7b0d6e183da1408f5e3"
+    },
+    {
+      "vault_relpath": "g30/g30_lgbm_ret5.txt",
+      "source_relpath": "scratch/gpu_alpha_g30_out/g30_lgbm_ret5.txt",
+      "bytes": 48889,
+      "sha256": "d50d3e55b6cb74a7f5f2ad7118cefed11d41671ddcf93ff3590ee27803809ca2"
+    },
+    {
+      "vault_relpath": "g30/g30_models.pt",
+      "source_relpath": "scratch/gpu_alpha_g30_out/g30_models.pt",
+      "bytes": 1940768,
+      "sha256": "f8ffb2e9be84f9159686d5ee4de5124fa6681f73b189acd8f85254fa12d70e13"
+    },
+    {
+      "vault_relpath": "g30/g30_score_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g30_out/g30_score_summary.json",
+      "bytes": 432,
+      "sha256": "77c0f050d12b1f4b6886ef22ee657ea70b7aa3417e6225b25b3f43ba3a796f25"
+    },
+    {
+      "vault_relpath": "g31/g31_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g31_out/g31_heads.npz",
+      "bytes": 340258,
+      "sha256": "c6ff3b0e64789718872eaa8d0ba273ff03f15b2186a5601b08f0ddbeb12f68af"
+    },
+    {
+      "vault_relpath": "g31/g31_mini_l30_ft_best_top.pt",
+      "source_relpath": "scratch/gpu_alpha_g31_out/g31_mini_l30_ft_best_top.pt",
+      "bytes": 2645179,
+      "sha256": "14560dc04a1bc201b77a582a345c3d8b8750c36427e4db973e2fd42c5bd13649"
+    },
+    {
+      "vault_relpath": "g31/g31_mini_l45_ft_best_top.pt",
+      "source_relpath": "scratch/gpu_alpha_g31_out/g31_mini_l45_ft_best_top.pt",
+      "bytes": 2645179,
+      "sha256": "b0e6356d504d475b84c5375d47478e19f233720b1fe173cb2d2a6165403479a3"
+    },
+    {
+      "vault_relpath": "g31/g31_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g31_out/g31_summary.json",
+      "bytes": 7196,
+      "sha256": "bd7fbba4636a43ce5e2d1b038847e6b4318dfa875efcc138261f3532ce5c0e17"
+    },
+    {
+      "vault_relpath": "g32/g32_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g32_out/g32_summary.json",
+      "bytes": 633,
+      "sha256": "9685aafc96ef1fa0221802082c6de62aadb8f5c233083d7db99ce6790437abe4"
+    },
+    {
+      "vault_relpath": "g33/g33_base_l45_ft_best_top.pt",
+      "source_relpath": "scratch/gpu_alpha_g33_out/g33_base_l45_ft_best_top.pt",
+      "bytes": 31575355,
+      "sha256": "f94bf535d33d0de3921b0fe0ac20125c5c48b3664fb23aa531dcf4c179c82688"
+    },
+    {
+      "vault_relpath": "g33/g33_base_l52_ft_best_top.pt",
+      "source_relpath": "scratch/gpu_alpha_g33_out/g33_base_l52_ft_best_top.pt",
+      "bytes": 31575355,
+      "sha256": "0aa7bc8fbffb610048aa6c9b38137d9ae9834f8b38bc5fcbdd5c06e3b0eede60"
+    },
+    {
+      "vault_relpath": "g33/g33_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g33_out/g33_heads.npz",
+      "bytes": 354522,
+      "sha256": "c896c1a015651a0dadfa52e919f10d4a04b08319299fb84f1cba4ed8de370162"
+    },
+    {
+      "vault_relpath": "g33/g33_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g33_out/g33_summary.json",
+      "bytes": 5288,
+      "sha256": "977650b18e3e31b5d9acfbe1d527783c07dd73a083e5bda567e0e3dae07b561b"
+    },
+    {
+      "vault_relpath": "g34/g34_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g34_out/g34_heads.npz",
+      "bytes": 81716,
+      "sha256": "1efa38460dce99e7b8a860b4761ed541c06327194fd1101acff3b86ae1633d4a"
+    },
+    {
+      "vault_relpath": "g34/g34_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g34_out/g34_summary.json",
+      "bytes": 3038,
+      "sha256": "ae56f9475b37397ced6627055ca023eaf3e81ca6f2e8cf357b7d99c09546a65b"
+    },
+    {
+      "vault_relpath": "g35/g35_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g35_out/g35_heads.npz",
+      "bytes": 1911354,
+      "sha256": "7fb936236e9916417bf6c858b7811ab08248725b4a340a41a7278dde46062444"
+    },
+    {
+      "vault_relpath": "g35/g35_lgbm_cvar.txt",
+      "source_relpath": "scratch/gpu_alpha_g35_out/g35_lgbm_cvar.txt",
+      "bytes": 67336,
+      "sha256": "c6206ebcf51ecaa6d0ef3d2df2dbddba0979a65e01d02734ee261ba7a636e494"
+    },
+    {
+      "vault_relpath": "g35/g35_lgbm_nowhipsaw.txt",
+      "source_relpath": "scratch/gpu_alpha_g35_out/g35_lgbm_nowhipsaw.txt",
+      "bytes": 37463,
+      "sha256": "21f69d3cbfdbc7b87b9b7f72868c616578eec5c9d7311f01ec553b1757417f05"
+    },
+    {
+      "vault_relpath": "g35/g35_models.pt",
+      "source_relpath": "scratch/gpu_alpha_g35_out/g35_models.pt",
+      "bytes": 960277,
+      "sha256": "1cff09a6b5cc0630d258694a64d08347e9f82f2f25d6d242a4759673795a1952"
+    },
+    {
+      "vault_relpath": "g35/g35_score_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g35_out/g35_score_summary.json",
+      "bytes": 599,
+      "sha256": "ea9050e6d97e8e8332d4e4904a0548a85e49db7b19180e5e4175d512fa903023"
+    },
+    {
+      "vault_relpath": "g35/g35_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g35_out/g35_summary.json",
+      "bytes": 3703,
+      "sha256": "113098725958dc6861daf479459aaa2c60bbf70f7e64656b4f43beed6c906714"
+    },
+    {
+      "vault_relpath": "g36/g36_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g36_out/g36_heads.npz",
+      "bytes": 1848896,
+      "sha256": "42ed8a8f5ab2e2cda0a5e7496092c640a5632d9b8b37a7da934e11912f9eaf0a"
+    },
+    {
+      "vault_relpath": "g36/g36_lambdarank_multi.txt",
+      "source_relpath": "scratch/gpu_alpha_g36_out/g36_lambdarank_multi.txt",
+      "bytes": 102844,
+      "sha256": "2770b89a5b92e65cc4d16c46f917080bf4cb8866c5f09d7768b2a2ced94c4a7a"
+    },
+    {
+      "vault_relpath": "g36/g36_lambdarank_r10.txt",
+      "source_relpath": "scratch/gpu_alpha_g36_out/g36_lambdarank_r10.txt",
+      "bytes": 137224,
+      "sha256": "72e3a55f7a6e2e7186e552d08eaffbd19f520cfa62230de3523e778db3d30e75"
+    },
+    {
+      "vault_relpath": "g36/g36_models.pt",
+      "source_relpath": "scratch/gpu_alpha_g36_out/g36_models.pt",
+      "bytes": 1017219,
+      "sha256": "6ac02f40c3fe1deec532438cc427dfad10096e66cd9d84e0a91d981941f04f6b"
+    },
+    {
+      "vault_relpath": "g36/g36_score_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g36_out/g36_score_summary.json",
+      "bytes": 297,
+      "sha256": "c0aa7d30dbf885da47dcafcaf9b8caae4218d0188422b32a1c6310b3ccd41c73"
+    },
+    {
+      "vault_relpath": "g36/g36_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g36_out/g36_summary.json",
+      "bytes": 3497,
+      "sha256": "6d7a342eba2e0e5ca0aad48080026f1671e76746371727f193c090cf5f84f779"
+    },
+    {
+      "vault_relpath": "g37/g37_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g37_out/g37_heads.npz",
+      "bytes": 2003230,
+      "sha256": "8f375e3e1177175060a54a8d23891e2c5be79500367ca153700356e3edbc02a1"
+    },
+    {
+      "vault_relpath": "g37/g37_lgbm_c2only.txt",
+      "source_relpath": "scratch/gpu_alpha_g37_out/g37_lgbm_c2only.txt",
+      "bytes": 15146,
+      "sha256": "a36e4b05d24816b4160cbfaa85994e248ac4f06faadf6815b19a457f0e9614e7"
+    },
+    {
+      "vault_relpath": "g37/g37_lgbm_minic2.txt",
+      "source_relpath": "scratch/gpu_alpha_g37_out/g37_lgbm_minic2.txt",
+      "bytes": 16151,
+      "sha256": "1fd064e2fd9bd27e1f050598f4cac8e04774a7860a4ec5064ee3f92eff74a11d"
+    },
+    {
+      "vault_relpath": "g37/g37_models.pt",
+      "source_relpath": "scratch/gpu_alpha_g37_out/g37_models.pt",
+      "bytes": 1487861,
+      "sha256": "ccb087d4bbe67f98cf0780aa238a0b099ac8b524221f8ee9c52d3fdd2ac44e54"
+    },
+    {
+      "vault_relpath": "g37/g37_score_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g37_out/g37_score_summary.json",
+      "bytes": 345,
+      "sha256": "122e49a128457db012df7443ced7ac0c558caa5e2130c1453e95e98f3f90d126"
+    },
+    {
+      "vault_relpath": "g37/g37_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g37_out/g37_summary.json",
+      "bytes": 3662,
+      "sha256": "33a0618fa7193458732333aaf37be18d99d2be97952409069a41464937a2e866"
+    },
+    {
+      "vault_relpath": "g38/g38_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g38_out/g38_heads.npz",
+      "bytes": 1506810,
+      "sha256": "ecc25bf53c43885015eb368921b809a52aeff8ad6cf9b7b4f4942dc6a5c870f7"
+    },
+    {
+      "vault_relpath": "g38/g38_lgbm_cont.txt",
+      "source_relpath": "scratch/gpu_alpha_g38_out/g38_lgbm_cont.txt",
+      "bytes": 63894,
+      "sha256": "45c5d8c0e5635ce2dc76f1d3f6abb312779d442983146587839350df2eb36954"
+    },
+    {
+      "vault_relpath": "g38/g38_lgbm_r10.txt",
+      "source_relpath": "scratch/gpu_alpha_g38_out/g38_lgbm_r10.txt",
+      "bytes": 48592,
+      "sha256": "8ea4f2ee02fd3c1308755f0e13939ce2357545dceb0c4c5b0c37e7419ae4342f"
+    },
+    {
+      "vault_relpath": "g38/g38_models.pt",
+      "source_relpath": "scratch/gpu_alpha_g38_out/g38_models.pt",
+      "bytes": 398773,
+      "sha256": "aa25bb411f59e3dae3370d958467a7b52974597a504125e3ba1e0b53f7200fba"
+    },
+    {
+      "vault_relpath": "g38/g38_score_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g38_out/g38_score_summary.json",
+      "bytes": 314,
+      "sha256": "7d6bd1a3aeb6758a2374109d9585ad186f189a0f380de50b0ca1583713eca097"
+    },
+    {
+      "vault_relpath": "g38/g38_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g38_out/g38_summary.json",
+      "bytes": 6106,
+      "sha256": "7cad99869662e695c5c1c6719a78c4013b3cc377b84aebbd5cbf0a2d779ea1ee"
+    },
+    {
+      "vault_relpath": "g39/g39_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g39_out/g39_heads.npz",
+      "bytes": 1755796,
+      "sha256": "b602144a142e629b361bf9fcb1236433cb4a70b25e720970a05b945d734be17f"
+    },
+    {
+      "vault_relpath": "g39/g39_lgbm_c2only_cvar.txt",
+      "source_relpath": "scratch/gpu_alpha_g39_out/g39_lgbm_c2only_cvar.txt",
+      "bytes": 16784,
+      "sha256": "b8143a7d4fb04ba9bfb442c9c117d072830a54c6077de6bc43715c90d5bef786"
+    },
+    {
+      "vault_relpath": "g39/g39_lgbm_c2only_fwd.txt",
+      "source_relpath": "scratch/gpu_alpha_g39_out/g39_lgbm_c2only_fwd.txt",
+      "bytes": 15270,
+      "sha256": "6fdf1a631667126c48717a13648913c95d70a2eb2f0e680b5e0b3a3a3cdc97e5"
+    },
+    {
+      "vault_relpath": "g39/g39_lgbm_minic2_cvar.txt",
+      "source_relpath": "scratch/gpu_alpha_g39_out/g39_lgbm_minic2_cvar.txt",
+      "bytes": 16031,
+      "sha256": "9aa2d14ac84cfb7bbb4d3911cf10976aefe6879c5dc86c2512cb8ab5932b4071"
+    },
+    {
+      "vault_relpath": "g39/g39_lgbm_minic2_fwd.txt",
+      "source_relpath": "scratch/gpu_alpha_g39_out/g39_lgbm_minic2_fwd.txt",
+      "bytes": 14578,
+      "sha256": "de504a35a7c98974d94ac0fd085fc1f1b06458e4f28c584e7a94529c0eb359ef"
+    },
+    {
+      "vault_relpath": "g39/g39_models.pt",
+      "source_relpath": "scratch/gpu_alpha_g39_out/g39_models.pt",
+      "bytes": 1533321,
+      "sha256": "f5bba6ec33b8799f7e2e8d457f158dc83d0f790633ace29bf6d801d7ef1eadb6"
+    },
+    {
+      "vault_relpath": "g39/g39_selection_partial.json",
+      "source_relpath": "scratch/gpu_alpha_g39_out/g39_selection_partial.json",
+      "bytes": 1990,
+      "sha256": "8da10358405d02e4fb54dee4a0087b3f9eec028ad62f44f76853629144e7ccd1"
+    },
+    {
+      "vault_relpath": "g39/g39_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g39_out/g39_summary.json",
+      "bytes": 2016,
+      "sha256": "47040ec994b1565f5acb1d1364a815315ac20f7e7b2698aab1a0866d3ba55a81"
+    },
+    {
+      "vault_relpath": "g40/ft_mini_l30_top.pt",
+      "source_relpath": "scratch/gpu_alpha_g40_out/ft_mini_l30_top.pt",
+      "bytes": 7390127,
+      "sha256": "810b05d209134859b2711c9e8d4c01c19d3fe2b1b2fbca2d37db56d077d06a63"
+    },
+    {
+      "vault_relpath": "g40/ft_mini_l45_top.pt",
+      "source_relpath": "scratch/gpu_alpha_g40_out/ft_mini_l45_top.pt",
+      "bytes": 7390127,
+      "sha256": "91be429d7333c511dbc3fc3f706d98649627da10494df793ba0fd5909eaa2591"
+    },
+    {
+      "vault_relpath": "g40/g40_heads.npz",
+      "source_relpath": "scratch/gpu_alpha_g40_out/g40_heads.npz",
+      "bytes": 1285080,
+      "sha256": "7198551f6e45814a2b6b7aa2b87e76d46b7cc6c53e4c46eafe59029c3c78ae8a"
+    },
+    {
+      "vault_relpath": "g40/g40_lgbm_cvar10.txt",
+      "source_relpath": "scratch/gpu_alpha_g40_out/g40_lgbm_cvar10.txt",
+      "bytes": 56212,
+      "sha256": "57a594fb2209e6cb2daf0b4654937dd376d6b2a0a68bcdcd0d6727b0fbaabd22"
+    },
+    {
+      "vault_relpath": "g40/g40_lgbm_fwd5_10.txt",
+      "source_relpath": "scratch/gpu_alpha_g40_out/g40_lgbm_fwd5_10.txt",
+      "bytes": 103266,
+      "sha256": "4d8e7fa6f052606b27fab3f474608f78b15619dc1edb1c0bcfcfcc45e81f12d4"
+    },
+    {
+      "vault_relpath": "g40/g40_models.pt",
+      "source_relpath": "scratch/gpu_alpha_g40_out/g40_models.pt",
+      "bytes": 15906226,
+      "sha256": "42e5502bd2154c99faacc0a498b4fc0413dee58bd0bab96183b1fd519dd05aaa"
+    },
+    {
+      "vault_relpath": "g40/g40_selection_partial.json",
+      "source_relpath": "scratch/gpu_alpha_g40_out/g40_selection_partial.json",
+      "bytes": 4712,
+      "sha256": "e542669c97b62ed99a8f7dfcea74158fb606ff7d8ed67bd51824a325db295c98"
+    },
+    {
+      "vault_relpath": "g40/g40_summary.json",
+      "source_relpath": "scratch/gpu_alpha_g40_out/g40_summary.json",
+      "bytes": 4737,
+      "sha256": "4fee61247d345f3e1488149a813d1096c9ec181285de344b9b8904f42c9b9df6"
+    }
+  ]
+}
