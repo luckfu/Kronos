@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Standalone Shadow Runner & Offline Parity Verifier for Dual-Core V2.
+"""Standalone Shadow Runner, Endpoint Parity Verifier & Offline Verifier for Dual-Core V2 / V2.1.
 
-Writes strictly to `<output-root>/<asof>/v2_dual_core/` and NEVER reads or writes
-V1 `full_market/` directories or sealed 2026-10-24+ predictions in offline parity mode.
+Writes strictly to `<output-root>/<asof>/v2_dual_core/`, NEVER writes to `full_market/`,
+and enforces strict zero-peek guards against historical sealed windows (`2026-10-24 .. 2026-12-01`
+in live mode unless explicitly overridden; `> 2026-10-23` in offline parity mode).
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
+import shutil
 import sys
 from datetime import date
 from pathlib import Path
@@ -18,14 +21,28 @@ import numpy as np
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-for _p in (REPO_ROOT, REPO_ROOT / "deploy" / "oracle-kronos"):
+for _p in (REPO_ROOT, REPO_ROOT / "deploy" / "oracle-kronos", REPO_ROOT / "finetune" / "gpu_alpha"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from serverless.dual_core_v2 import DualCoreEngineV2, SCHEMA_VERSION, V2_ENSEMBLES  # noqa: E402
+from serverless.dual_core_v2 import (  # noqa: E402
+    DualCoreEngineV2,
+    PROFILE_DIMS,
+    SCHEMA_VERSION,
+    V2_ENSEMBLES,
+    extract_36d_microstructure_batch,
+    rank_pct_average,
+    standardize_1d,
+    zscore_cross_section,
+)
 
 OFFLINE_SEALED_CUTOFF = "2026-10-23"
-DEFAULT_V2_URL = os.getenv("KRONOS_V2_INFERENCE_URL", "")
+HISTORICAL_SEALED_START = "2026-10-24"
+HISTORICAL_SEALED_END = "2026-12-01"
+
+DEFAULT_ENV_PATH = Path(os.getenv("KRONOS_ENV_FILE", "/home/opc/.kronos.env"))
+DEFAULT_VAULT_DIR = REPO_ROOT / "scratch" / "frozen_weights_vault_w2w5"
+DEFAULT_G42_HEADS = REPO_ROOT / "scratch" / "gpu_alpha_g42_out" / "g42_heads.npz"
 DEFAULT_OUT_ROOT = REPO_ROOT / "scratch" / "shadow_v2_drill"
 
 OFFLINE_PILLAR_FILES: dict[str, tuple[str, list[str]]] = {
@@ -50,6 +67,53 @@ OFFLINE_PILLAR_FILES: dict[str, tuple[str, list[str]]] = {
     ),
 }
 
+G39_MC2_ANCHORS = [
+    "c2_cvar",
+    "c2_nowhipsaw",
+    "c2_fwd5_10",
+    "c2_crashentry",
+    "mini_cvar",
+    "mc2_cvar",
+    "mc2_fwd5_10",
+    "mc2_liqcvar",
+]
+G39_SL_C2 = slice(0, 5130)
+G39_SL_MINI = slice(5130, 7188)
+G39_SL_MC2 = slice(0, 7188)
+
+G40_ANCHORS = [
+    "ftmini_cvar",
+    "ftmini_fwd5_10",
+    "ftmini_nowhipsaw",
+    "joint_cvar",
+    "joint_nowhipsaw",
+    "joint_fwd5_10",
+    "joint_crashentry",
+    "joint_liqcvar",
+]
+G40_SL_FTM = slice(0, 2324)
+G40_SL_C2 = slice(2324, 5918)
+G40_SL_ALL = slice(0, 5918)
+
+
+def load_kronos_env(env_path: Path = DEFAULT_ENV_PATH) -> None:
+    """Silently load missing environment variables from `.kronos.env` without echoing secrets."""
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].strip()
+        if "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip("'\"")
+        if k and v and not os.getenv(k):
+            os.environ[k] = v
+
 
 def resolve_v2_output_dir(output_root: Path, asof_str: str) -> Path:
     """Resolve strictly `<output_root>/<asof>/v2_dual_core`, refusing `full_market`."""
@@ -58,6 +122,16 @@ def resolve_v2_output_dir(output_root: Path, asof_str: str) -> Path:
         raise RuntimeError(f"Refusing invalid V2 shadow directory: {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
     return out_dir
+
+
+def decode_fp16_b64_matrix(b64_str: str, n_rows: int, dim: int) -> np.ndarray:
+    """Decode base64-encoded fp16 C-order byte buffer into float32 `[n_rows, dim]`."""
+    raw_bytes = base64.b64decode(b64_str)
+    arr = np.frombuffer(raw_bytes, dtype=np.float16)
+    expected = int(n_rows) * int(dim)
+    if arr.size != expected:
+        raise ValueError(f"Decoded fp16 buffer size {arr.size} != expected {expected}")
+    return arr.reshape((int(n_rows), int(dim))).astype(np.float32)
 
 
 def run_offline_parity_check(
@@ -90,12 +164,8 @@ def run_offline_parity_check(
         for c in cols:
             pillar_vecs[c] = merged[c].to_numpy(dtype=np.float64)
 
-    # Recompute exact reference via pandas pct-rank & compare against DualCoreEngineV2
     v2_fused = DualCoreEngineV2.score_cross_section(pillar_vecs, V2_ENSEMBLES)
-    ref_ranks = {
-        f"r_{c}": merged[c].rank(pct=True, method="average").to_numpy(dtype=np.float64)
-        for c in pillar_vecs
-    }
+    ref_ranks = {f"r_{c}": merged[c].rank(pct=True, method="average").to_numpy(dtype=np.float64) for c in pillar_vecs}
 
     parity_stats: dict[str, dict[str, float]] = {}
     for ens_name, members in V2_ENSEMBLES.items():
@@ -120,111 +190,638 @@ def run_offline_parity_check(
     return report
 
 
+def run_online_endpoint_verification(
+    inference_url: str,
+    *,
+    vault_dir: Path = DEFAULT_VAULT_DIR,
+    request_timeout: int = 240,
+) -> dict[str, Any]:
+    """Verify live Modal V2 endpoint health, fp16_b64 encoding, determinism, and rank parity."""
+    import requests
+
+    load_kronos_env()
+    if not inference_url:
+        raise RuntimeError("--inference-url or KRONOS_V2_INFERENCE_URL is required")
+
+    session = requests.Session()
+    api_key = os.getenv("KRONOS_API_KEY", "").strip()
+    if api_key:
+        session.headers["Authorization"] = f"Bearer {api_key}"
+
+    base = inference_url.rstrip("/")
+    health_resp = session.get(f"{base}/health", timeout=60)
+    health_resp.raise_for_status()
+    health = health_resp.json()
+    if health.get("status") != "ok" or not health.get("zero_base_pts"):
+        raise RuntimeError(f"Unexpected V2 health payload: {health}")
+    if "v21_micro36" not in health.get("supported_profiles", []):
+        raise RuntimeError(f"V2.1 profile missing from /health: {health}")
+
+    rng = np.random.default_rng(20261203)
+    n_items = 16
+    items = []
+    raw_local = np.empty((n_items, 120, 6), dtype=np.float32)
+    for idx in range(n_items):
+        px = 10.0 + idx * 0.5
+        hist = []
+        for t in range(120):
+            r = float(rng.normal(0.0, 0.015))
+            o = px
+            c = max(0.5, o * (1.0 + r))
+            h = max(o, c) * (1.0 + abs(float(rng.normal(0.0, 0.006))))
+            lo = min(o, c) * max(0.5, 1.0 - abs(float(rng.normal(0.0, 0.006))))
+            v = float(1e6 + rng.uniform(0, 5e5))
+            amt = float(v * c)
+            raw_local[idx, t] = [o, h, lo, c, v, amt]
+            hist.append({
+                "timestamp": f"2026-10-{(t % 28) + 1:02d}",
+                "open": o,
+                "high": h,
+                "low": lo,
+                "close": c,
+                "volume": v,
+                "amount": amt,
+            })
+            px = c
+        items.append({
+            "id": f"SYNTH_{idx:03d}",
+            "asof_date": "2026-12-02",
+            "sector_id": idx % 20,
+            "size_percentile": float((idx + 1) / (n_items + 1)),
+            "c2_pred_d10": float(rng.normal(0.0, 0.02)),
+            "history": hist,
+        })
+
+    payload = {
+        "items": items,
+        "profiles": ["g39_compact", "g40_ftmini", "v21_micro36"],
+        "zscore_batch": False,
+        "return_features_fp16_b64": True,
+        "compute_cross_section_fusion": True,
+    }
+    r1 = session.post(f"{base}/predict-v2-batch", json=payload, timeout=request_timeout)
+    r1.raise_for_status()
+    b1 = r1.json()
+    r2 = session.post(f"{base}/predict-v2-batch", json=payload, timeout=request_timeout)
+    r2.raise_for_status()
+    b2 = r2.json()
+
+    b64_1 = b1["batch_features_fp16_b64"]
+    b64_2 = b2["batch_features_fp16_b64"]
+    m39_1 = decode_fp16_b64_matrix(b64_1["g39_compact"], n_items, PROFILE_DIMS["g39_compact"])
+    m39_2 = decode_fp16_b64_matrix(b64_2["g39_compact"], n_items, PROFILE_DIMS["g39_compact"])
+    m40_1 = decode_fp16_b64_matrix(b64_1["g40_ftmini"], n_items, PROFILE_DIMS["g40_ftmini"])
+    mmic_1 = decode_fp16_b64_matrix(b64_1["v21_micro36"], n_items, PROFILE_DIMS["v21_micro36"])
+
+    # Compare decoded G39/G40 linear heads against Modal's own server-side pillar_scores (fp16 quantization tolerance)
+    d39 = np.load(vault_dir / "g39" / "g39_heads.npz")
+    d40 = np.load(vault_dir / "g40" / "g40_heads.npz")
+    x39_z = zscore_cross_section(m39_1)
+    x40_z = zscore_cross_section(m40_1)
+    loc_g39_fwd = standardize_1d(x39_z @ d39["mc2_fwd5_10"])
+    srv_g39_fwd = np.asarray([it["pillar_scores"]["p_g39_minic2_ridge_fwd5_10"] for it in b1["results"]], dtype=np.float64)
+    loc_g40_nw = standardize_1d(x40_z @ d40["joint_nowhipsaw"])
+    srv_g40_nw = np.asarray([it["pillar_scores"]["p_g40_joint_ridge_nowhipsaw"] for it in b1["results"]], dtype=np.float64)
+
+    loc_mic = extract_36d_microstructure_batch(raw_local, normalize=False).astype(np.float16).astype(np.float32)
+    mic_max_diff = float(np.max(np.abs(mmic_1 - loc_mic)))
+    g39_det_diff = float(np.max(np.abs(m39_1 - m39_2)))
+    g39_head_diff = float(np.max(np.abs(loc_g39_fwd - srv_g39_fwd)))
+    g40_head_diff = float(np.max(np.abs(loc_g40_nw - srv_g40_nw)))
+
+    if mic_max_diff > 1e-2 or g39_det_diff > 0.0 or g39_head_diff > 1e-2 or g40_head_diff > 1e-2:
+        raise AssertionError(
+            f"Online endpoint parity failed: mic={mic_max_diff}, det={g39_det_diff}, g39_hd={g39_head_diff}, g40_hd={g40_head_diff}"
+        )
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "mode": "online_endpoint_verification",
+        "health": health,
+        "determinism_max_abs_diff": g39_det_diff,
+        "v21_micro36_fp16_max_abs_diff": mic_max_diff,
+        "g39_ridge_fp16_max_abs_diff": g39_head_diff,
+        "g40_ridge_fp16_max_abs_diff": g40_head_diff,
+        "verified": True,
+    }
+
+
+def _fetch_causal_breadth_series(conn, asof_d: date, lookback_days: int = 55) -> pd.Series:
+    """Compute strictly `date <= asof_d` equal-weight MA20 breadth series from PostgreSQL."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            WITH recent_dates AS (
+                SELECT DISTINCT date
+                FROM public.ashare_daily_k
+                WHERE date <= %s
+                ORDER BY date DESC
+                LIMIT %s
+            ),
+            base AS (
+                SELECT k.code, k.date, k.trade_status, k.amount, k.close, f.adj_factor,
+                       (k.close * f.adj_factor) AS adj_close
+                FROM public.ashare_daily_k k
+                JOIN public.ashare_adj_factor f ON f.code = k.code AND f.date = k.date
+                JOIN recent_dates r ON r.date = k.date
+            ),
+            win AS (
+                SELECT code, date, trade_status, amount, close, adj_factor, adj_close,
+                       AVG(adj_close) OVER (PARTITION BY code ORDER BY date ROWS BETWEEN 19 PRECEDING AND CURRENT ROW) AS ma20,
+                       COUNT(*) OVER (PARTITION BY code ORDER BY date ROWS BETWEEN 19 PRECEDING AND CURRENT ROW) AS cnt20
+                FROM base
+            )
+            SELECT date,
+                   COUNT(*) AS n_valid,
+                   SUM(CASE WHEN adj_close > ma20 THEN 1 ELSE 0 END) AS n_above
+            FROM win
+            WHERE trade_status = '1'
+              AND amount > 0
+              AND close > 0
+              AND adj_factor > 0
+              AND cnt20 = 20
+            GROUP BY date
+            ORDER BY date ASC
+            """,
+            (asof_d, lookback_days + 25),
+        )
+        rows = cur.fetchall()
+    if not rows:
+        raise RuntimeError(f"No breadth history found <= {asof_d}")
+    dates = [r[0].isoformat() for r in rows]
+    vals = [float(r[2]) / float(max(int(r[1]), 1)) for r in rows]
+    return pd.Series(vals, index=dates, dtype=np.float64).iloc[-lookback_days:]
+
+
+def _score_g39_g40_v21_cpu(
+    x39: np.ndarray,
+    x40: np.ndarray,
+    x_mic: np.ndarray,
+    e2e_raw: np.ndarray,
+    ctx_np: np.ndarray,
+    c2_vec: np.ndarray | None,
+    vault_dir: Path,
+    g42_heads_path: Path,
+) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
+    """Run exact full-cross-section CPU scoring for G39 (Mini+C2), G40 (FT-Mini+C2), V2.1 Micro36, and ensembles."""
+    import lightgbm as lgb
+    import torch
+    from g39_tailshield_fwd_light_distill_entry import _build_stu_nn
+    from g40_mini_tailaware_gentle_ft_entry import G40CrossStockTailNet, G40DualTailShieldMLP
+
+    pillars: dict[str, np.ndarray] = {}
+
+    # 1. G39 Mini+C2 pillars
+    d39 = np.load(vault_dir / "g39" / "g39_heads.npz")
+    raw39: dict[str, np.ndarray] = {}
+    for k in G39_MC2_ANCHORS:
+        sl = G39_SL_C2 if k.startswith("c2_") else (G39_SL_MINI if k == "mini_cvar" else G39_SL_MC2)
+        raw39[k] = standardize_1d(x39[:, sl].astype(np.float64) @ d39[k].astype(np.float64)).astype(np.float64)
+    pillars["p_g39_minic2_ridge_cvar"] = raw39["mc2_cvar"]
+    pillars["p_g39_minic2_ridge_liqcvar"] = raw39["mc2_liqcvar"]
+    pillars["p_g39_minic2_ridge_fwd5_10"] = raw39["mc2_fwd5_10"]
+
+    zc2_39 = zscore_cross_section(x39[:, G39_SL_C2] @ d39["u_c2"].astype(np.float32), clip_val=5.0)
+    zmn_39 = zscore_cross_section(x39[:, G39_SL_MINI] @ d39["u_mini"].astype(np.float32), clip_val=5.0)
+    x_mc2 = np.concatenate(
+        [np.column_stack([raw39[k] for k in G39_MC2_ANCHORS]).astype(np.float32), zc2_39, zmn_39, ctx_np], axis=1
+    ).astype(np.float32)
+
+    m39 = torch.load(vault_dir / "g39" / "g39_models.pt", map_location="cpu", weights_only=False)
+    xt_mc2 = torch.from_numpy(x_mc2)
+    with torch.inference_mode():
+        for name in ("g39_minic2_dual_mlp", "g39_minic2_xstock"):
+            spec = m39["nn_specs"][name]
+            mods = []
+            for sd in spec["states"]:
+                mod = _build_stu_nn(spec["kind"], spec["in_dim"], spec["n_anc"])
+                mod.load_state_dict(sd)
+                mod.eval()
+                mods.append(mod)
+            if spec["kind"] == "dual_mlp":
+                outs = [mod(xt_mc2) for mod in mods]
+                mc_z = standardize_1d(np.mean([o[0].numpy() for o in outs], axis=0))
+                mf_z = standardize_1d(np.mean([o[1].numpy() for o in outs], axis=0))
+                mfl_z = standardize_1d(np.mean([o[2].numpy() for o in outs], axis=0))
+                pillars["p_g39_minic2_mlp_cvar_shield"] = standardize_1d(mc_z + 0.35 * mfl_z)
+                pillars["p_g39_minic2_mlp_fwd"] = mf_z
+                pillars["p_g39_minic2_mlp_cont_shield"] = standardize_1d(0.55 * mc_z + 0.45 * mf_z + 0.25 * mfl_z)
+            else:
+                pillars["p_g39_minic2_xstock_tail"] = standardize_1d(np.mean([mod(xt_mc2).numpy() for mod in mods], axis=0))
+
+    b39_cvar = lgb.Booster(model_file=str(vault_dir / "g39" / "g39_lgbm_minic2_cvar.txt"))
+    b39_fwd = lgb.Booster(model_file=str(vault_dir / "g39" / "g39_lgbm_minic2_fwd.txt"))
+    pillars["p_g39_minic2_lgbm_cvar"] = standardize_1d(b39_cvar.predict(x_mc2, num_threads=2))
+    pillars["p_g39_minic2_lgbm_fwd5_10"] = standardize_1d(b39_fwd.predict(x_mc2, num_threads=2))
+
+    # 2. G40 FT-Mini+C2 pillars
+    d40 = np.load(vault_dir / "g40" / "g40_heads.npz")
+    raw40: dict[str, np.ndarray] = {}
+    for k in G40_ANCHORS:
+        sl = G40_SL_FTM if k.startswith("ftmini_") else G40_SL_ALL
+        raw40[k] = standardize_1d(x40[:, sl].astype(np.float64) @ d40[k].astype(np.float64)).astype(np.float64)
+    pillars["p_g40_ftmini_l45_e2e"] = standardize_1d(e2e_raw.astype(np.float64))
+    pillars["p_g40_ftmini_ridge_nowhipsaw"] = raw40["ftmini_nowhipsaw"]
+    pillars["p_g40_joint_ridge_nowhipsaw"] = raw40["joint_nowhipsaw"]
+    pillars["p_g40_joint_ridge_fwd5_10"] = raw40["joint_fwd5_10"]
+
+    z_pca40 = zscore_cross_section(
+        np.concatenate(
+            [x40[:, G40_SL_FTM] @ d40["u_ftm"].astype(np.float32), x40[:, G40_SL_C2] @ d40["u_c2"].astype(np.float32)],
+            axis=1,
+        ),
+        clip_val=5.0,
+    )
+    x_feat40 = np.concatenate(
+        [np.column_stack([raw40[k] for k in G40_ANCHORS]).astype(np.float32), z_pca40, ctx_np], axis=1
+    ).astype(np.float32)
+
+    m40 = torch.load(vault_dir / "g40" / "g40_models.pt", map_location="cpu", weights_only=False)
+    xt_40 = torch.from_numpy(x_feat40)
+    with torch.inference_mode():
+        for name, col_out in [("g40_joint_xstock", "p_g40_joint_xstock_tail"), ("g40_joint_dual_cvar", "p_g40_joint_dual_cvar_shield"), ("g40_joint_dual_cont", "p_g40_joint_dual_cont_shield")]:
+            spec = m40["nn_specs"][name]
+            if spec["kind"] == "dual":
+                vals = []
+                for sd in spec["states"]:
+                    mod = G40DualTailShieldMLP()
+                    mod.load_state_dict(sd)
+                    mod.eval()
+                    mu, fl = mod(xt_40)
+                    vals.append((mu + 0.35 * fl).numpy())
+                pillars[col_out] = standardize_1d(np.mean(vals, axis=0))
+            else:
+                vals = []
+                for sd in spec["states"]:
+                    mod = G40CrossStockTailNet()
+                    mod.load_state_dict(sd)
+                    mod.eval()
+                    vals.append(mod(xt_40).numpy())
+                pillars[col_out] = standardize_1d(np.mean(vals, axis=0))
+
+    b40_cvar = lgb.Booster(model_file=str(vault_dir / "g40" / "g40_lgbm_cvar10.txt"))
+    b40_fwd = lgb.Booster(model_file=str(vault_dir / "g40" / "g40_lgbm_fwd5_10.txt"))
+    pillars["p_g40_joint_lgbm_cvar10"] = standardize_1d(b40_cvar.predict(x_feat40, num_threads=2))
+    pillars["p_g40_joint_lgbm_fwd5_10"] = standardize_1d(b40_fwd.predict(x_feat40, num_threads=2))
+
+    # 3. V2.1 Chronos-free 36d microstructure pillar
+    if g42_heads_path.is_file():
+        w_mic = np.load(g42_heads_path)["micro_cvar"].astype(np.float64)
+        pillars["p_v21_micro_cvar"] = standardize_1d(x_mic.astype(np.float64) @ w_mic)
+
+    if c2_vec is not None:
+        pillars["c2"] = c2_vec.astype(np.float64)
+
+    live_recipes = {
+        "W5_LIGHT_NOG32_G40_FTMINI": V2_ENSEMBLES["W5_LIGHT_NOG32_G40_FTMINI"],
+        "W5_LIGHT_NOG32_G39_TAILFWD_V2": [
+            "r_c2",
+            "r_p_g39_minic2_ridge_fwd5_10",
+            "r_p_g39_minic2_mlp_cont_shield",
+            "r_p_g39_minic2_xstock_tail",
+            "r_p_g39_minic2_lgbm_cvar",
+        ],
+    }
+    fused = DualCoreEngineV2.score_cross_section(pillars, live_recipes)
+    if "W5_LIGHT_NOG32_G40_FTMINI" in fused and "p_v21_micro_cvar" in pillars:
+        r_g40 = rank_pct_average(fused["W5_LIGHT_NOG32_G40_FTMINI"])
+        r_mic = rank_pct_average(pillars["p_v21_micro_cvar"])
+        fused["V21_G40_FTMINI_PLUS_MICRO36_10PCT"] = 0.90 * r_g40 + 0.10 * r_mic
+    return pillars, fused
+
+
+def _build_top10_cap2_invvol_basket(
+    codes: list[str],
+    sector_ids: np.ndarray,
+    sector_labels: list[str],
+    scores: np.ndarray,
+    vol20: np.ndarray,
+    med_amt20: np.ndarray,
+    target_exposure_ratio: float,
+    *,
+    k: int = 10,
+    max_per_sector: int = 2,
+    liq_threshold: float = 5e7,
+) -> list[dict[str, Any]]:
+    """Build causal Study E3 Top-10 target basket respecting sector cap & inverse-vol weights."""
+    order = np.argsort(-np.nan_to_num(scores, nan=-1e9), kind="mergesort")
+    use_liq = int((med_amt20 >= liq_threshold).sum()) >= 500
+    chosen: list[int] = []
+    sec_counts: dict[int, int] = {}
+    for idx in order:
+        if use_liq and med_amt20[idx] < liq_threshold:
+            continue
+        sec = int(sector_ids[idx])
+        if sec >= 0 and sec_counts.get(sec, 0) >= max_per_sector:
+            continue
+        chosen.append(int(idx))
+        if sec >= 0:
+            sec_counts[sec] = sec_counts.get(sec, 0) + 1
+        if len(chosen) >= k:
+            break
+
+    if not chosen:
+        return []
+    inv_v = np.asarray([1.0 / max(float(vol20[i]), 0.005) for i in chosen], dtype=np.float64)
+    norm_w = inv_v / inv_v.sum()
+    basket = []
+    for pos, idx in enumerate(chosen):
+        basket.append({
+            "rank": pos + 1,
+            "code": codes[idx],
+            "sector_id": int(sector_ids[idx]),
+            "sector_label": sector_labels[idx],
+            "score": float(scores[idx]),
+            "vol20": float(vol20[idx]),
+            "med_amt_20d": float(med_amt20[idx]),
+            "weight_equal_if_100pct": round(1.0 / len(chosen), 6),
+            "weight_inv_vol_unscaled": round(float(norm_w[pos]), 6),
+            "target_weight": round(float(norm_w[pos] * target_exposure_ratio), 6),
+        })
+    return basket
+
+
 def run_live_v2_shadow(
     asof_str: str,
     sector_map_path: Path,
     inference_url: str,
     output_root: Path,
-    batch_size: int = 32,
+    batch_size: int = 64,
     request_timeout: int = 240,
+    *,
+    vault_dir: Path = DEFAULT_VAULT_DIR,
+    g42_heads_path: Path = DEFAULT_G42_HEADS,
+    allow_historical_shadow: bool = False,
 ) -> dict[str, Any]:
-    """Run live canary inference against Modal Dual-Core V2 and save `<output_root>/<asof>/v2_dual_core/`."""
+    """Run live full-market Dual-Core V2 / V2.1 shadow inference and save `<output_root>/<asof>/v2_dual_core/`."""
     import psycopg2
     import requests
     import prediction_drill as pd_v1
+    from causal_shield_ledger import CausalRegimeShield
+    from wave4_common import compute_quad_context_14d
 
+    load_kronos_env()
+    if HISTORICAL_SEALED_START <= asof_str <= HISTORICAL_SEALED_END and not allow_historical_shadow:
+        raise RuntimeError(
+            f"Refusing live shadow inside sealed adjudication window {asof_str} "
+            f"({HISTORICAL_SEALED_START}..{HISTORICAL_SEALED_END}) without --allow-historical-shadow"
+        )
     if not inference_url:
         raise RuntimeError("--inference-url or KRONOS_V2_INFERENCE_URL is required for live mode")
+
+    out_dir = resolve_v2_output_dir(output_root, asof_str)
+    batches_dir = out_dir / "_batches"
+    batches_dir.mkdir(parents=True, exist_ok=True)
 
     asof_d = date.fromisoformat(asof_str)
     sectors = pd_v1.load_sector_map(sector_map_path)
     with psycopg2.connect(pd_v1.database_url()) as conn:
         rows, dates = pd_v1.load_audit_rows(conn, asof_d)
         classified, counts = pd_v1.classify(rows, sectors)
-        eligible = classified.loc[classified["reason"] == "eligible"].sort_values("code").copy()
+        eligible = classified.loc[classified["reason"] == "eligible"].sort_values("code").copy().reset_index(drop=True)
         codes = eligible["code"].astype(str).tolist()
+        sector_ids = eligible["sector_id"].to_numpy(dtype=np.int64)
+        sector_labels = eligible["sector_label"].astype(str).tolist()
+        pct_all = eligible["size_percentile"].to_numpy(dtype=np.float32)
 
-        session = requests.Session()
-        api_key = os.getenv("KRONOS_API_KEY", "").strip()
-        if api_key:
-            session.headers["Authorization"] = f"Bearer {api_key}"
-        endpoint = inference_url.rstrip("/") + "/predict-v2-batch"
+        # Fetch causal breadth series up to `asof_d`
+        breadth_series = _fetch_causal_breadth_series(conn, asof_d)
+        shield_status = CausalRegimeShield.decide_asof_tier(breadth_series)
 
-        pillar_rows: list[dict[str, Any]] = []
-        for off in range(0, len(codes), batch_size):
-            batch_codes = codes[off : off + batch_size]
-            hist_df = pd_v1.load_histories(conn, batch_codes, dates)
-            grouped = hist_df.groupby("code")
-            batch_rows = eligible[eligible["code"].isin(batch_codes)].set_index("code")
-            items = []
-            for c in batch_codes:
-                sub_h = grouped.get_group(c).sort_values("date")
-                row_meta = batch_rows.loc[c]
-                items.append({
-                    "id": c,
-                    "asof_date": asof_str,
-                    "sector_id": int(row_meta["sector_id"]),
-                    "size_percentile": float(row_meta["size_percentile"]),
-                    "history": [
-                        {
-                            "timestamp": r.date.isoformat(),
-                            "open": float(r.open),
-                            "high": float(r.high),
-                            "low": float(r.low),
-                            "close": float(r.close),
-                            "volume": float(r.volume),
-                            "amount": float(r.amount),
-                        }
-                        for r in sub_h.itertuples(index=False)
-                    ],
-                })
-            resp = session.post(
-                endpoint,
-                json={"items": items, "profiles": ["g39_compact", "g40_ftmini"], "zscore_batch": True},
-                timeout=request_timeout,
-            )
-            resp.raise_for_status()
-            body = resp.json()
-            for item_out in body["results"]:
-                pillar_rows.append({"code": item_out["id"], **item_out.get("pillar_scores", {})})
+        # Fetch & adjust 120-bar OHLCVA histories in DB chunks (512 symbols per SQL query)
+        hist_by_code: dict[str, tuple[np.ndarray, list[str]]] = {}
+        for sql_off in range(0, len(codes), 512):
+            sub_codes = codes[sql_off : sql_off + 512]
+            hist_df = pd_v1.load_histories(conn, sub_codes, dates)
+            for c_str, grp in hist_df.groupby("code", sort=False):
+                grp_s = grp.sort_values("date").copy()
+                latest_fac = float(grp_s.iloc[-1]["adj_factor"])
+                ratio = grp_s["adj_factor"].to_numpy(dtype=np.float64) / latest_fac
+                for col in ("open", "high", "low", "close"):
+                    grp_s[col] = grp_s[col].to_numpy(dtype=np.float64) * ratio
+                mat = grp_s[["open", "high", "low", "close", "volume", "amount"]].to_numpy(dtype=np.float32)
+                ts_list = [d_val.isoformat() for d_val in grp_s["date"]]
+                hist_by_code[str(c_str)] = (mat, ts_list)
 
-    df_out = pd.DataFrame(pillar_rows)
-    out_dir = resolve_v2_output_dir(output_root, asof_str)
+    n_stocks = len(codes)
+    raw_all = np.stack([hist_by_code[c][0] for c in codes], axis=0).astype(np.float32)
+    sym_proxy = [(raw_all[i],) for i in range(n_stocks)]
+    ctx_np, ctx_stats = compute_quad_context_14d(
+        sym_proxy, np.arange(n_stocks, dtype=np.int32), np.full(n_stocks, 119, dtype=np.int32), pct_all
+    )
+    vol20 = np.clip(ctx_stats["vol20"], 0.005, 0.15)
+    med_amt20 = np.median(raw_all[:, -20:, 5].astype(np.float64), axis=1)
+
+    # Call Modal V2 endpoint in resumable batch_size=64 chunks with fp16_b64 return
+    session = requests.Session()
+    api_key = os.getenv("KRONOS_API_KEY", "").strip()
+    if api_key:
+        session.headers["Authorization"] = f"Bearer {api_key}"
+    endpoint = inference_url.rstrip("/") + "/predict-v2-batch"
+
+    x39_parts, x40_parts, xmic_parts, e2e_parts = [], [], [], []
+    for off in range(0, n_stocks, batch_size):
+        b_codes = codes[off : off + batch_size]
+        cache_path = batches_dir / f"batch_{off:05d}.npz"
+        loaded_ok = False
+        if cache_path.is_file():
+            try:
+                cached = np.load(cache_path, allow_pickle=False)
+                if cached["codes"].tolist() == b_codes:
+                    x39_parts.append(cached["g39"])
+                    x40_parts.append(cached["g40"])
+                    xmic_parts.append(cached["v21"])
+                    e2e_parts.append(cached["e2e"])
+                    loaded_ok = True
+            except Exception:
+                loaded_ok = False
+
+        if loaded_ok:
+            continue
+
+        items = []
+        for idx_in_batch, code_str in enumerate(b_codes):
+            g_idx = off + idx_in_batch
+            mat, ts_list = hist_by_code[code_str]
+            items.append({
+                "id": code_str,
+                "asof_date": asof_str,
+                "sector_id": int(sector_ids[g_idx]),
+                "size_percentile": float(pct_all[g_idx]),
+                "history": [
+                    {
+                        "timestamp": ts_list[t],
+                        "open": float(mat[t, 0]),
+                        "high": float(mat[t, 1]),
+                        "low": float(mat[t, 2]),
+                        "close": float(mat[t, 3]),
+                        "volume": float(mat[t, 4]),
+                        "amount": float(mat[t, 5]),
+                    }
+                    for t in range(len(ts_list))
+                ],
+            })
+        resp = session.post(
+            endpoint,
+            json={
+                "items": items,
+                "profiles": ["g39_compact", "g40_ftmini", "v21_micro36"],
+                "zscore_batch": False,
+                "return_features_fp16_b64": True,
+                "compute_cross_section_fusion": False,
+            },
+            timeout=request_timeout,
+        )
+        resp.raise_for_status()
+        body = resp.json()
+        b64_map = body["batch_features_fp16_b64"]
+        g39_b = np.frombuffer(base64.b64decode(b64_map["g39_compact"]), dtype=np.float16).reshape(len(b_codes), PROFILE_DIMS["g39_compact"])
+        g40_b = np.frombuffer(base64.b64decode(b64_map["g40_ftmini"]), dtype=np.float16).reshape(len(b_codes), PROFILE_DIMS["g40_ftmini"])
+        mic_b = np.frombuffer(base64.b64decode(b64_map["v21_micro36"]), dtype=np.float16).reshape(len(b_codes), PROFILE_DIMS["v21_micro36"])
+        e2e_b = np.asarray(body["e2e_raw_f32"], dtype=np.float32)
+
+        np.savez(cache_path, codes=np.asarray(b_codes), g39=g39_b, g40=g40_b, v21=mic_b, e2e=e2e_b)
+        x39_parts.append(g39_b)
+        x40_parts.append(g40_b)
+        xmic_parts.append(mic_b)
+        e2e_parts.append(e2e_b)
+
+    raw_x39 = np.concatenate(x39_parts, axis=0).astype(np.float32)
+    raw_x40 = np.concatenate(x40_parts, axis=0).astype(np.float32)
+    raw_xmic = np.concatenate(xmic_parts, axis=0).astype(np.float32)
+    e2e_raw = np.concatenate(e2e_parts, axis=0).astype(np.float32)
+
+    x39_full = zscore_cross_section(raw_x39, clip_val=5.0)
+    x40_full = zscore_cross_section(raw_x40, clip_val=5.0)
+    xmic_full = zscore_cross_section(raw_xmic, clip_val=5.0)
+
+    # Read ONLY predicted_return_d10 (`c2`) from same-day V1 ranking.csv if present (zero future peek)
+    c2_vec: np.ndarray | None = None
+    v1_c2_matched = 0
+    v1_ranking_path = output_root / asof_str / "full_market" / "ranking.csv"
+    if v1_ranking_path.is_file():
+        v1_df = pd.read_csv(v1_ranking_path, usecols=["code", "predicted_return_d10"])
+        c2_map = dict(zip(v1_df["code"].astype(str), pd.to_numeric(v1_df["predicted_return_d10"], errors="coerce")))
+        c2_series = np.asarray([c2_map.get(c, np.nan) for c in codes], dtype=np.float64)
+        v1_c2_matched = int(np.isfinite(c2_series).sum())
+        if v1_c2_matched >= int(0.95 * n_stocks):
+            med_c2 = float(np.nanmedian(c2_series))
+            c2_vec = np.where(np.isfinite(c2_series), c2_series, med_c2)
+
+    pillars, fused = _score_g39_g40_v21_cpu(
+        x39_full, x40_full, xmic_full, e2e_raw, ctx_np, c2_vec, vault_dir, g42_heads_path
+    )
+
+    out_cols: dict[str, Any] = {
+        "asof": asof_str,
+        "code": codes,
+        "sector_id": sector_ids,
+        "sector_label": sector_labels,
+        "size_percentile": pct_all,
+        "vol20": vol20,
+        "med_amt_20d": med_amt20,
+    }
+    for k, vec in pillars.items():
+        if not np.isfinite(vec).all():
+            raise RuntimeError(f"Non-finite values in live V2 pillar {k}")
+        out_cols[k] = vec
+    for k, vec in fused.items():
+        if not np.isfinite(vec).all():
+            raise RuntimeError(f"Non-finite values in live V2 ensemble {k}")
+        out_cols[k] = vec
+
+    primary_col = (
+        "V21_G40_FTMINI_PLUS_MICRO36_10PCT"
+        if "V21_G40_FTMINI_PLUS_MICRO36_10PCT" in fused
+        else ("W5_LIGHT_NOG32_G40_FTMINI" if "W5_LIGHT_NOG32_G40_FTMINI" in fused else "p_g40_joint_xstock_tail")
+    )
+    out_cols["primary_score"] = out_cols[primary_col]
+    out_cols["rank_primary"] = pd.Series(out_cols[primary_col]).rank(ascending=False, method="first").astype(int)
+    out_cols["rank_percentile_primary"] = rank_pct_average(np.asarray(out_cols[primary_col], dtype=np.float64))
+
+    df_out = pd.DataFrame(out_cols).sort_values("rank_primary").reset_index(drop=True)
     df_out.to_csv(out_dir / "ranking_v2.csv", index=False)
+
+    basket = _build_top10_cap2_invvol_basket(
+        codes,
+        sector_ids,
+        sector_labels,
+        np.asarray(out_cols[primary_col], dtype=np.float64),
+        vol20,
+        med_amt20,
+        float(shield_status["target_exposure_ratio"]),
+    )
+    top10_doc = {
+        "schema_version": SCHEMA_VERSION,
+        "asof": asof_str,
+        "primary_signal": primary_col,
+        "shield_status": shield_status,
+        "exec_rule": "CAP2_INVVOL_STEP5_K10",
+        "max_per_sector": 2,
+        "sizing_mode": "inv_vol20",
+        "top10": basket,
+    }
+    (out_dir / "top10_cap2_invvol.json").write_text(json.dumps(top10_doc, indent=2, ensure_ascii=False), encoding="utf-8")
+
     summary = {
         "schema_version": SCHEMA_VERSION,
         "status": "complete",
         "asof": asof_str,
         "eligible_count": int(len(df_out)),
+        "v1_c2_matched": v1_c2_matched,
+        "primary_signal": primary_col,
+        "profiles": ["g39_compact", "g40_ftmini", "v21_micro36"],
+        "pillars": sorted(pillars.keys()),
+        "ensembles": sorted(fused.keys()),
+        "shield_status": shield_status,
+        "top10_codes": [item["code"] for item in basket],
         "reason_counts": dict(sorted(counts.items())),
         "output_dir": str(out_dir),
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    shutil.rmtree(batches_dir, ignore_errors=True)
     return summary
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Shadow V2 Dual-Core Drill & Parity Checker")
+    parser = argparse.ArgumentParser(description="Shadow V2 Dual-Core Drill, Endpoint Verifier & Parity Checker")
     parser.add_argument("--asof", required=False, help="YYYY-MM-DD trading date")
     parser.add_argument("--offline-parity-date", help="Run offline rank-fusion parity check on <= 2026-10-23")
+    parser.add_argument("--verify-online-endpoint", action="store_true", help="Verify live Modal V2 /health & fp16_b64 parity")
     parser.add_argument("--live", action="store_true", help="Call Modal Dual-Core V2 canary endpoint")
+    parser.add_argument("--allow-historical-shadow", action="store_true", help="Explicit override for 2026-10-24..2026-12-01")
     parser.add_argument("--sector-map", type=Path, default=Path("/opt/kronos-web/webui/symbol_sector_map.json"))
-    parser.add_argument("--inference-url", default=DEFAULT_V2_URL)
+    parser.add_argument("--inference-url", default=os.getenv("KRONOS_V2_INFERENCE_URL", ""))
     parser.add_argument("--output-root", type=Path, default=DEFAULT_OUT_ROOT)
-    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--vault-dir", type=Path, default=DEFAULT_VAULT_DIR)
+    parser.add_argument("--g42-heads", type=Path, default=DEFAULT_G42_HEADS)
+    parser.add_argument("--batch-size", type=int, default=64)
     args = parser.parse_args()
 
     if args.offline_parity_date:
         res = run_offline_parity_check(args.offline_parity_date, repo_root=REPO_ROOT, output_root=args.output_root)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0
+    if args.verify_online_endpoint:
+        res = run_online_endpoint_verification(args.inference_url, vault_dir=args.vault_dir)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
     if args.live:
         if not args.asof:
             parser.error("--asof is required with --live")
-        res = run_live_v2_shadow(args.asof, args.sector_map, args.inference_url, args.output_root, args.batch_size)
+        res = run_live_v2_shadow(
+            args.asof,
+            args.sector_map,
+            args.inference_url,
+            args.output_root,
+            args.batch_size,
+            vault_dir=args.vault_dir,
+            g42_heads_path=args.g42_heads,
+            allow_historical_shadow=args.allow_historical_shadow,
+        )
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0
-    parser.error("Specify either --offline-parity-date YYYY-MM-DD or --live --asof YYYY-MM-DD")
+    parser.error("Specify --offline-parity-date, --verify-online-endpoint, or --live --asof YYYY-MM-DD")
     return 2
 
 

@@ -6,6 +6,7 @@ G37 (8212d), G39 (7188d), and G40 FT-Mini (5918d), plus cross-sectional percenti
 """
 from __future__ import annotations
 
+import base64
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -84,7 +85,102 @@ PROFILE_DIMS: dict[str, int] = {
     "g37_light": 8212,
     "g39_compact": 7188,
     "g40_ftmini": 5918,
+    "v21_micro36": 36,
 }
+
+
+def _safe_corr(x: np.ndarray, y: np.ndarray) -> float:
+    x0 = x - x.mean()
+    y0 = y - y.mean()
+    den = float(np.sqrt((x0 * x0).sum() * (y0 * y0).sum()))
+    return float((x0 * y0).sum() / den) if den > 1e-12 else 0.0
+
+
+def extract_36d_microstructure_batch(raw_b: np.ndarray, normalize: bool = True) -> np.ndarray:
+    """Strictly causal 36d OHLCVA microstructure & geometry extractor (`[N, >=91, 6]` -> `[N, 36]`).
+
+    Uses only bars up to decision index `-1` (trailing 91 bars `[-91:]`), matching
+    `g42_hetero_chronos_micro_entry.extract_36d_microstructure` feature-for-feature with zero Chronos.
+    """
+    arr = np.asarray(raw_b, dtype=np.float64)
+    if arr.ndim != 3 or arr.shape[1] < 91 or arr.shape[2] < 6:
+        raise ValueError(f"Expected [N, >=91, >=6] OHLCVA array, got {arr.shape}")
+    n = arr.shape[0]
+    raw_f = np.zeros((n, 36), dtype=np.float64)
+    eps = 1e-8
+    for i in range(n):
+        w = np.nan_to_num(arr[i, -91:, :6], nan=1.0)
+        o = np.maximum(w[:, 0], eps)
+        h = np.maximum(w[:, 1], eps)
+        lo = np.maximum(w[:, 2], eps)
+        c = np.maximum(w[:, 3], eps)
+        v = np.maximum(w[:, 4], 0.0)
+        amt = np.maximum(w[:, 5], 0.0)
+
+        prev_c = c[:-1]
+        ovn = np.log(o[1:] / prev_c)
+        itd = np.log(c[1:] / o[1:])
+        lret = np.diff(np.log(c))
+        rng = np.maximum(h[1:] - lo[1:], eps)
+        up_sh = (h[1:] - np.maximum(o[1:], c[1:])) / rng
+        dn_sh = (np.minimum(o[1:], c[1:]) - lo[1:]) / rng
+        body_ratio = (c[1:] - o[1:]) / rng
+        close_loc = (c[1:] - lo[1:]) / rng
+        amihud = np.abs(lret) / np.maximum(amt[1:], 1.0)
+        dvol = np.diff(np.log1p(v))
+
+        f: list[float] = []
+        for lb in (5, 10, 20):
+            f.append(float(ovn[-lb:].sum()))
+            f.append(float(itd[-lb:].sum()))
+        for lb in (5, 20):
+            f.append(float(up_sh[-lb:].mean() - dn_sh[-lb:].mean()))
+            f.append(float(body_ratio[-lb:].mean()))
+            f.append(float(close_loc[-lb:].mean()))
+        am20 = float(np.median(amihud[-20:]))
+        am60 = float(np.median(amihud[-60:]))
+        amt5 = float(np.mean(amt[-5:]))
+        amt20 = float(np.mean(amt[-20:]))
+        amt60 = float(np.mean(amt[-60:]))
+        v5 = float(np.mean(v[-5:]))
+        v45 = float(np.mean(v[-45:]))
+        f.extend([
+            float(np.log1p(am20 * 1e6)),
+            float(np.log((am20 + 1e-12) / (am60 + 1e-12))),
+            float(np.log((amt5 + 1.0) / (amt20 + 1.0))),
+            float(np.log((amt20 + 1.0) / (amt60 + 1.0))),
+            float(np.log((v5 + 1.0) / (v45 + 1.0))),
+            float(np.std(np.log1p(amt[-20:]))),
+        ])
+        f.extend([
+            _safe_corr(lret[-9:], dvol[-9:]),
+            _safe_corr(lret[-20:], np.log1p(v[-20:])),
+            _safe_corr(up_sh[-20:], np.log1p(v[-20:])),
+            float(np.mean(itd[-10:] - ovn[-10:])),
+            float(np.std(ovn[-20:]) / max(np.std(itd[-20:]), 1e-4)),
+            float(np.mean(h[-10:] / lo[-10:] - 1.0)),
+        ])
+        for lb in (20, 45):
+            lr = lret[-lb:]
+            pos_sv = float(np.sqrt(np.mean(np.square(np.maximum(lr, 0.0)))))
+            neg_sv = float(np.sqrt(np.mean(np.square(np.minimum(lr, 0.0)))))
+            f.append(pos_sv - neg_sv)
+            f.append(float(np.max(lr) + np.min(lr)))
+            f.append(float(np.quantile(lr, 0.90) - abs(np.quantile(lr, 0.10))))
+        for lb in (20, 45, 90):
+            cw = c[-lb:]
+            pk = np.maximum.accumulate(cw)
+            f.append(float(cw[-1] / max(pk[-1], eps) - 1.0))
+            eff = abs(cw[-1] - cw[0]) / max(float(np.abs(np.diff(cw)).sum()), eps)
+            f.append(float(eff))
+        raw_f[i] = f[:36]
+
+    if not normalize:
+        return raw_f.astype(np.float32)
+    out = np.zeros_like(raw_f, dtype=np.float32)
+    for col in range(36):
+        out[:, col] = np.clip(standardize_1d(rank_pct_centered(raw_f[:, col])), -5.0, 5.0).astype(np.float32)
+    return out
 
 
 def rank_pct_average(values: np.ndarray) -> np.ndarray:
@@ -205,6 +301,7 @@ def parse_v2_batch_request(payload: Any) -> tuple[list[ValidatedV2Item], dict[st
         "schema_version": SCHEMA_VERSION,
         "profiles": list(profiles),
         "return_features": bool(payload.get("return_features", False)),
+        "return_features_fp16_b64": bool(payload.get("return_features_fp16_b64", False)),
         "zscore_batch": bool(payload.get("zscore_batch", False)),
         "compute_cross_section_fusion": bool(payload.get("compute_cross_section_fusion", False)),
     }
@@ -296,7 +393,11 @@ class DualCoreEngineV2:
         zscore_batch: bool = False,
         batch_size: int = 32,
     ) -> dict[str, np.ndarray]:
-        """Run deterministic multi-scale + dep_s2 extractor (`[N, D]`) matching offline Kaggle runs."""
+        """Run deterministic multi-scale + dep_s2 or v21_micro36 extractor (`[N, D]`)."""
+        if profile == "v21_micro36":
+            raw_b = np.stack([it.raw_history for it in items], axis=0).astype(np.float32)
+            feats = extract_36d_microstructure_batch(raw_b, normalize=zscore_batch)
+            return {"features": feats}
         if profile not in self.extractors:
             raise KeyError(f"Extractor for profile {profile!r} is not loaded")
         ext = self.extractors[profile]
@@ -388,7 +489,7 @@ class DualCoreEngineV2:
                 rec["features"] = {prof: mat[idx].tolist() for prof, mat in ext_map.items()}
             results.append(rec)
 
-        return {
+        resp: dict[str, Any] = {
             "schema_version": SCHEMA_VERSION,
             "model_architecture": "dual_core_v2_c2_512d_plus_mini_256d_zero_base_pts",
             "profiles": opts["profiles"],
@@ -400,3 +501,11 @@ class DualCoreEngineV2:
                 "zero_base_pts": True,
             },
         }
+        if opts["return_features_fp16_b64"]:
+            resp["batch_features_fp16_b64"] = {
+                prof: base64.b64encode(np.ascontiguousarray(mat, dtype=np.float16).tobytes()).decode("ascii")
+                for prof, mat in ext_map.items()
+            }
+            if e2e_raw is not None:
+                resp["e2e_raw_f32"] = [float(x) for x in e2e_raw]
+        return resp

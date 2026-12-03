@@ -137,6 +137,10 @@ DAILY_PREDICTION_ROOT = Path(os.getenv(
     'KRONOS_DAILY_PREDICTION_ROOT',
     str(Path(PREDICTION_RESULTS_DIR).parent / 'prediction_shadow'),
 ))
+WEBUI_READINESS_JSON_PATH = Path(os.getenv(
+    'KRONOS_SEALED_READINESS_PATH',
+    os.path.join(PROJECT_ROOT, 'finetune', 'reports', '20261203_sealed_readiness_status.json'),
+))
 KRONOS_INFERENCE_BACKEND = (
     'remote' if KRONOS_REMOTE_ONLY
     else os.getenv('KRONOS_INFERENCE_BACKEND', 'local').lower()
@@ -2209,6 +2213,125 @@ def _available_daily_prediction_dates():
 def daily_ranking_dates():
     dates = _available_daily_prediction_dates()
     return jsonify({'dates': dates, 'latest': dates[0]['asof'] if dates else None})
+
+
+def _zero_peek_fallback_readiness(dates_meta):
+    """Build strictly zero-peek fallback readiness metrics from summary.json dates/breadths."""
+    cum_dates = [d for d in dates_meta if d['asof'] >= '2026-10-26']
+    strict_dates = [d for d in dates_meta if d['asof'] >= '2026-11-09']
+    n_cum = max(0, len(cum_dates) - 10)
+    n_strict = max(0, len(strict_dates) - 10)
+    pending = cum_dates[-10:] if len(cum_dates) >= 10 else cum_dates
+    pending_active = [
+        d['asof'] for d in pending
+        if float(((d.get('regime') or {}).get('breadth_ma20')) or 0.0) >= 0.30
+    ]
+    latest_asof = dates_meta[-1]['asof'] if dates_meta else None
+    latest_b = (dates_meta[-1].get('regime') or {}).get('breadth_ma20') if dates_meta else None
+    return {
+        'zero_peek_enforced': True,
+        'source': 'summary_fallback',
+        'latest_market_date': latest_asof,
+        'latest_market_breadth_ma20': round(float(latest_b), 4) if latest_b is not None else None,
+        'prerequisites_ready': False,
+        'thresholds': {
+            'min_cum_d10_dates': 20,
+            'min_strict_d10_dates': 10,
+            'min_normal_active_d10_dates': 8,
+        },
+        'progress': {
+            'cum_matured_d10': n_cum,
+            'strict_matured_d10': n_strict,
+            'cum_normal_active_d10': 0,
+            'true_min_extra_trading_days_needed': max(0, 20 - n_cum, 10 - n_strict, 10),
+            'earliest_possible_adjudication_date': None,
+        },
+        'projection': {
+            'pending_active_candidates': pending_active,
+            'additional_active_signal_days_needed': max(0, 8 - len(pending_active)),
+            'earliest_possible_adjudication_date': None,
+        },
+    }
+
+
+@app.route('/api/system/shield-and-readiness')
+def system_shield_and_readiness():
+    """Return zero-peek CausalRegimeShield state, Dec sealed countdown, and Dual-Core V2 status."""
+    dates_meta = sorted(_available_daily_prediction_dates(), key=lambda item: item['asof'])
+    breadth_pairs = [
+        (item['asof'], float(item['regime']['breadth_ma20']))
+        for item in dates_meta
+        if isinstance(item.get('regime'), dict)
+        and item['regime'].get('breadth_ma20') is not None
+    ]
+
+    shield = {'available': False}
+    if breadth_pairs:
+        try:
+            from finetune.gpu_alpha.causal_shield_ledger import CausalRegimeShield
+        except ImportError:
+            import causal_shield_ledger
+            CausalRegimeShield = causal_shield_ledger.CausalRegimeShield
+        b_series = pd.Series(
+            [val for _, val in breadth_pairs],
+            index=[dt for dt, _ in breadth_pairs],
+            dtype=float,
+        )
+        shield = {'available': True, **CausalRegimeShield.decide_asof_tier(b_series)}
+
+    readiness = None
+    if WEBUI_READINESS_JSON_PATH.is_file():
+        try:
+            cached = json.loads(WEBUI_READINESS_JSON_PATH.read_text(encoding='utf-8'))
+            readiness = {
+                'zero_peek_enforced': bool(cached.get('zero_peek_enforced', True)),
+                'source': 'cached_gatekeeper',
+                'latest_market_date': cached.get('latest_market_date'),
+                'latest_market_breadth_ma20': cached.get('latest_market_breadth_ma20'),
+                'prerequisites_ready': bool(cached.get('prerequisites_ready', False)),
+                'checks': cached.get('checks') or {},
+                'thresholds': cached.get('thresholds') or {},
+                'progress': cached.get('progress') or {},
+                'projection': cached.get('projection') or {},
+            }
+        except (OSError, json.JSONDecodeError):
+            readiness = None
+    if readiness is None:
+        readiness = _zero_peek_fallback_readiness(dates_meta)
+
+    v2_runs = []
+    if DAILY_PREDICTION_ROOT.is_dir():
+        for child in DAILY_PREDICTION_ROOT.iterdir():
+            if not child.is_dir() or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', child.name):
+                continue
+            v2_sum = child / 'v2_dual_core' / 'summary.json'
+            if not v2_sum.is_file():
+                continue
+            try:
+                payload = json.loads(v2_sum.read_text(encoding='utf-8'))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if payload.get('status') == 'complete':
+                v2_runs.append({
+                    'asof': child.name,
+                    'status': payload.get('status'),
+                    'eligible_count': int(payload.get('eligible_count', 0)),
+                    'profiles': payload.get('profiles') or payload.get('pillars') or [],
+                    'ensembles': payload.get('ensembles') or [],
+                    'shield_tier': (payload.get('shield_status') or payload.get('shield') or {}).get('G_HYBRID_MIN'),
+                })
+    v2_runs.sort(key=lambda item: item['asof'], reverse=True)
+    return jsonify({
+        'zero_peek_enforced': True,
+        'shield': shield,
+        'readiness': readiness,
+        'v2_canary': {
+            'available': bool(v2_runs),
+            'completed_count': len(v2_runs),
+            'completed_dates': [item['asof'] for item in v2_runs],
+            'latest': v2_runs[0] if v2_runs else None,
+        },
+    })
 
 
 @app.route('/api/daily-rankings')

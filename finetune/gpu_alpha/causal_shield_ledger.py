@@ -167,10 +167,23 @@ class LedgerState:
 class SlotPortfolioLedger:
     """Stateful buffered K-slot portfolio engine with A-share locks & downward-only MCB ratchet."""
 
-    def __init__(self, k: int = 10, keep_fraction: float = BUFFER_KEEP_FRACTION, extra_side_cost: float = 0.0):
+    def __init__(
+        self,
+        k: int = 10,
+        keep_fraction: float = BUFFER_KEEP_FRACTION,
+        extra_side_cost: float = 0.0,
+        max_per_sector: int | None = None,
+        sizing_mode: str = "equal",
+    ):
+        if sizing_mode not in ("equal", "inv_vol20"):
+            raise ValueError(f"Unsupported sizing_mode: {sizing_mode!r}")
+        if max_per_sector is not None and int(max_per_sector) < 1:
+            raise ValueError(f"max_per_sector must be >= 1, got {max_per_sector}")
         self.k = int(k)
         self.keep_fraction = float(keep_fraction)
         self.extra_side_cost = float(extra_side_cost)
+        self.max_per_sector = int(max_per_sector) if max_per_sector is not None else None
+        self.sizing_mode = str(sizing_mode)
 
     @staticmethod
     def pool_percentiles(score_row: np.ndarray, pool: np.ndarray) -> np.ndarray:
@@ -219,6 +232,8 @@ class SlotPortfolioLedger:
         plan_tuple: tuple[np.ndarray, np.ndarray, int] | None = None,
         enable_mcb: bool = False,
         cand_mcb_tier: int | None = None,
+        sector_ids: np.ndarray | None = None,
+        vol20_row: np.ndarray | None = None,
     ) -> tuple[float, int, float, float]:
         """Advance portfolio state by one execution day matching `run_mcb_gated_slots`."""
         n_symbols = len(state.value)
@@ -237,7 +252,21 @@ class SlotPortfolioLedger:
                 state.cash_rebalances += 1
             leaving = held & ~keep
             staying = np.flatnonzero(held & keep)
-            if len(staying) > target_k:
+            if self.max_per_sector is not None and sector_ids is not None and len(staying):
+                pos_in_order = {sym: i for i, sym in enumerate(order)}
+                staying_sorted = sorted(staying, key=lambda s: pos_in_order.get(s, 10**9))
+                kept_count = 0
+                sec_counts_keep: dict[int, int] = {}
+                for s in staying_sorted:
+                    sec = int(sector_ids[s])
+                    sec_ok = (sec < 0) or (sec_counts_keep.get(sec, 0) < self.max_per_sector)
+                    if kept_count < target_k and sec_ok:
+                        kept_count += 1
+                        if sec >= 0:
+                            sec_counts_keep[sec] = sec_counts_keep.get(sec, 0) + 1
+                    else:
+                        leaving[s] = True
+            elif len(staying) > target_k:
                 pos_in_order = {sym: i for i, sym in enumerate(order)}
                 staying_sorted = sorted(staying, key=lambda s: pos_in_order.get(s, 10**9))
                 for s in staying_sorted[target_k:]:
@@ -252,14 +281,48 @@ class SlotPortfolioLedger:
             held = state.value > 0
             free = max(target_k - int(held.sum()), 0)
             buyable = order[~held[order] & traded[order] & ~one_up[order]]
-            buys = buyable[:free]
+            if self.max_per_sector is not None and sector_ids is not None:
+                sec_counts_held: dict[int, int] = {}
+                for hs in np.flatnonzero(held):
+                    sec = int(sector_ids[hs])
+                    if sec >= 0:
+                        sec_counts_held[sec] = sec_counts_held.get(sec, 0) + 1
+                chosen: list[int] = []
+                for cand in buyable:
+                    if len(chosen) >= free:
+                        break
+                    sec = int(sector_ids[cand])
+                    if sec < 0 or sec_counts_held.get(sec, 0) < self.max_per_sector:
+                        chosen.append(int(cand))
+                        if sec >= 0:
+                            sec_counts_held[sec] = sec_counts_held.get(sec, 0) + 1
+                buys = np.asarray(chosen, dtype=int)
+            else:
+                buys = buyable[:free]
             equity = state.cash + float(state.value.sum())
             if len(buys) and state.cash > 1e-9 * equity:
-                each = min(equity / self.k, state.cash / len(buys))
-                rate = side_cost[buys] + self.extra_side_cost
-                state.value[buys] = each * (1.0 - rate)
-                state.cash -= each * len(buys)
-                cost += float((each * rate).sum())
+                if self.sizing_mode == "inv_vol20" and vol20_row is not None:
+                    v_b = np.clip(
+                        np.nan_to_num(vol20_row[buys], nan=0.025, posinf=0.08, neginf=0.008),
+                        0.008,
+                        0.08,
+                    )
+                    w_raw = 1.0 / v_b
+                    w = w_raw / float(np.mean(w_raw))
+                    w = np.clip(w, 0.5, 1.8)
+                    w = w * (float(len(buys)) / float(np.sum(w)))
+                    budget = min(equity * (float(len(buys)) / float(self.k)), state.cash)
+                    alloc = (budget / float(len(buys))) * w
+                    rate = side_cost[buys] + self.extra_side_cost
+                    state.value[buys] = alloc * (1.0 - rate)
+                    state.cash -= float(alloc.sum())
+                    cost += float((alloc * rate).sum())
+                else:
+                    each = min(equity / self.k, state.cash / len(buys))
+                    rate = side_cost[buys] + self.extra_side_cost
+                    state.value[buys] = each * (1.0 - rate)
+                    state.cash -= each * len(buys)
+                    cost += float((each * rate).sum())
             state.orders.append(int(sells.sum()) + len(buys))
         elif enable_mcb and cand_mcb_tier is not None:
             cand = int(cand_mcb_tier)
@@ -308,6 +371,8 @@ class SlotPortfolioLedger:
         mcb_tier: np.ndarray | None = None,
         enable_mcb: bool = False,
         max_decision_day: int | None = None,
+        sector_ids: np.ndarray | None = None,
+        vol20_matrix: np.ndarray | None = None,
     ) -> dict[str, Any]:
         """Run full multi-day ledger simulation matching `run_mcb_gated_slots` to <1e-12."""
         state = LedgerState(symbols=list(market.symbols), value=np.zeros(len(market.symbols), dtype=np.float64))
@@ -337,6 +402,8 @@ class SlotPortfolioLedger:
                 plan_tuple=plan_tup,
                 enable_mcb=use_mcb_today,
                 cand_mcb_tier=cand_mcb,
+                sector_ids=sector_ids,
+                vol20_row=(vol20_matrix[sig] if vol20_matrix is not None else None),
             )
             rows.append((market.dates[day], ret, names, exp, cost))
         daily = pd.DataFrame(rows, columns=["date", "ret", "names", "exposure", "cost"]).set_index("date")

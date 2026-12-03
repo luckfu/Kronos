@@ -431,6 +431,15 @@
           <span class="regime-hint">仓位规则：&lt;30% 空仓 · 30–45% 半仓 · ≥45% 满仓｜换仓缓冲：老持仓跌出 Top 30% 再换出</span>
         </div>
 
+        <div class="regime-banner" id="cockpit-banner" hidden>
+          <div class="regime-main">
+            <span class="regime-pill" id="cockpit-shield-pill">因果护盾 —</span>
+            <span id="cockpit-shield-detail" class="regime-hint">—</span>
+            <span id="cockpit-readiness" class="regime-hint">—</span>
+          </div>
+          <span class="regime-hint" id="cockpit-v2-status">V2 双核金丝雀：检测中…</span>
+        </div>
+
         <div class="toolbar">
           <div class="filters">
             <div class="pool-controls"><select id="pool-select" class="filter" aria-label="自定义股池"><option value="">全市场</option></select><button id="pool-manage" class="pool-button" type="button"><i data-lucide="settings-2"></i>管理股池</button></div>
@@ -778,6 +787,42 @@
       $('regime-counts').textContent = regime.above_ma20_count != null && regime.breadth_universe_count != null
         ? `(${regime.above_ma20_count} / ${regime.breadth_universe_count} 只站上20日线)`
         : '';
+    }
+
+    async function loadCockpitStatus() {
+      const banner = $('cockpit-banner');
+      try {
+        const res = await getJson(api('/api/system/shield-and-readiness'));
+        const shield = res.shield || {};
+        const rd = res.readiness || {};
+        const prog = rd.progress || {};
+        const proj = rd.projection || {};
+        const v2 = res.v2_canary || {};
+        banner.hidden = false;
+
+        const sp = $('cockpit-shield-pill');
+        if (shield.available) {
+          const tier = Number(shield.G_HYBRID_MIN);
+          const lbl = tier === 2 ? '满仓' : tier === 1 ? '半仓' : '空仓';
+          sp.textContent = `护盾 ${lbl} (G_VEL=${shield.G_BREADTH_VEL ?? '—'} · MCB=${shield.MCB_PANIC_TIER ?? '—'})`;
+          sp.className = `regime-pill ${tier === 2 ? 'regime-full' : tier === 1 ? 'regime-half' : 'regime-empty'}`;
+          $('cockpit-shield-detail').textContent = `宽度 3d ${(Number(shield.delta_b20_3d || 0) * 100).toFixed(1)}% / 5d ${(Number(shield.delta_b20_5d || 0) * 100).toFixed(1)}%`;
+        }
+
+        const normDone = prog.cum_normal_active_d10 ?? 0;
+        const candCnt = Array.isArray(proj.pending_active_candidates) ? proj.pending_active_candidates.length : 0;
+        const earliest = prog.earliest_possible_adjudication_date || proj.earliest_possible_adjudication_date || '待定';
+        const remDays = prog.true_min_extra_trading_days_needed ?? prog.min_extra_trading_days_needed ?? '—';
+        $('cockpit-readiness').textContent = rd.prerequisites_ready
+          ? '12月封存：已达标可裁定'
+          : `12月封存倒计时：常态 ${normDone}/8 · 在途候选 ${candCnt} 天 · 最早 ${earliest}（约 ${remDays} 交易日）`;
+
+        $('cockpit-v2-status').textContent = v2.available && v2.latest
+          ? `V2 双核影子：${v2.latest.asof} 就绪 (${Number(v2.latest.eligible_count || 0).toLocaleString('zh-CN')} 只 · 累计 ${v2.completed_count} 天)`
+          : 'V2 双核影子：尚未落盘';
+      } catch (_) {
+        banner.hidden = true;
+      }
     }
 
     function updateSectors(sectors) {
@@ -1157,7 +1202,7 @@
     $('close-detail').addEventListener('click', closeDetail);
 
     (async () => {
-      try { await loadPools(); await loadDates(); await Promise.all([loadRankings(), loadConsensus()]); }
+      try { await loadPools(); await loadDates(); await Promise.all([loadRankings(), loadConsensus(), loadCockpitStatus()]); }
       catch (error) { $('ranking-body').innerHTML = `<tr><td colspan="8" class="empty">${escapeHtml(error.message)}</td></tr>`; toast(error.message); }
       if (window.lucide) lucide.createIcons();
     })();

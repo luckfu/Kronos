@@ -12,7 +12,7 @@ import argparse
 import json
 import os
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -123,6 +123,74 @@ def read_shadow_completion_statuses(shadow_root: Path, signal_dates: list[str]) 
     }
 
 
+def _generate_future_ashare_bdays(after_date_str: str, count: int = 60) -> list[str]:
+    """Generate future A-share weekday calendar dates strictly after `after_date_str`."""
+    cur = date.fromisoformat(after_date_str)
+    out: list[str] = []
+    while len(out) < count:
+        cur = cur + timedelta(days=1)
+        if cur.weekday() < 5 and cur.isoformat() != "2027-01-01":
+            out.append(cur.isoformat())
+    return out
+
+
+def project_earliest_adjudication(
+    cal: list[str],
+    b_map: dict[str, float],
+    scope_a: dict[str, Any],
+    scope_b: dict[str, Any],
+    cfg: ProtocolConfig,
+) -> dict[str, Any]:
+    """Project true earliest adjudication date factoring breadth-eligible pending days & +10td lag."""
+    pending_sigs = list(scope_a["pending_signal_dates"])
+    pending_active = [d for d in pending_sigs if float(b_map.get(d, 0.0)) >= cfg.breadth_active_threshold]
+    pending_defensive = [d for d in pending_sigs if float(b_map.get(d, 0.0)) < cfg.breadth_active_threshold]
+
+    n_cum = int(scope_a["matured_count"])
+    n_strict = int(scope_b["matured_count"])
+    n_cum_norm = int(scope_a["regime_counts"]["NORMAL_ACTIVE"])
+
+    additional_active_needed = max(0, cfg.min_normal_active_d10_dates - n_cum_norm - len(pending_active))
+
+    future_bdays = _generate_future_ashare_bdays(cal[-1], count=60)
+    extended_cal = list(cal) + future_bdays
+    ext_idx = {d: i for i, d in enumerate(extended_cal)}
+    cur_idx = len(cal) - 1
+
+    cum_sigs_all = [d for d in extended_cal if d >= cfg.cumulative_start]
+    if n_cum >= cfg.min_cum_d10_dates:
+        cum_ready_idx = cur_idx
+    else:
+        cum_ready_idx = ext_idx[cum_sigs_all[cfg.min_cum_d10_dates - 1]] + 10
+
+    strict_sigs_all = [d for d in extended_cal if d >= cfg.strict_d10_start]
+    if n_strict >= cfg.min_strict_d10_dates:
+        strict_ready_idx = cur_idx
+    else:
+        strict_ready_idx = ext_idx[strict_sigs_all[cfg.min_strict_d10_dates - 1]] + 10
+
+    optimistic_active_pool = pending_active + future_bdays
+    need_norm_rem = max(0, cfg.min_normal_active_d10_dates - n_cum_norm)
+    if need_norm_rem == 0:
+        optimistic_nth_sig = None
+        norm_ready_idx = cur_idx
+    else:
+        optimistic_nth_sig = optimistic_active_pool[need_norm_rem - 1]
+        norm_ready_idx = ext_idx[optimistic_nth_sig] + 10
+
+    earliest_idx = max(cur_idx, cum_ready_idx, strict_ready_idx, norm_ready_idx)
+    earliest_date = extended_cal[earliest_idx]
+    true_extra = max(0, earliest_idx - cur_idx)
+    return {
+        "pending_active_candidates": pending_active,
+        "pending_locked_defensive": pending_defensive,
+        "additional_active_signal_days_needed": int(additional_active_needed),
+        "optimistic_8th_active_signal_date": optimistic_nth_sig,
+        "earliest_possible_adjudication_date": earliest_date,
+        "true_min_extra_trading_days_needed": int(true_extra),
+    }
+
+
 def evaluate_readiness_from_kline(
     kline: pd.DataFrame,
     shadow_status: dict[str, Any],
@@ -190,22 +258,19 @@ def evaluate_readiness_from_kline(
 
     n_cum = int(scope_a["matured_count"])
     n_strict = int(scope_b["matured_count"])
-    n_norm = int(scope_b["regime_counts"]["NORMAL_ACTIVE"])
+    n_cum_norm = int(scope_a["regime_counts"]["NORMAL_ACTIVE"])
+    n_strict_norm = int(scope_b["regime_counts"]["NORMAL_ACTIVE"])
 
     checks = {
         "cum_d10_ok": n_cum >= cfg.min_cum_d10_dates,
         "strict_d10_ok": n_strict >= cfg.min_strict_d10_dates,
-        "normal_active_d10_ok": n_norm >= cfg.min_normal_active_d10_dates,
+        "normal_active_d10_ok": n_cum_norm >= cfg.min_normal_active_d10_dates,
         "shadow_complete_for_matured_cum": all(
             d in set(shadow_status["shadow_completed_dates"]) for d in scope_a["matured_dates"]
         ),
     }
     all_ready = all(checks.values())
-
-    rem_cum = max(0, cfg.min_cum_d10_dates - n_cum)
-    rem_strict = max(0, cfg.min_strict_d10_dates - n_strict)
-    rem_norm = max(0, cfg.min_normal_active_d10_dates - n_norm)
-    min_extra_trading_days = max(rem_cum, rem_strict, rem_norm)
+    projection = project_earliest_adjudication(cal, b_map, scope_a, scope_b, cfg)
 
     latest_date = cal[-1]
     return {
@@ -223,10 +288,14 @@ def evaluate_readiness_from_kline(
         "progress": {
             "cum_matured_d10": n_cum,
             "strict_matured_d10": n_strict,
-            "strict_normal_active_d10": n_norm,
+            "cum_normal_active_d10": n_cum_norm,
+            "strict_normal_active_d10": n_strict_norm,
             "strict_matured_d5": int(scope_d5["matured_count"]),
-            "min_extra_trading_days_needed": min_extra_trading_days,
+            "min_extra_trading_days_needed": projection["true_min_extra_trading_days_needed"],
+            "true_min_extra_trading_days_needed": projection["true_min_extra_trading_days_needed"],
+            "earliest_possible_adjudication_date": projection["earliest_possible_adjudication_date"],
         },
+        "projection": projection,
         "scope_a_cum_d10": scope_a,
         "scope_b_strict_d10": scope_b,
         "scope_d5_strict": scope_d5,
@@ -256,6 +325,7 @@ def main() -> int:
         "latest_market_breadth_ma20": report["latest_market_breadth_ma20"],
         "prerequisites_ready": report["prerequisites_ready"],
         "progress": report["progress"],
+        "projection": report["projection"],
         "checks": report["checks"],
         "shadow_completed_count": len(shadow_st["shadow_completed_dates"]),
         "shadow_missing_dates": shadow_st["shadow_missing_dates"],

@@ -1,0 +1,2497 @@
+{
+  "oos_range": [
+    "2026-07-17",
+    "2026-10-23"
+  ],
+  "pit_splits": {
+    "train": [
+      "2026-02-02",
+      "2026-04-30"
+    ],
+    "val_sel": [
+      "2026-05-18",
+      "2026-07-02"
+    ],
+    "oos": [
+      "2026-07-17",
+      "2026-10-23"
+    ]
+  },
+  "study_a_v21_micro36": {
+    "parity_verification": {
+      "test_date": "2026-10-23",
+      "n_stocks": 5166,
+      "pearson_corr": 0.9999999999999978,
+      "max_abs_diff": 4.76837158203125e-07
+    },
+    "rank_correlations": {
+      "r_v21_micro_cvar": {
+        "r_v21_micro_cvar": 1.0,
+        "r_g42_hetero": 0.8526,
+        "r_W5_LIGHT_NOG32_SUPER_MINIC2": 0.6861,
+        "r_W5_LIGHT_NOG32_G40_FTMINI": 0.7015
+      },
+      "r_g42_hetero": {
+        "r_v21_micro_cvar": 0.8526,
+        "r_g42_hetero": 1.0,
+        "r_W5_LIGHT_NOG32_SUPER_MINIC2": 0.6681,
+        "r_W5_LIGHT_NOG32_G40_FTMINI": 0.6788
+      },
+      "r_W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "r_v21_micro_cvar": 0.6861,
+        "r_g42_hetero": 0.6681,
+        "r_W5_LIGHT_NOG32_SUPER_MINIC2": 1.0,
+        "r_W5_LIGHT_NOG32_G40_FTMINI": 0.9822
+      },
+      "r_W5_LIGHT_NOG32_G40_FTMINI": {
+        "r_v21_micro_cvar": 0.7015,
+        "r_g42_hetero": 0.6788,
+        "r_W5_LIGHT_NOG32_SUPER_MINIC2": 0.9822,
+        "r_W5_LIGHT_NOG32_G40_FTMINI": 1.0
+      }
+    },
+    "cross_section": {
+      "V21_MICRO_CVAR_STANDALONE": {
+        "dates": 65,
+        "ic": 0.2201229535208046,
+        "ic_std": 0.1494484778680311,
+        "icir": 1.4729019436061561,
+        "positive_ratio": 0.9230769230769231,
+        "neutral_ic": 0.1407510393587172,
+        "neutral_icir": 0.7826619096347543,
+        "top10pct_excess": 0.04951182179690571,
+        "liq_top10_excess": 0.012727055644373418,
+        "liq_top20_excess": 0.013818492410190125,
+        "ic_seg_a": 0.15440312394966485,
+        "ic_seg_b": 0.33561217437909474,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.0019191539726679913,
+          "ci95": [
+            -0.1370267956822793,
+            0.10185635260050252
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "G42_HETERO_STANDALONE": {
+        "dates": 65,
+        "ic": 0.1924198595805775,
+        "ic_std": 0.14673826883120628,
+        "icir": 1.3113134093323602,
+        "positive_ratio": 0.8461538461538461,
+        "neutral_ic": 0.1309745847495716,
+        "neutral_icir": 0.8105064582067955,
+        "top10pct_excess": 0.04396897159554872,
+        "liq_top10_excess": 0.016071131272972102,
+        "liq_top20_excess": 0.01498462383990604,
+        "ic_seg_a": 0.12623306730800338,
+        "ic_seg_b": 0.3081292000804748,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.025783939967559132,
+          "ci95": [
+            -0.17149426521782446,
+            0.06560961152261491
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "dates": 65,
+        "ic": 0.21820379954813662,
+        "ic_std": 0.1287962490857982,
+        "icir": 1.6941782163452537,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.14056938558691112,
+        "neutral_icir": 1.5696716482514306,
+        "top10pct_excess": 0.05547381891598489,
+        "liq_top10_excess": 0.036798963189136606,
+        "liq_top20_excess": 0.0349773681301049,
+        "ic_seg_a": 0.2379659817119403,
+        "ic_seg_b": 0.18409992461299537
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_5PCT": {
+        "dates": 65,
+        "ic": 0.22120019566497795,
+        "ic_std": 0.1260620209648419,
+        "icir": 1.7546933959330198,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.14262869688829477,
+        "neutral_icir": 1.537223004552615,
+        "top10pct_excess": 0.05585703804574231,
+        "liq_top10_excess": 0.0356031003452085,
+        "liq_top20_excess": 0.03483170374121589,
+        "ic_seg_a": 0.2374550993963524,
+        "ic_seg_b": 0.19334351620328985,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.002996396116841283,
+          "ci95": [
+            -0.002119487443283195,
+            0.007097361100561564
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_5PCT": {
+        "dates": 65,
+        "ic": 0.21995495329128906,
+        "ic_std": 0.1256005788647836,
+        "icir": 1.7512256335067014,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.1423183073678151,
+        "neutral_icir": 1.5463213933384694,
+        "top10pct_excess": 0.05590349380916412,
+        "liq_top10_excess": 0.03607255826599288,
+        "liq_top20_excess": 0.03482066708268205,
+        "ic_seg_a": 0.23623421739847741,
+        "ic_seg_b": 0.19203113021620438,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.0017511537431524249,
+          "ci95": [
+            -0.003789913655928684,
+            0.005240340016682693
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_10PCT": {
+        "dates": 65,
+        "ic": 0.22400900344089472,
+        "ic_std": 0.12336178438885226,
+        "icir": 1.8158703244336143,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.1445048678949033,
+        "neutral_icir": 1.4972523102191455,
+        "top10pct_excess": 0.05605643933932852,
+        "liq_top10_excess": 0.03119071543978654,
+        "liq_top20_excess": 0.03154390521741079,
+        "ic_seg_a": 0.23658866196983724,
+        "ic_seg_b": 0.2026871764848041,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.005805203892758083,
+          "ci95": [
+            -0.004791034739650905,
+            0.014237109548191483
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_10PCT": {
+        "dates": 65,
+        "ic": 0.22146131761724994,
+        "ic_std": 0.12243785290779036,
+        "icir": 1.8087651192645098,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.14387613777236982,
+        "neutral_icir": 1.515890373518619,
+        "top10pct_excess": 0.05601577038640468,
+        "liq_top10_excess": 0.037748195704973286,
+        "liq_top20_excess": 0.03400435657274521,
+        "ic_seg_a": 0.23407536595753298,
+        "ic_seg_b": 0.20002742984824018,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.0032575180691132855,
+          "ci95": [
+            -0.008170366534729318,
+            0.01043835220924242
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_15PCT": {
+        "dates": 65,
+        "ic": 0.22657084556188742,
+        "ic_std": 0.1207812250937743,
+        "icir": 1.8758780214886732,
+        "positive_ratio": 0.9846153846153847,
+        "neutral_ic": 0.14619340055153512,
+        "neutral_icir": 1.452144753410486,
+        "top10pct_excess": 0.056591836736692776,
+        "liq_top10_excess": 0.029770006293404785,
+        "liq_top20_excess": 0.030997282859988394,
+        "ic_seg_a": 0.23532027935860328,
+        "ic_seg_b": 0.2120409002292402,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.008367046013750795,
+          "ci95": [
+            -0.008165343390534326,
+            0.02128868425547389
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_15PCT": {
+        "dates": 65,
+        "ic": 0.2226787982812358,
+        "ic_std": 0.11941150530223062,
+        "icir": 1.8648018691133286,
+        "positive_ratio": 0.9846153846153847,
+        "neutral_ic": 0.14521686599608097,
+        "neutral_icir": 1.47876152778477,
+        "top10pct_excess": 0.05588889210941632,
+        "liq_top10_excess": 0.0380532924589041,
+        "liq_top20_excess": 0.03369481567341803,
+        "ic_seg_a": 0.2314744624388639,
+        "ic_seg_b": 0.20799265740683862,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.004474998733099161,
+          "ci95": [
+            -0.013274096115659044,
+            0.015537649970810516
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI": {
+        "dates": 65,
+        "ic": 0.22298209316257545,
+        "ic_std": 0.12822107109460062,
+        "icir": 1.7390440686465705,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.14325560970908932,
+        "neutral_icir": 1.4513450848807405,
+        "top10pct_excess": 0.0559788907206868,
+        "liq_top10_excess": 0.03183566841075147,
+        "liq_top20_excess": 0.030460067876849184,
+        "ic_seg_a": 0.23538080306018214,
+        "ic_seg_b": 0.20252423355738794,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.004778293614438854,
+          "ci95": [
+            -0.004643166188951292,
+            0.01539510124658168
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_5PCT": {
+        "dates": 65,
+        "ic": 0.2256841015227248,
+        "ic_std": 0.12610802900148493,
+        "icir": 1.7896093001347864,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.1451479270484416,
+        "neutral_icir": 1.4225270239296117,
+        "top10pct_excess": 0.05635320734544438,
+        "liq_top10_excess": 0.03181498967801548,
+        "liq_top20_excess": 0.03254840145028714,
+        "ic_seg_a": 0.23485370714367299,
+        "ic_seg_b": 0.210957855730702,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.007480301974588181,
+          "ci95": [
+            -0.00613383216123523,
+            0.021297988182220062
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_5PCT": {
+        "dates": 65,
+        "ic": 0.2244672206248118,
+        "ic_std": 0.12547677445689,
+        "icir": 1.7889144951038878,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.14482849991328983,
+        "neutral_icir": 1.4314917706143182,
+        "top10pct_excess": 0.0563486395100636,
+        "liq_top10_excess": 0.03348569721648284,
+        "liq_top20_excess": 0.032447315744965295,
+        "ic_seg_a": 0.23364707445477464,
+        "ic_seg_b": 0.20970213462531176,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.006263421076675166,
+          "ci95": [
+            -0.007567236695877158,
+            0.019356213993890117
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_10PCT": {
+        "dates": 65,
+        "ic": 0.22818171350021252,
+        "ic_std": 0.12404644066617954,
+        "icir": 1.8394861817460015,
+        "positive_ratio": 0.9846153846153847,
+        "neutral_ic": 0.14687425902151474,
+        "neutral_icir": 1.3887519254063807,
+        "top10pct_excess": 0.05664933358694049,
+        "liq_top10_excess": 0.029818564726889058,
+        "liq_top20_excess": 0.028872342082932198,
+        "ic_seg_a": 0.23399205524197883,
+        "ic_seg_b": 0.2194151607131337,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.009977913952075928,
+          "ci95": [
+            -0.007855187806492064,
+            0.02771245793433157
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_10PCT": {
+        "dates": 65,
+        "ic": 0.22570225873951794,
+        "ic_std": 0.122800570120195,
+        "icir": 1.8379577433443883,
+        "positive_ratio": 0.9846153846153847,
+        "neutral_ic": 0.14619113863027836,
+        "neutral_icir": 1.406508663349724,
+        "top10pct_excess": 0.056443834458543916,
+        "liq_top10_excess": 0.034119820025056875,
+        "liq_top20_excess": 0.03168191059335692,
+        "ic_seg_a": 0.23151136616571097,
+        "ic_seg_b": 0.2168865754348845,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.007498459191381308,
+          "ci95": [
+            -0.01084023619801638,
+            0.02359826039452093
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_15PCT": {
+        "dates": 65,
+        "ic": 0.23044913325515629,
+        "ic_std": 0.12208203919870862,
+        "icir": 1.887657961545534,
+        "positive_ratio": 0.9846153846153847,
+        "neutral_ic": 0.14839483892967112,
+        "neutral_icir": 1.3514861134779486,
+        "top10pct_excess": 0.05685363400043699,
+        "liq_top10_excess": 0.02629146772229384,
+        "liq_top20_excess": 0.028850484271373916,
+        "ic_seg_a": 0.23275063429710857,
+        "ic_seg_b": 0.2278768958709794,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.012245333707019648,
+          "ci95": [
+            -0.010711803785380166,
+            0.03340726866354984
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_15PCT": {
+        "dates": 65,
+        "ic": 0.22666012208350406,
+        "ic_std": 0.12023979752716583,
+        "icir": 1.885067396527299,
+        "positive_ratio": 0.9846153846153847,
+        "neutral_ic": 0.1473722461947553,
+        "neutral_icir": 1.3773204302865913,
+        "top10pct_excess": 0.05639748215260083,
+        "liq_top10_excess": 0.03627113056588356,
+        "liq_top20_excess": 0.0307171739350304,
+        "ic_seg_a": 0.22892814401175787,
+        "ic_seg_b": 0.22407339829063955,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.008456322535367428,
+          "ci95": [
+            -0.015285610158238722,
+            0.02771869723381082
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      }
+    },
+    "ledger_step5_k10": {
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "mean_net": 0.24974006449981728,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.26926413856074116,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.08239420636220707,
+        "calmar_like": 3.031039141295366,
+        "mean_exposure": 0.9654959516593132,
+        "mean_total_cost": 0.020501836997102472,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0013080595334007703,
+          0.0051531050389711786
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "mean_net": 0.16171518496521703,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.18123925902614088,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.055769859787280815,
+        "calmar_like": 2.899687852579086,
+        "mean_exposure": 0.3114527429687473,
+        "mean_total_cost": 0.01998762244135618,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00027082697468720394,
+          0.005138662403839017
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_5PCT": {
+        "mean_net": 0.23923560297518426,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.25875967703610814,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07468075600830049,
+        "calmar_like": 3.2034437753762712,
+        "mean_exposure": 0.9721588942635957,
+        "mean_total_cost": 0.020722723282500372,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0007364634761376664,
+          0.005380432223670461
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_5PCT": {
+        "mean_net": 0.11127122870026374,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.13079530276118762,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05062860960562445,
+        "calmar_like": 2.1977934920002693,
+        "mean_exposure": 0.3125676201159619,
+        "mean_total_cost": 0.020196563698834,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0002399236706484392,
+          0.004134028844992983
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_5PCT": {
+        "mean_net": 0.2262031849199829,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2457272589809068,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.06544747790153638,
+        "calmar_like": 3.4562551861860635,
+        "mean_exposure": 0.9746598558297824,
+        "mean_total_cost": 0.02066308552602029,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0008601388005797868,
+          0.0051195467893335525
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_5PCT": {
+        "mean_net": 0.12278470805887354,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.14230878211979742,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.045081924294282504,
+        "calmar_like": 2.7235906625761683,
+        "mean_exposure": 0.3123043160433115,
+        "mean_total_cost": 0.020196387631031897,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00015562255353004437,
+          0.004181814463352563
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_10PCT": {
+        "mean_net": 0.18052583723126375,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.20004991129218758,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.0784273495645759,
+        "calmar_like": 2.3018224921986112,
+        "mean_exposure": 0.9710801448765138,
+        "mean_total_cost": 0.018480434529678097,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0001475453943437711,
+          0.004588897005546093
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_10PCT": {
+        "mean_net": 0.10261857729197343,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.1221426513528973,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05144722105504547,
+        "calmar_like": 1.9946379063346813,
+        "mean_exposure": 0.31279715752439097,
+        "mean_total_cost": 0.020718635570838546,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0004185617758678818,
+          0.004107908990121328
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_10PCT": {
+        "mean_net": 0.23177417770890898,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2512982517698329,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.06208733128558626,
+        "calmar_like": 3.7330349510885803,
+        "mean_exposure": 0.9787678009453671,
+        "mean_total_cost": 0.02071531257209561,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0008468406247748501,
+          0.00521019669700551
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_10PCT": {
+        "mean_net": 0.11554285863518983,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.1350669326961137,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04567497917430494,
+        "calmar_like": 2.5296751246290654,
+        "mean_exposure": 0.31219203263379464,
+        "mean_total_cost": 0.019690320099695714,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -4.63274016331961e-05,
+          0.004160510306464135
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_15PCT": {
+        "mean_net": 0.15514449510009137,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.17466856916101522,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07888717001603607,
+        "calmar_like": 1.9666632111223388,
+        "mean_exposure": 0.9736954092915147,
+        "mean_total_cost": 0.017192456575124644,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          8.5405593550922e-05,
+          0.00407243847134427
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_15PCT": {
+        "mean_net": 0.08810094411370391,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.10762501817462777,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.051759689247314423,
+        "calmar_like": 1.7021150125679139,
+        "mean_exposure": 0.31271437565062166,
+        "mean_total_cost": 0.020756416973781344,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00048815419982573677,
+          0.0038906258335708343
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_15PCT": {
+        "mean_net": 0.21211007040512256,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.23163414446604644,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.075572574860831,
+        "calmar_like": 2.806706940920422,
+        "mean_exposure": 0.9794781225107363,
+        "mean_total_cost": 0.020326351208119608,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0006766735001047587,
+          0.005071044885228869
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_15PCT": {
+        "mean_net": 0.12172028948653879,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.14124436354746267,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04358563024706204,
+        "calmar_like": 2.7926701712600233,
+        "mean_exposure": 0.3116066752196069,
+        "mean_total_cost": 0.020237722468805064,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00011884622889125477,
+          0.004209887735743228
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI": {
+        "mean_net": 0.2512093851373345,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2707334591982583,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07732597668233107,
+        "calmar_like": 3.2487062681322154,
+        "mean_exposure": 0.9721484484427968,
+        "mean_total_cost": 0.021285499277505525,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0014176789979656783,
+          0.005240023601929358
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI": {
+        "mean_net": 0.1507644872920261,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.17028856135294995,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.052865300031481,
+        "calmar_like": 2.851860997710155,
+        "mean_exposure": 0.3133373425542744,
+        "mean_total_cost": 0.01993925124773052,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0003060577247391072,
+          0.0046923723654955785
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_5PCT": {
+        "mean_net": 0.21188982628449976,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.23141390034542358,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07849872864908329,
+        "calmar_like": 2.6992771721402167,
+        "mean_exposure": 0.9734870841198937,
+        "mean_total_cost": 0.02107975825737992,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0006945187453885818,
+          0.0050898568617915585
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_5PCT": {
+        "mean_net": 0.11134624739344146,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.13087032145436533,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.042851091960905016,
+        "calmar_like": 2.5984459741429147,
+        "mean_exposure": 0.3129394642955142,
+        "mean_total_cost": 0.021237957330617986,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00012262996235788616,
+          0.0041025171495991854
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_5PCT": {
+        "mean_net": 0.21417352173244136,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.23369759579336521,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.08337228235265744,
+        "calmar_like": 2.56888159576232,
+        "mean_exposure": 0.9762933576255003,
+        "mean_total_cost": 0.020362895346948472,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0006790713607001658,
+          0.004841818901033976
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_5PCT": {
+        "mean_net": 0.119691255217288,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.13921532927821187,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04497023720387694,
+        "calmar_like": 2.6615660192019015,
+        "mean_exposure": 0.3126581962526612,
+        "mean_total_cost": 0.02040604207733755,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          3.0816233505146e-05,
+          0.004247015169358469
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_10PCT": {
+        "mean_net": 0.1644081265108912,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.18393220057181509,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07519296321839819,
+        "calmar_like": 2.1864828765075703,
+        "mean_exposure": 0.9750631551013779,
+        "mean_total_cost": 0.020344447995485064,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00015648539565918737,
+          0.004429467176170907
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_10PCT": {
+        "mean_net": 0.09002620691762431,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.10955028097854817,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04266107713328442,
+        "calmar_like": 2.1102656793301016,
+        "mean_exposure": 0.3129603345384333,
+        "mean_total_cost": 0.021432023826174817,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0004950143192373767,
+          0.003922647611233465
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_10PCT": {
+        "mean_net": 0.22236896719627164,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2418930412571955,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07482315891204945,
+        "calmar_like": 2.9719270133683375,
+        "mean_exposure": 0.9793867110756429,
+        "mean_total_cost": 0.02129744943338954,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.000667690193683393,
+          0.005203782996089128
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_10PCT": {
+        "mean_net": 0.1160945273065738,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.13561860136749765,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04521147758604627,
+        "calmar_like": 2.5678109521110706,
+        "mean_exposure": 0.31289328359709173,
+        "mean_total_cost": 0.02110632979393196,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          5.276991983191503e-05,
+          0.00412779079503089
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_15PCT": {
+        "mean_net": 0.1402500247153206,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.1597740987762445,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07837960111745765,
+        "calmar_like": 1.7893689520714138,
+        "mean_exposure": 0.9752486098854968,
+        "mean_total_cost": 0.019112816318534752,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -3.110335154775025e-05,
+          0.004080250148729637
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_15PCT": {
+        "mean_net": 0.07392133652595442,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.0934454105868783,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04641991969830019,
+        "calmar_like": 1.5924486084076805,
+        "mean_exposure": 0.3124933214742205,
+        "mean_total_cost": 0.021195833840666402,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0007142399013980087,
+          0.0037698192100555175
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_15PCT": {
+        "mean_net": 0.22049684822180157,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.24002092228272548,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07524980758619174,
+        "calmar_like": 2.9301981665433856,
+        "mean_exposure": 0.9824699271859096,
+        "mean_total_cost": 0.021286925006865104,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0004531919270652122,
+          0.005351632805256249
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_15PCT": {
+        "mean_net": 0.11474068226351428,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.13426475632443816,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.043737586320228616,
+        "calmar_like": 2.623388529568829,
+        "mean_exposure": 0.31312423366492503,
+        "mean_total_cost": 0.020900749948714287,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          5.784043347557497e-06,
+          0.004129173654203925
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "mean_net": 0.2748684127503004,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.29439248681122426,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07455492099621915,
+        "calmar_like": 3.6867910136238975,
+        "mean_exposure": 0.9606165896366579,
+        "mean_total_cost": 0.01998305725379066,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0015195545616778375,
+          0.005478650802350686
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "mean_net": 0.13842156833472236,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.1579456423956462,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05054513465576436,
+        "calmar_like": 2.7385735398161857,
+        "mean_exposure": 0.3126741168381602,
+        "mean_total_cost": 0.01996767542272384,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00017466995008635992,
+          0.004572356557641373
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_5PCT": {
+        "mean_net": 0.23501307734939747,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.25453715141032135,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.06698245911196284,
+        "calmar_like": 3.5085764312798267,
+        "mean_exposure": 0.962664587845538,
+        "mean_total_cost": 0.02022140662809375,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0006694577852163723,
+          0.005253176576947825
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_5PCT": {
+        "mean_net": 0.09655509520303762,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.11607916926396149,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.050376504628255755,
+        "calmar_like": 1.916669207511485,
+        "mean_exposure": 0.31693150832888833,
+        "mean_total_cost": 0.02010614056164695,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00041653043118680086,
+          0.003992762358267317
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_5PCT": {
+        "mean_net": 0.2380433162964113,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2575673903573351,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.06490087799423687,
+        "calmar_like": 3.6677980892269177,
+        "mean_exposure": 0.9694709356799127,
+        "mean_total_cost": 0.019875646902429194,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.000724340790791056,
+          0.005665393027441749
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_5PCT": {
+        "mean_net": 0.11922122965198341,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.13874530371290728,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04096737364382128,
+        "calmar_like": 2.9101506649783593,
+        "mean_exposure": 0.31274467132664474,
+        "mean_total_cost": 0.019856196401441987,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          9.419951402671928e-05,
+          0.004172762803295049
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_10PCT": {
+        "mean_net": 0.1656605816896372,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.1851846557505611,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07961817777973015,
+        "calmar_like": 2.080687932194957,
+        "mean_exposure": 0.9592204824977572,
+        "mean_total_cost": 0.018468681400815045,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00021339641587154375,
+          0.004221648983790703
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_10PCT": {
+        "mean_net": 0.09155890607378421,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.11108298013470808,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05131120346928482,
+        "calmar_like": 1.7843843036850986,
+        "mean_exposure": 0.31571013197749104,
+        "mean_total_cost": 0.020555272402168732,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0005372596439665231,
+          0.004003615330574964
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_10PCT": {
+        "mean_net": 0.254160716115375,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2736847901762989,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.0619990233838051,
+        "calmar_like": 4.099430962678113,
+        "mean_exposure": 0.9658763597997678,
+        "mean_total_cost": 0.021131244805409614,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.000857991676405311,
+          0.005906421301067415
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_10PCT": {
+        "mean_net": 0.10500605250191182,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.12453012656283569,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04254040600635463,
+        "calmar_like": 2.46838388157899,
+        "mean_exposure": 0.3145226533950628,
+        "mean_total_cost": 0.019872677430055975,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00016289106135364015,
+          0.004033525279481855
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_15PCT": {
+        "mean_net": 0.15015056991597392,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.1696746439768978,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.08724702682696747,
+        "calmar_like": 1.7209820824468873,
+        "mean_exposure": 0.9657976245982132,
+        "mean_total_cost": 0.017551889975415992,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -8.162802346315541e-05,
+          0.004063491467083293
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_V21MICRO_15PCT": {
+        "mean_net": 0.08367400433696766,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.10319807839789152,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05063248140762424,
+        "calmar_like": 1.6525756196568322,
+        "mean_exposure": 0.3146229889843905,
+        "mean_total_cost": 0.02068964386665431,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0005684668515783376,
+          0.0038364971172648935
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_15PCT": {
+        "mean_net": 0.2512898164757404,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.27081389053666427,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.0666266065374457,
+        "calmar_like": 3.771613617069176,
+        "mean_exposure": 0.9685043141731441,
+        "mean_total_cost": 0.02124026333714289,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0009911263904162383,
+          0.0055613273475494055
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_G42HETERO_15PCT": {
+        "mean_net": 0.10412416276889216,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.12364823682981603,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04290905135100578,
+        "calmar_like": 2.426624674526894,
+        "mean_exposure": 0.31290907243064564,
+        "mean_total_cost": 0.020390898220123497,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00017484055659505,
+          0.004063561432577451
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI": {
+        "mean_net": 0.25923778825907756,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.27876186232000144,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.08287142639956953,
+        "calmar_like": 3.1281926656981516,
+        "mean_exposure": 0.9659443791255328,
+        "mean_total_cost": 0.019746925739714483,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0010751226882785845,
+          0.0056322793207921025
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI": {
+        "mean_net": 0.13631199774439948,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.15583607180532336,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.050216875435346475,
+        "calmar_like": 2.7144659352591396,
+        "mean_exposure": 0.3137703650851131,
+        "mean_total_cost": 0.020651859704753223,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00020106659704502728,
+          0.004441013246258536
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_5PCT": {
+        "mean_net": 0.20544306019489228,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.22496713425581616,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07841480171490363,
+        "calmar_like": 2.619952556174678,
+        "mean_exposure": 0.9611282320473343,
+        "mean_total_cost": 0.020663454424831407,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00040051891686934666,
+          0.004987740048785497
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_5PCT": {
+        "mean_net": 0.10097510996047991,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.12049918402140378,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04223455381151016,
+        "calmar_like": 2.390817490605553,
+        "mean_exposure": 0.30955215838498906,
+        "mean_total_cost": 0.020811782606527017,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0002702673057862786,
+          0.003995117599660624
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_5PCT": {
+        "mean_net": 0.20592861746406554,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2254526915249894,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07779466820492653,
+        "calmar_like": 2.647078806501351,
+        "mean_exposure": 0.9613410100493087,
+        "mean_total_cost": 0.021791703140237196,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0006226464169336519,
+          0.00497707982448875
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_5PCT": {
+        "mean_net": 0.10438480817027615,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.12390888223120003,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.03891749856342486,
+        "calmar_like": 2.682207542197439,
+        "mean_exposure": 0.31111583039443397,
+        "mean_total_cost": 0.020004565280391996,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0002217010266150287,
+          0.004029038710506538
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_10PCT": {
+        "mean_net": 0.15666718978490982,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.17619126384583367,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07945110374301094,
+        "calmar_like": 1.9718692680677998,
+        "mean_exposure": 0.9654403951850172,
+        "mean_total_cost": 0.01952933165856114,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.000287638096632183,
+          0.004542047766035801
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_10PCT": {
+        "mean_net": 0.08070857552926292,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.10023264959018678,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.042256145546052504,
+        "calmar_like": 1.9099843226662345,
+        "mean_exposure": 0.31162683980661715,
+        "mean_total_cost": 0.020893842873986122,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0006002027234528263,
+          0.0038447382915579014
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_10PCT": {
+        "mean_net": 0.2075765451555928,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.22710061921651664,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.06795071063934452,
+        "calmar_like": 3.0548105119507425,
+        "mean_exposure": 0.9643708107727988,
+        "mean_total_cost": 0.02066165938030968,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0004917327709521597,
+          0.005045903010837586
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_10PCT": {
+        "mean_net": 0.09806307509169372,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.11758714915261759,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04341084611143078,
+        "calmar_like": 2.2589533233233188,
+        "mean_exposure": 0.3115743668622354,
+        "mean_total_cost": 0.01995717961437794,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0002004855500707068,
+          0.003943696577195396
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_15PCT": {
+        "mean_net": 0.1362178133353237,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.15574188739624756,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07777978065166524,
+        "calmar_like": 1.7513267869110059,
+        "mean_exposure": 0.9683109838420865,
+        "mean_total_cost": 0.018833388118149264,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00019390992126697867,
+          0.004124074240408868
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_V21MICRO_15PCT": {
+        "mean_net": 0.06964276000604559,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.08916683406696946,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04527021498028605,
+        "calmar_like": 1.5383792640784482,
+        "mean_exposure": 0.31168462806134906,
+        "mean_total_cost": 0.02087169854779773,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0007778420798837736,
+          0.0037493640174717183
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_15PCT": {
+        "mean_net": 0.22586651228169133,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.24539058634261518,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.06613814166418067,
+        "calmar_like": 3.4150719478714495,
+        "mean_exposure": 0.9622997478733393,
+        "mean_total_cost": 0.021779505504972256,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0005354859103098148,
+          0.005444984776680996
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_G42HETERO_15PCT": {
+        "mean_net": 0.10699030916123578,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.12651438322215963,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04161155933014262,
+        "calmar_like": 2.57116798513566,
+        "mean_exposure": 0.3127432367468425,
+        "mean_total_cost": 0.020308717595965746,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -8.621730111962258e-05,
+          0.004030954030618382
+        ]
+      }
+    }
+  },
+  "study_b_pit_fundamentals": {
+    "pit_panel_stats": {
+      "panel_rows_total": 894884,
+      "train_rows": 293717,
+      "val_sel_rows": 170792,
+      "oos_rows_raw": 337222,
+      "pit_coverage_pct_total": 99.18581626221946,
+      "pit_coverage_pct_oos": 98.93245399173244
+    },
+    "distress_veto_rate_pct": 9.988309395428734,
+    "val_selection": {
+      "pit_raw_ridge": {
+        "alpha": 300.0,
+        "val_ic": -0.10735866121303046
+      },
+      "pit_neut_ridge": {
+        "alpha": 300.0,
+        "val_ic": -0.06862669680696654
+      },
+      "pit_neut_lgbm": {
+        "val_ic": -0.050488326764479015,
+        "best_iteration": 1
+      }
+    },
+    "rank_correlations": {
+      "r_pit_raw_ridge": {
+        "r_pit_raw_ridge": 1.0,
+        "r_pit_neut_ridge": 0.8427,
+        "r_pit_neut_lgbm": -0.548,
+        "r_pit_neut_ens": 0.6183,
+        "r_W5_LIGHT_NOG32_SUPER_MINIC2": -0.0234,
+        "r_W5_LIGHT_NOG32_G40_FTMINI": -0.0163
+      },
+      "r_pit_neut_ridge": {
+        "r_pit_raw_ridge": 0.8427,
+        "r_pit_neut_ridge": 1.0,
+        "r_pit_neut_lgbm": -0.5993,
+        "r_pit_neut_ens": 0.7768,
+        "r_W5_LIGHT_NOG32_SUPER_MINIC2": 0.0253,
+        "r_W5_LIGHT_NOG32_G40_FTMINI": 0.0329
+      },
+      "r_pit_neut_lgbm": {
+        "r_pit_raw_ridge": -0.548,
+        "r_pit_neut_ridge": -0.5993,
+        "r_pit_neut_lgbm": 1.0,
+        "r_pit_neut_ens": 0.031,
+        "r_W5_LIGHT_NOG32_SUPER_MINIC2": -0.0008,
+        "r_W5_LIGHT_NOG32_G40_FTMINI": -0.0061
+      },
+      "r_pit_neut_ens": {
+        "r_pit_raw_ridge": 0.6183,
+        "r_pit_neut_ridge": 0.7768,
+        "r_pit_neut_lgbm": 0.031,
+        "r_pit_neut_ens": 1.0,
+        "r_W5_LIGHT_NOG32_SUPER_MINIC2": 0.032,
+        "r_W5_LIGHT_NOG32_G40_FTMINI": 0.0371
+      },
+      "r_W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "r_pit_raw_ridge": -0.0234,
+        "r_pit_neut_ridge": 0.0253,
+        "r_pit_neut_lgbm": -0.0008,
+        "r_pit_neut_ens": 0.032,
+        "r_W5_LIGHT_NOG32_SUPER_MINIC2": 1.0,
+        "r_W5_LIGHT_NOG32_G40_FTMINI": 0.9822
+      },
+      "r_W5_LIGHT_NOG32_G40_FTMINI": {
+        "r_pit_raw_ridge": -0.0163,
+        "r_pit_neut_ridge": 0.0329,
+        "r_pit_neut_lgbm": -0.0061,
+        "r_pit_neut_ens": 0.0371,
+        "r_W5_LIGHT_NOG32_SUPER_MINIC2": 0.9822,
+        "r_W5_LIGHT_NOG32_G40_FTMINI": 1.0
+      }
+    },
+    "cross_section": {
+      "PIT_RAW_RIDGE": {
+        "dates": 65,
+        "ic": -0.040575147200769095,
+        "ic_std": 0.12668782421293828,
+        "icir": -0.32027661263303364,
+        "positive_ratio": 0.4307692307692308,
+        "neutral_ic": -0.008178384139784962,
+        "neutral_icir": -0.10930565597786586,
+        "top10pct_excess": -0.013556095669783934,
+        "liq_top10_excess": -0.017687696307294356,
+        "liq_top20_excess": -0.026631119525674263,
+        "ic_seg_a": -0.09428311824234804,
+        "ic_seg_b": 0.05368969224232344,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.2587789467489057,
+          "ci95": [
+            -0.40086690100906325,
+            -0.14888932857130766
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "PIT_SEC_SIZE_NEUT_RIDGE": {
+        "dates": 65,
+        "ic": 0.000993113713844398,
+        "ic_std": 0.07726386449368718,
+        "icir": 0.012853534059580207,
+        "positive_ratio": 0.5384615384615384,
+        "neutral_ic": -0.00015329033746027228,
+        "neutral_icir": -0.0017546017086671295,
+        "top10pct_excess": 0.001061655435724506,
+        "liq_top10_excess": -0.0033967224521567964,
+        "liq_top20_excess": -0.002793743573332266,
+        "ic_seg_a": -0.04471123709153164,
+        "ic_seg_b": 0.0738434628157492,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.21721068583429223,
+          "ci95": [
+            -0.3317436508730238,
+            -0.12968159526361825
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "PIT_SEC_SIZE_NEUT_LGBM": {
+        "dates": 65,
+        "ic": -0.00806906296146694,
+        "ic_std": 0.04497626422723155,
+        "icir": -0.1794071406353355,
+        "positive_ratio": 0.27692307692307694,
+        "neutral_ic": 0.005353462048354234,
+        "neutral_icir": 0.13952140919897676,
+        "top10pct_excess": -0.0003914861848626249,
+        "liq_top10_excess": 0.0015019517479132865,
+        "liq_top20_excess": 0.0002371797675845113,
+        "ic_seg_a": 0.013228129526181687,
+        "ic_seg_b": -0.041907100569499714,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.22627286250960357,
+          "ci95": [
+            -0.2939543795591338,
+            -0.16749030494595724
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "PIT_SEC_SIZE_NEUT_ENS": {
+        "dates": 65,
+        "ic": -0.004851201738892731,
+        "ic_std": 0.06628017642002598,
+        "icir": -0.07319234801292687,
+        "positive_ratio": 0.49230769230769234,
+        "neutral_ic": -0.0019444307883908095,
+        "neutral_icir": -0.02519481742597471,
+        "top10pct_excess": -0.0018045435369668543,
+        "liq_top10_excess": -0.004397500794000282,
+        "liq_top20_excess": -0.003200965067194732,
+        "ic_seg_a": -0.04479314520962567,
+        "ic_seg_b": 0.058870217422995634,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.22305500128702935,
+          "ci95": [
+            -0.3275824393702476,
+            -0.14257020336258933
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "dates": 65,
+        "ic": 0.21820379954813662,
+        "ic_std": 0.1287962490857982,
+        "icir": 1.6941782163452537,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.14056938558691112,
+        "neutral_icir": 1.5696716482514306,
+        "top10pct_excess": 0.05547381891598489,
+        "liq_top10_excess": 0.036798963189136606,
+        "liq_top20_excess": 0.0349773681301049,
+        "ic_seg_a": 0.2379659817119403,
+        "ic_seg_b": 0.18409992461299537
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT_NEUT_5PCT": {
+        "dates": 65,
+        "ic": 0.2171836408400626,
+        "ic_std": 0.12749262541652073,
+        "icir": 1.7034996348260902,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.13982699475373384,
+        "neutral_icir": 1.5416505048371127,
+        "top10pct_excess": 0.054516663617818595,
+        "liq_top10_excess": 0.02758959446183667,
+        "liq_top20_excess": 0.026624608251373777,
+        "ic_seg_a": 0.23522621586139109,
+        "ic_seg_b": 0.18585196330377898,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.0010201587080740481,
+          "ci95": [
+            -0.0028811979352087033,
+            0.0006219401640482061
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT_NEUT_10PCT": {
+        "dates": 65,
+        "ic": 0.2152994723159955,
+        "ic_std": 0.12583456771187887,
+        "icir": 1.71097239996058,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.13840094421867968,
+        "neutral_icir": 1.5076277769185518,
+        "top10pct_excess": 0.053353466796537935,
+        "liq_top10_excess": 0.020753153395476134,
+        "liq_top20_excess": 0.025569772620624754,
+        "ic_seg_a": 0.23143708816434366,
+        "ic_seg_b": 0.18703298682768182,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.002904327232141118,
+          "ci95": [
+            -0.0067493779440396945,
+            0.0005300587084030034
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2_PIT_VETO10": {
+        "dates": 65,
+        "ic": 0.17458795248294107,
+        "ic_std": 0.09959693085181641,
+        "icir": 1.7529451057352237,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.11350127223149854,
+        "neutral_icir": 1.4488516659348618,
+        "top10pct_excess": 0.021483534562912476,
+        "liq_top10_excess": 0.034796415729458706,
+        "liq_top20_excess": 0.03370887137919754,
+        "ic_seg_a": 0.17966885205917507,
+        "ic_seg_b": 0.16524273190148273,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.043615847065195584,
+          "ci95": [
+            -0.06545553572251446,
+            -0.024682625105660813
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT5_AND_VETO10": {
+        "dates": 65,
+        "ic": 0.17398225045453455,
+        "ic_std": 0.09913908177688338,
+        "icir": 1.7549310255474107,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.11223117025192687,
+        "neutral_icir": 1.4117130192110185,
+        "top10pct_excess": 0.02124872954982134,
+        "liq_top10_excess": 0.02758959446183667,
+        "liq_top20_excess": 0.026624608251373777,
+        "ic_seg_a": 0.17792497504232077,
+        "ic_seg_b": 0.1664590837484432,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.04422154909360206,
+          "ci95": [
+            -0.06721019831064268,
+            -0.02465174248430464
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI": {
+        "dates": 65,
+        "ic": 0.22298209316257545,
+        "ic_std": 0.12822107109460062,
+        "icir": 1.7390440686465705,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.14325560970908932,
+        "neutral_icir": 1.4513450848807405,
+        "top10pct_excess": 0.0559788907206868,
+        "liq_top10_excess": 0.03183566841075147,
+        "liq_top20_excess": 0.030460067876849184,
+        "ic_seg_a": 0.23538080306018214,
+        "ic_seg_b": 0.20252423355738794,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.004778293614438854,
+          "ci95": [
+            -0.004643166188951292,
+            0.01539510124658168
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT_NEUT_5PCT": {
+        "dates": 65,
+        "ic": 0.22190415259528756,
+        "ic_std": 0.12700669476448898,
+        "icir": 1.74718468980528,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.14242092765864758,
+        "neutral_icir": 1.4245988601160398,
+        "top10pct_excess": 0.05580849042824214,
+        "liq_top10_excess": 0.020488707492330487,
+        "liq_top20_excess": 0.024248638018771116,
+        "ic_seg_a": 0.23256891361473989,
+        "ic_seg_b": 0.20424086854515316,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.003700353047150934,
+          "ci95": [
+            -0.006640119332357608,
+            0.014994658009610213
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT_NEUT_10PCT": {
+        "dates": 65,
+        "ic": 0.21991114805763085,
+        "ic_std": 0.1254467941321094,
+        "icir": 1.7530232604114218,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.14090529997063536,
+        "neutral_icir": 1.3931585282610992,
+        "top10pct_excess": 0.05452351220484919,
+        "liq_top10_excess": 0.019874329371687375,
+        "liq_top20_excess": 0.02181247047830794,
+        "ic_seg_a": 0.22868114872341921,
+        "ic_seg_b": 0.20528633811275102,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": 0.0017073485094942105,
+          "ci95": [
+            -0.010065671325816044,
+            0.013927566513140133
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI_PIT_VETO10": {
+        "dates": 65,
+        "ic": 0.1786233319911798,
+        "ic_std": 0.09954500437450213,
+        "icir": 1.7943977511837161,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.11560011481008861,
+        "neutral_icir": 1.3384682713300784,
+        "top10pct_excess": 0.020570951236130782,
+        "liq_top10_excess": 0.02944599308549627,
+        "liq_top20_excess": 0.028259301561299476,
+        "ic_seg_a": 0.17746589205428726,
+        "ic_seg_b": 0.1807859956055446,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.039580467556956836,
+          "ci95": [
+            -0.06435783121402007,
+            -0.01709993651540869
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      },
+      "W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT5_AND_VETO10": {
+        "dates": 65,
+        "ic": 0.17797815481953755,
+        "ic_std": 0.09918937826571475,
+        "icir": 1.7943267508216298,
+        "positive_ratio": 0.9692307692307692,
+        "neutral_ic": 0.11424618346123512,
+        "neutral_icir": 1.305741973559816,
+        "top10pct_excess": 0.02034795491675691,
+        "liq_top10_excess": 0.020488707492330487,
+        "liq_top20_excess": 0.024248638018771116,
+        "ic_seg_a": 0.17567454585513798,
+        "ic_seg_b": 0.1819712018117931,
+        "paired_vs_base": {
+          "dates": 65,
+          "delta_ic": -0.04022564472859907,
+          "ci95": [
+            -0.06603104534467144,
+            -0.01695394745716994
+          ],
+          "block": 10,
+          "replicates": 2000,
+          "seed": 20261130
+        }
+      }
+    },
+    "ledger_step5_k10": {
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "mean_net": 0.24974006449981728,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.26926413856074116,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.08239420636220707,
+        "calmar_like": 3.031039141295366,
+        "mean_exposure": 0.9654959516593132,
+        "mean_total_cost": 0.020501836997102472,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0013080595334007703,
+          0.0051531050389711786
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "mean_net": 0.16171518496521703,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.18123925902614088,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.055769859787280815,
+        "calmar_like": 2.899687852579086,
+        "mean_exposure": 0.3114527429687473,
+        "mean_total_cost": 0.01998762244135618,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00027082697468720394,
+          0.005138662403839017
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT_NEUT_5PCT": {
+        "mean_net": 0.13392234983126863,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.15344642389219249,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.11254370221793501,
+        "calmar_like": 1.189958631109673,
+        "mean_exposure": 0.9693334199463907,
+        "mean_total_cost": 0.018457523654668066,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0002537477064779539,
+          0.003275733003349295
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT_NEUT_5PCT": {
+        "mean_net": 0.11079492088687917,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.13031899494780302,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05186823320414404,
+        "calmar_like": 2.1360843437795594,
+        "mean_exposure": 0.3110605771205945,
+        "mean_total_cost": 0.018991212174032126,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.000207887507711293,
+          0.004128314553424403
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT_NEUT_10PCT": {
+        "mean_net": 0.09786362329190212,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.11738769735282599,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.12726984663041488,
+        "calmar_like": 0.7689458727493644,
+        "mean_exposure": 0.9687882350901462,
+        "mean_total_cost": 0.017288321543325998,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -2.7239567452706404e-05,
+          0.0026882657054931496
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT_NEUT_10PCT": {
+        "mean_net": 0.0903373575570586,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.10986143161798248,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.049129250898642486,
+        "calmar_like": 1.8387692851949176,
+        "mean_exposure": 0.31095836530123927,
+        "mean_total_cost": 0.019387741368979673,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00039059675331107113,
+          0.0037665187844794844
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PIT_VETO10": {
+        "mean_net": 0.23260767094814727,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2521317450090711,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.08809681068050874,
+        "calmar_like": 2.640364266894071,
+        "mean_exposure": 0.9675252720884651,
+        "mean_total_cost": 0.019554082514361148,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0010542006769369645,
+          0.005099794849563066
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PIT_VETO10": {
+        "mean_net": 0.153169564419257,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.17269363848018088,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05448497576121129,
+        "calmar_like": 2.81122570542283,
+        "mean_exposure": 0.3117379064311325,
+        "mean_total_cost": 0.01947034768914368,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00016768500257340911,
+          0.004943180932260806
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT5_AND_VETO10": {
+        "mean_net": 0.1355660956826951,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.15509016974361894,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.10641208778102187,
+        "calmar_like": 1.2739727084545813,
+        "mean_exposure": 0.9691791609984841,
+        "mean_total_cost": 0.018253498319721822,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00030102646110604373,
+          0.0032750156894893715
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT5_AND_VETO10": {
+        "mean_net": 0.11079492088687917,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.13031899494780302,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05186823320414404,
+        "calmar_like": 2.1360843437795594,
+        "mean_exposure": 0.3110605771205945,
+        "mean_total_cost": 0.018991212174032126,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.000207887507711293,
+          0.004128314553424403
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI": {
+        "mean_net": 0.2512093851373345,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2707334591982583,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07732597668233107,
+        "calmar_like": 3.2487062681322154,
+        "mean_exposure": 0.9721484484427968,
+        "mean_total_cost": 0.021285499277505525,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0014176789979656783,
+          0.005240023601929358
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI": {
+        "mean_net": 0.1507644872920261,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.17028856135294995,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.052865300031481,
+        "calmar_like": 2.851860997710155,
+        "mean_exposure": 0.3133373425542744,
+        "mean_total_cost": 0.01993925124773052,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0003060577247391072,
+          0.0046923723654955785
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT_NEUT_5PCT": {
+        "mean_net": 0.14033189731412019,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.15985597137504406,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.09910552199528747,
+        "calmar_like": 1.4159846443348845,
+        "mean_exposure": 0.9735095011099254,
+        "mean_total_cost": 0.018420406335089592,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00025908993369584986,
+          0.003457316372306339
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT_NEUT_5PCT": {
+        "mean_net": 0.12788520330903816,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.14740927736996204,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04863250096188369,
+        "calmar_like": 2.6296242385163313,
+        "mean_exposure": 0.31219823765606647,
+        "mean_total_cost": 0.019193286361777293,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00017752967883851803,
+          0.004594155398446212
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT_NEUT_10PCT": {
+        "mean_net": 0.1177362332296216,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.13726030729054545,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.11226248302852966,
+        "calmar_like": 1.0487584993082761,
+        "mean_exposure": 0.9709959246814022,
+        "mean_total_cost": 0.01700614408869519,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00025891731791269313,
+          0.0031356113356461658
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT_NEUT_10PCT": {
+        "mean_net": 0.09240864258834991,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.11193271664927378,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05408804526486335,
+        "calmar_like": 1.7084855282869758,
+        "mean_exposure": 0.312222821470953,
+        "mean_total_cost": 0.018866515583197005,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0003938431333104938,
+          0.00385985005246708
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PIT_VETO10": {
+        "mean_net": 0.2098199828751916,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2293440569361155,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.08428017864085838,
+        "calmar_like": 2.4895531340683763,
+        "mean_exposure": 0.9747150284281915,
+        "mean_total_cost": 0.019951897100585557,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0008778122718456592,
+          0.00489143441559766
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PIT_VETO10": {
+        "mean_net": 0.1539254942910559,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.17344956835197978,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05303091071176462,
+        "calmar_like": 2.9025617743522623,
+        "mean_exposure": 0.31357155889155763,
+        "mean_total_cost": 0.01986137938688101,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0002609806458537596,
+          0.004816502451791862
+        ]
+      },
+      "RAW_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT5_AND_VETO10": {
+        "mean_net": 0.13271708814871913,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.152241162209643,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.09806359657451061,
+        "calmar_like": 1.3533777342938684,
+        "mean_exposure": 0.9718057431910555,
+        "mean_total_cost": 0.017284918124006527,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00017731396870486945,
+          0.0033889251280810754
+        ]
+      },
+      "G_HYBRID_MIN_BASE_EQ_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT5_AND_VETO10": {
+        "mean_net": 0.131061778024634,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.1505858520855579,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04880237849787539,
+        "calmar_like": 2.6855612791565022,
+        "mean_exposure": 0.31234908513114557,
+        "mean_total_cost": 0.01893013583348486,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00016069401621324108,
+          0.004641156993208862
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "mean_net": 0.2748684127503004,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.29439248681122426,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07455492099621915,
+        "calmar_like": 3.6867910136238975,
+        "mean_exposure": 0.9606165896366579,
+        "mean_total_cost": 0.01998305725379066,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0015195545616778375,
+          0.005478650802350686
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2": {
+        "mean_net": 0.13842156833472236,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.1579456423956462,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05054513465576436,
+        "calmar_like": 2.7385735398161857,
+        "mean_exposure": 0.3126741168381602,
+        "mean_total_cost": 0.01996767542272384,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00017466995008635992,
+          0.004572356557641373
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT_NEUT_5PCT": {
+        "mean_net": 0.15685765996381879,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.17638173402474264,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.09888924993112438,
+        "calmar_like": 1.586195264632596,
+        "mean_exposure": 0.976674832455857,
+        "mean_total_cost": 0.01739859908815337,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0004084321153889435,
+          0.00366870315720381
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT_NEUT_5PCT": {
+        "mean_net": 0.09919524846537167,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.11871932252629554,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05000685638491318,
+        "calmar_like": 1.983632958285664,
+        "mean_exposure": 0.3127382057058222,
+        "mean_total_cost": 0.01902448385529546,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.000323413264926907,
+          0.0038862760335574027
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT_NEUT_10PCT": {
+        "mean_net": 0.12187269017511104,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.14139676423603492,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.11019789100964424,
+        "calmar_like": 1.1059439437406753,
+        "mean_exposure": 0.9803075841231896,
+        "mean_total_cost": 0.01737478211894856,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0002259322985071878,
+          0.003155932027617867
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT_NEUT_10PCT": {
+        "mean_net": 0.08152995987922859,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.10105403394015247,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04840310793001503,
+        "calmar_like": 1.6843951425001662,
+        "mean_exposure": 0.311629869745338,
+        "mean_total_cost": 0.019540849969174053,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.0005022814464175599,
+          0.00371700724193307
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PIT_VETO10": {
+        "mean_net": 0.2666695101300393,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.2861935841909632,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07225731455925175,
+        "calmar_like": 3.6905538457475826,
+        "mean_exposure": 0.9602023780520919,
+        "mean_total_cost": 0.02000052064891013,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.001196140299731792,
+          0.005775548171956759
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PIT_VETO10": {
+        "mean_net": 0.12654494564866264,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.14606901970958652,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05138248362000355,
+        "calmar_like": 2.4628032110031723,
+        "mean_exposure": 0.31340995897865903,
+        "mean_total_cost": 0.019409589777737754,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -8.99139607519087e-06,
+          0.00433229235390027
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT5_AND_VETO10": {
+        "mean_net": 0.14699244697915734,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.16651652104008122,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.09923684317601797,
+        "calmar_like": 1.4812285666769396,
+        "mean_exposure": 0.9779192887042539,
+        "mean_total_cost": 0.017200830442482936,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0003219042522763656,
+          0.0035176087559767267
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_SUPER_MINIC2_PLUS_PIT5_AND_VETO10": {
+        "mean_net": 0.09919524846537167,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.11871932252629554,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05000685638491318,
+        "calmar_like": 1.983632958285664,
+        "mean_exposure": 0.3127382057058222,
+        "mean_total_cost": 0.01902448385529546,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.000323413264926907,
+          0.0038862760335574027
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI": {
+        "mean_net": 0.25923778825907756,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.27876186232000144,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.08287142639956953,
+        "calmar_like": 3.1281926656981516,
+        "mean_exposure": 0.9659443791255328,
+        "mean_total_cost": 0.019746925739714483,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0010751226882785845,
+          0.0056322793207921025
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI": {
+        "mean_net": 0.13631199774439948,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.15583607180532336,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.050216875435346475,
+        "calmar_like": 2.7144659352591396,
+        "mean_exposure": 0.3137703650851131,
+        "mean_total_cost": 0.020651859704753223,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00020106659704502728,
+          0.004441013246258536
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT_NEUT_5PCT": {
+        "mean_net": 0.14059090473274308,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.16011497879366693,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.0886543483404821,
+        "calmar_like": 1.585832024762008,
+        "mean_exposure": 0.965786683726592,
+        "mean_total_cost": 0.01776076919316085,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00027385661941669497,
+          0.0035140691232844403
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT_NEUT_5PCT": {
+        "mean_net": 0.10821428751156108,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.12773836157248494,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04484660074750799,
+        "calmar_like": 2.4129875109335743,
+        "mean_exposure": 0.309989450982738,
+        "mean_total_cost": 0.01919191374817265,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00027333035387149164,
+          0.004180576599581133
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT_NEUT_10PCT": {
+        "mean_net": 0.1295080708756718,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.14903214493659564,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.10749597990727469,
+        "calmar_like": 1.2047712945859423,
+        "mean_exposure": 0.9765315702884662,
+        "mean_total_cost": 0.01775052183120948,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0002877812752408285,
+          0.003432199065042293
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT_NEUT_10PCT": {
+        "mean_net": 0.09234472080764666,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.11186879486857053,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04993351036368872,
+        "calmar_like": 1.8493536732157942,
+        "mean_exposure": 0.30821535671161576,
+        "mean_total_cost": 0.018886601885281094,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00035728941291058897,
+          0.0038731333199797987
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PIT_VETO10": {
+        "mean_net": 0.22197431025630276,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.24149838431722664,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.07715627428546142,
+        "calmar_like": 2.8769443873747216,
+        "mean_exposure": 0.971503445671115,
+        "mean_total_cost": 0.01882424255770083,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0009871935515991094,
+          0.005084907190480128
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PIT_VETO10": {
+        "mean_net": 0.1387308216681288,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.15825489572905266,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.05068184842897365,
+        "calmar_like": 2.737288121259989,
+        "mean_exposure": 0.3121358878636447,
+        "mean_total_cost": 0.0200698417057377,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.00011677204052759749,
+          0.0045827027768564
+        ]
+      },
+      "RAW_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT5_AND_VETO10": {
+        "mean_net": 0.14154000068475342,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.16106407474567727,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.08545285559503699,
+        "calmar_like": 1.6563519112282763,
+        "mean_exposure": 0.9662053175917427,
+        "mean_total_cost": 0.016605913627058936,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          0.0004387516852272164,
+          0.003535576080838708
+        ]
+      },
+      "G_HYBRID_MIN_CAP2_INVVOL_W5_LIGHT_NOG32_G40_FTMINI_PLUS_PIT5_AND_VETO10": {
+        "mean_net": 0.11209886303780588,
+        "mean_universe_net": -0.01952407406092387,
+        "mean_net_excess": 0.13162293709872974,
+        "beat_pool_phases": 5,
+        "phases": 5,
+        "mean_max_drawdown": -0.04475353426725124,
+        "calmar_like": 2.5048047014207575,
+        "mean_exposure": 0.31069493688135025,
+        "mean_total_cost": 0.018934828111017585,
+        "mean_mcb_triggers": 0.0,
+        "mean_mcb_sells": 0.0,
+        "vs_universe_ci95": [
+          -0.00022182627793239346,
+          0.004291922791040147
+        ]
+      }
+    }
+  }
+}

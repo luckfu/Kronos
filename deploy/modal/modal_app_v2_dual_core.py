@@ -3,7 +3,6 @@
 Completely isolated from live V1 (`deploy/modal/modal_app.py` / `kronos-beta-v1-2-inference`).
 Exposes `/health`, `/extract-batch`, and `/predict-v2-batch` on a canary T4 endpoint.
 """
-from __future__ import annotations
 
 import os
 from pathlib import Path
@@ -18,19 +17,27 @@ TOK_BASE_DIR = Path("/models/tok-base")
 TOK_2K_DIR = Path("/models/tok-2k")
 VAULT_VOL_MOUNT = Path("/vol/w2w5-vault")
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-SECRET_NAME = os.getenv("MODAL_KRONOS_SECRET_NAME", "").strip()
+_RESOLVED = Path(__file__).resolve()
+REPO_ROOT = _RESOLVED.parents[2] if len(_RESOLVED.parents) > 2 else _RESOLVED.parent
+SECRET_NAME = os.getenv("MODAL_KRONOS_SECRET_NAME", "kronos-inference-secret").strip()
 SECRETS = [modal.Secret.from_name(SECRET_NAME)] if SECRET_NAME else []
 
 
 def _download_v2_models() -> None:
+    import inspect
+
     from huggingface_hub import snapshot_download
     from modelscope import snapshot_download as ms_download
 
-    ms_download("luckfu/Kronos-small-0.1-Cosine-C2-Best", local_dir=str(MODEL_C2_DIR))
-    snapshot_download("NeoQuasar/Kronos-mini", local_dir=str(MODEL_MINI_DIR))
-    snapshot_download("NeoQuasar/Kronos-Tokenizer-base", local_dir=str(TOK_BASE_DIR))
-    snapshot_download("NeoQuasar/Kronos-Tokenizer-2k", local_dir=str(TOK_2K_DIR))
+    ms_kwargs: dict[str, Any] = {"local_dir": str(MODEL_C2_DIR)}
+    if "allow_file_pattern" in inspect.signature(ms_download).parameters:
+        ms_kwargs["allow_file_pattern"] = ["*.json", "*.safetensors"]
+    ms_download("luckfu/Kronos-small-0.1-Cosine-C2-Best", **ms_kwargs)
+
+    hf_patterns = ["*.json", "*.safetensors"]
+    snapshot_download("NeoQuasar/Kronos-mini", local_dir=str(MODEL_MINI_DIR), allow_patterns=hf_patterns)
+    snapshot_download("NeoQuasar/Kronos-Tokenizer-base", local_dir=str(TOK_BASE_DIR), allow_patterns=hf_patterns)
+    snapshot_download("NeoQuasar/Kronos-Tokenizer-2k", local_dir=str(TOK_2K_DIR), allow_patterns=hf_patterns)
 
 
 image = (
@@ -50,49 +57,10 @@ image = (
     .run_function(_download_v2_models)
     .add_local_dir(REPO_ROOT / "model", remote_path="/app/model")
     .add_local_dir(REPO_ROOT / "serverless", remote_path="/app/serverless")
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "g1_multiscale_extract_and_fit.py",
-        remote_path="/app/finetune/gpu_alpha/g1_multiscale_extract_and_fit.py",
-    )
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "g1_kaggle_entry.py",
-        remote_path="/app/finetune/gpu_alpha/g1_kaggle_entry.py",
-    )
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "g2_rank_finetune.py",
-        remote_path="/app/finetune/gpu_alpha/g2_rank_finetune.py",
-    )
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "g26_mini2k_pts_alllayers_entry.py",
-        remote_path="/app/finetune/gpu_alpha/g26_mini2k_pts_alllayers_entry.py",
-    )
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "g31_mini_mastery_c2pool_ft_entry.py",
-        remote_path="/app/finetune/gpu_alpha/g31_mini_mastery_c2pool_ft_entry.py",
-    )
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "g34_quad_dep_s1s2_logits_entry.py",
-        remote_path="/app/finetune/gpu_alpha/g34_quad_dep_s1s2_logits_entry.py",
-    )
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "g37_quad_to_light_distill_entry.py",
-        remote_path="/app/finetune/gpu_alpha/g37_quad_to_light_distill_entry.py",
-    )
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "g39_tailshield_fwd_light_distill_entry.py",
-        remote_path="/app/finetune/gpu_alpha/g39_tailshield_fwd_light_distill_entry.py",
-    )
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "g40_mini_tailaware_gentle_ft_entry.py",
-        remote_path="/app/finetune/gpu_alpha/g40_mini_tailaware_gentle_ft_entry.py",
-    )
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "short_probe_common.py",
-        remote_path="/app/finetune/gpu_alpha/short_probe_common.py",
-    )
-    .add_local_file(
-        REPO_ROOT / "finetune" / "gpu_alpha" / "wave4_common.py",
-        remote_path="/app/finetune/gpu_alpha/wave4_common.py",
+    .add_local_dir(
+        REPO_ROOT / "finetune" / "gpu_alpha",
+        remote_path="/app/finetune/gpu_alpha",
+        ignore=["build", "__pycache__", "*.pyc", "*.pyo", "kernel_build*"],
     )
 )
 
@@ -122,8 +90,9 @@ class DualCoreV2CanaryService:
     def startup(self) -> None:
         import sys
 
-        if "/app" not in sys.path:
-            sys.path.insert(0, "/app")
+        for p in ("/app", "/app/finetune/gpu_alpha"):
+            if p not in sys.path:
+                sys.path.insert(0, p)
         from serverless.dual_core_v2 import DualCoreEngineV2
 
         vault_dir = VAULT_VOL_MOUNT if (VAULT_VOL_MOUNT / "VAULT_MANIFEST.json").is_file() else None
@@ -147,11 +116,14 @@ class DualCoreV2CanaryService:
 
         @api.get("/health")
         def health() -> dict[str, Any]:
+            loaded = sorted(self.engine.extractors.keys())
+            supported = sorted(set(loaded) | {"v21_micro36"})
             return {
                 "status": "ok",
                 "app": APP_NAME,
                 "schema_version": 2,
-                "loaded_profiles": sorted(self.engine.extractors.keys()),
+                "loaded_profiles": loaded,
+                "supported_profiles": supported,
                 "loaded_heads": len(self.engine.linear_heads),
                 "zero_base_pts": True,
             }

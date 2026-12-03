@@ -1,0 +1,467 @@
+{
+  "schema_version": 1,
+  "zero_peek_enforced": true,
+  "latest_market_date": "2026-12-03",
+  "latest_market_breadth_ma20": 0.486,
+  "prerequisites_ready": false,
+  "checks": {
+    "cum_d10_ok": false,
+    "strict_d10_ok": false,
+    "normal_active_d10_ok": false,
+    "shadow_complete_for_matured_cum": true
+  },
+  "thresholds": {
+    "min_cum_d10_dates": 20,
+    "min_strict_d10_dates": 10,
+    "min_normal_active_d10_dates": 8
+  },
+  "progress": {
+    "cum_matured_d10": 19,
+    "strict_matured_d10": 9,
+    "cum_normal_active_d10": 0,
+    "strict_normal_active_d10": 0,
+    "strict_matured_d5": 9,
+    "min_extra_trading_days_needed": 15,
+    "true_min_extra_trading_days_needed": 15,
+    "earliest_possible_adjudication_date": "2026-12-24"
+  },
+  "projection": {
+    "pending_active_candidates": [
+      "2026-11-30",
+      "2026-12-02",
+      "2026-12-03"
+    ],
+    "pending_locked_defensive": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-12-01"
+    ],
+    "additional_active_signal_days_needed": 5,
+    "optimistic_8th_active_signal_date": "2026-12-10",
+    "earliest_possible_adjudication_date": "2026-12-24",
+    "true_min_extra_trading_days_needed": 15
+  },
+  "scope_a_cum_d10": {
+    "horizon_days": 10,
+    "start_date": "2026-10-26",
+    "matured_count": 19,
+    "matured_dates": [
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19"
+    ],
+    "pending_signal_dates": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03"
+    ],
+    "regime_counts": {
+      "NORMAL_ACTIVE": 0,
+      "EXTREME_ACTIVE": 6,
+      "DEFENSIVE_LT30": 13
+    },
+    "by_date": {
+      "2026-10-26": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.2183,
+        "univ_ret": -0.019755,
+        "min_delta_breadth_5d": -0.0061
+      },
+      "2026-10-27": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1528,
+        "univ_ret": 0.02322,
+        "min_delta_breadth_5d": 0.0695
+      },
+      "2026-10-28": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.2078,
+        "univ_ret": 0.017372,
+        "min_delta_breadth_5d": 0.0877
+      },
+      "2026-10-29": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1661,
+        "univ_ret": 0.026831,
+        "min_delta_breadth_5d": -0.0004
+      },
+      "2026-10-30": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1393,
+        "univ_ret": 0.037212,
+        "min_delta_breadth_5d": -0.0526
+      },
+      "2026-11-02": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.2121,
+        "univ_ret": -0.007553,
+        "min_delta_breadth_5d": -0.1182
+      },
+      "2026-11-03": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.2223,
+        "univ_ret": -0.015953,
+        "min_delta_breadth_5d": -0.2746
+      },
+      "2026-11-04": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.2955,
+        "univ_ret": -0.047589,
+        "min_delta_breadth_5d": -0.406
+      },
+      "2026-11-05": {
+        "regime": "EXTREME_ACTIVE",
+        "reason": "univ_ret<=-0.05,min_dB5<=-0.20",
+        "breadth_asof": 0.4181,
+        "univ_ret": -0.090698,
+        "min_delta_breadth_5d": -0.406
+      },
+      "2026-11-06": {
+        "regime": "EXTREME_ACTIVE",
+        "reason": "univ_ret<=-0.05,min_dB5<=-0.20",
+        "breadth_asof": 0.3366,
+        "univ_ret": -0.116357,
+        "min_delta_breadth_5d": -0.406
+      },
+      "2026-11-09": {
+        "regime": "EXTREME_ACTIVE",
+        "reason": "univ_ret<=-0.05,min_dB5<=-0.20",
+        "breadth_asof": 0.3391,
+        "univ_ret": -0.094591,
+        "min_delta_breadth_5d": -0.406
+      },
+      "2026-11-10": {
+        "regime": "EXTREME_ACTIVE",
+        "reason": "univ_ret<=-0.05,min_dB5<=-0.20",
+        "breadth_asof": 0.463,
+        "univ_ret": -0.110497,
+        "min_delta_breadth_5d": -0.406
+      },
+      "2026-11-11": {
+        "regime": "EXTREME_ACTIVE",
+        "reason": "univ_ret<=-0.05,min_dB5<=-0.20",
+        "breadth_asof": 0.5669,
+        "univ_ret": -0.147724,
+        "min_delta_breadth_5d": -0.406
+      },
+      "2026-11-12": {
+        "regime": "EXTREME_ACTIVE",
+        "reason": "univ_ret<=-0.05,min_dB5<=-0.20",
+        "breadth_asof": 0.4177,
+        "univ_ret": -0.138238,
+        "min_delta_breadth_5d": -0.298
+      },
+      "2026-11-13": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.2839,
+        "univ_ret": -0.066443,
+        "min_delta_breadth_5d": -0.1982
+      },
+      "2026-11-16": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.2209,
+        "univ_ret": -0.015537,
+        "min_delta_breadth_5d": -0.1215
+      },
+      "2026-11-17": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1884,
+        "univ_ret": -0.009252,
+        "min_delta_breadth_5d": -0.088
+      },
+      "2026-11-18": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1609,
+        "univ_ret": 0.012435,
+        "min_delta_breadth_5d": -0.088
+      },
+      "2026-11-19": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1197,
+        "univ_ret": 0.045346,
+        "min_delta_breadth_5d": -0.0393
+      }
+    }
+  },
+  "scope_b_strict_d10": {
+    "horizon_days": 10,
+    "start_date": "2026-11-09",
+    "matured_count": 9,
+    "matured_dates": [
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19"
+    ],
+    "pending_signal_dates": [
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03"
+    ],
+    "regime_counts": {
+      "NORMAL_ACTIVE": 0,
+      "EXTREME_ACTIVE": 4,
+      "DEFENSIVE_LT30": 5
+    },
+    "by_date": {
+      "2026-11-09": {
+        "regime": "EXTREME_ACTIVE",
+        "reason": "univ_ret<=-0.05,min_dB5<=-0.20",
+        "breadth_asof": 0.3391,
+        "univ_ret": -0.094591,
+        "min_delta_breadth_5d": -0.406
+      },
+      "2026-11-10": {
+        "regime": "EXTREME_ACTIVE",
+        "reason": "univ_ret<=-0.05,min_dB5<=-0.20",
+        "breadth_asof": 0.463,
+        "univ_ret": -0.110497,
+        "min_delta_breadth_5d": -0.406
+      },
+      "2026-11-11": {
+        "regime": "EXTREME_ACTIVE",
+        "reason": "univ_ret<=-0.05,min_dB5<=-0.20",
+        "breadth_asof": 0.5669,
+        "univ_ret": -0.147724,
+        "min_delta_breadth_5d": -0.406
+      },
+      "2026-11-12": {
+        "regime": "EXTREME_ACTIVE",
+        "reason": "univ_ret<=-0.05,min_dB5<=-0.20",
+        "breadth_asof": 0.4177,
+        "univ_ret": -0.138238,
+        "min_delta_breadth_5d": -0.298
+      },
+      "2026-11-13": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.2839,
+        "univ_ret": -0.066443,
+        "min_delta_breadth_5d": -0.1982
+      },
+      "2026-11-16": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.2209,
+        "univ_ret": -0.015537,
+        "min_delta_breadth_5d": -0.1215
+      },
+      "2026-11-17": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1884,
+        "univ_ret": -0.009252,
+        "min_delta_breadth_5d": -0.088
+      },
+      "2026-11-18": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1609,
+        "univ_ret": 0.012435,
+        "min_delta_breadth_5d": -0.088
+      },
+      "2026-11-19": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1197,
+        "univ_ret": 0.045346,
+        "min_delta_breadth_5d": -0.0393
+      }
+    }
+  },
+  "scope_d5_strict": {
+    "horizon_days": 5,
+    "start_date": "2026-11-16",
+    "matured_count": 9,
+    "matured_dates": [
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26"
+    ],
+    "pending_signal_dates": [
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03"
+    ],
+    "regime_counts": {
+      "NORMAL_ACTIVE": 0,
+      "EXTREME_ACTIVE": 0,
+      "DEFENSIVE_LT30": 9
+    },
+    "by_date": {
+      "2026-11-16": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.2209,
+        "univ_ret": -0.069438,
+        "min_delta_breadth_5d": -0.1215
+      },
+      "2026-11-17": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1884,
+        "univ_ret": -0.056252,
+        "min_delta_breadth_5d": -0.0828
+      },
+      "2026-11-18": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1609,
+        "univ_ret": -0.077426,
+        "min_delta_breadth_5d": -0.088
+      },
+      "2026-11-19": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1197,
+        "univ_ret": -0.057478,
+        "min_delta_breadth_5d": -0.0393
+      },
+      "2026-11-20": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.0858,
+        "univ_ret": 0.051084,
+        "min_delta_breadth_5d": 0.0951
+      },
+      "2026-11-23": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.0995,
+        "univ_ret": 0.057977,
+        "min_delta_breadth_5d": 0.2447
+      },
+      "2026-11-24": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.1056,
+        "univ_ret": 0.049628,
+        "min_delta_breadth_5d": 0.1898
+      },
+      "2026-11-25": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.073,
+        "univ_ret": 0.099436,
+        "min_delta_breadth_5d": 0.3014
+      },
+      "2026-11-26": {
+        "regime": "DEFENSIVE_LT30",
+        "reason": "breadth_lt_0.30",
+        "breadth_asof": 0.0804,
+        "univ_ret": 0.111537,
+        "min_delta_breadth_5d": 0.4056
+      }
+    }
+  },
+  "shadow_status": {
+    "shadow_completed_dates": [
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02"
+    ],
+    "shadow_incomplete_dates": [],
+    "shadow_missing_dates": [
+      "2026-12-03"
+    ],
+    "latest_completed_shadow": {
+      "date": "2026-12-02",
+      "prediction_count": 4317,
+      "regime": {
+        "available": true,
+        "breadth_ma20": 0.374086,
+        "above_ma20_count": 1689,
+        "breadth_universe_count": 4515,
+        "level": 1,
+        "position_pct": 50,
+        "action": "半仓观察",
+        "rule": "G_BREADTH (<30% 空仓 / 30-45% 半仓 / >=45% 满仓)"
+      }
+    }
+  }
+}
