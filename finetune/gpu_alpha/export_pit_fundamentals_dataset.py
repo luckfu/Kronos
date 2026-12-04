@@ -20,8 +20,6 @@ ROOT = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from check_sealed_readiness import resolve_db_url  # noqa: E402
-
 SEALED_PUB_CUTOFF = "2026-10-23"
 SEALED_STAT_CUTOFF = "2026-09-30"
 DEFAULT_OUT_PARQUET = ROOT / "scratch" / "pit_fundamentals_pkg" / "pit_fundamentals_2021_20261023.parquet"
@@ -114,6 +112,8 @@ def export_pit_package(
     manifest_path: Path = DEFAULT_MANIFEST,
     db_url: str | None = None,
 ) -> dict[str, Any]:
+    from check_sealed_readiness import resolve_db_url
+
     url = resolve_db_url(db_url)
     df = fetch_pit_fundamentals(url)
     out_parquet.parent.mkdir(parents=True, exist_ok=True)

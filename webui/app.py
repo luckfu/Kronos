@@ -137,9 +137,17 @@ DAILY_PREDICTION_ROOT = Path(os.getenv(
     'KRONOS_DAILY_PREDICTION_ROOT',
     str(Path(PREDICTION_RESULTS_DIR).parent / 'prediction_shadow'),
 ))
+_DEFAULT_READINESS_CANDIDATES = (
+    os.path.join(PROJECT_ROOT, 'finetune', 'reports', '20261203_sealed_readiness_status.json'),
+    '/data/Kronos/finetune/reports/20261203_sealed_readiness_status.json',
+)
+_DEFAULT_READINESS_PATH = next(
+    (p for p in _DEFAULT_READINESS_CANDIDATES if os.path.isfile(p)),
+    _DEFAULT_READINESS_CANDIDATES[0],
+)
 WEBUI_READINESS_JSON_PATH = Path(os.getenv(
     'KRONOS_SEALED_READINESS_PATH',
-    os.path.join(PROJECT_ROOT, 'finetune', 'reports', '20261203_sealed_readiness_status.json'),
+    _DEFAULT_READINESS_PATH,
 ))
 KRONOS_INFERENCE_BACKEND = (
     'remote' if KRONOS_REMOTE_ONLY
@@ -2270,6 +2278,9 @@ def system_shield_and_readiness():
         try:
             from finetune.gpu_alpha.causal_shield_ledger import CausalRegimeShield
         except ImportError:
+            _gpu_alpha_dir = '/data/Kronos/finetune/gpu_alpha'
+            if os.path.isdir(_gpu_alpha_dir) and _gpu_alpha_dir not in sys.path:
+                sys.path.insert(0, _gpu_alpha_dir)
             import causal_shield_ledger
             CausalRegimeShield = causal_shield_ledger.CausalRegimeShield
         b_series = pd.Series(

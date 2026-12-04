@@ -30,7 +30,6 @@ def main() -> None:
         entry_filename="g44_pit_fundamental_veto_and_film_entry.py",
         work_tag="g44",
         extra_gpu_files=[
-            "check_sealed_readiness.py",
             "export_pit_fundamentals_dataset.py",
             "g2_kaggle_entry.py",
             "g4_base_kaggle_entry.py",
