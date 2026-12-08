@@ -2484,7 +2484,7 @@ def v2_shadow_rankings():
         if v1_csv.is_file():
             try:
                 v1_header = pd.read_csv(v1_csv, nrows=0).columns.tolist()
-                v1_use = [c for c in ('code', 'close', 'predicted_return_d10', 'rank_fused', 'rank_d10') if c in v1_header]
+                v1_use = [c for c in ('code', 'close_asof', 'close', 'predicted_return_d10', 'rank_fused', 'rank_d10') if c in v1_header]
                 if 'code' in v1_use:
                     v1_df = pd.read_csv(v1_csv, usecols=v1_use)
                     for rec in v1_df.to_dict('records'):
@@ -2492,8 +2492,9 @@ def v2_shadow_rankings():
                         if not c_key:
                             continue
                         r_val = rec.get('rank_fused') if pd.notna(rec.get('rank_fused')) else rec.get('rank_d10')
+                        c_val = rec.get('close_asof') if 'close_asof' in rec and pd.notna(rec.get('close_asof')) else rec.get('close')
                         v1_lookup[c_key] = {
-                            'close': float(rec['close']) if 'close' in rec and pd.notna(rec['close']) else None,
+                            'close': float(c_val) if c_val is not None and pd.notna(c_val) else None,
                             'v1_d10': float(rec['predicted_return_d10']) if 'predicted_return_d10' in rec and pd.notna(rec['predicted_return_d10']) else None,
                             'v1_rank': int(r_val) if r_val is not None and pd.notna(r_val) else None,
                         }
