@@ -43,7 +43,31 @@ HISTORICAL_SEALED_END = "2026-12-01"
 DEFAULT_ENV_PATH = Path(os.getenv("KRONOS_ENV_FILE", "/home/opc/.kronos.env"))
 DEFAULT_VAULT_DIR = REPO_ROOT / "scratch" / "frozen_weights_vault_w2w5"
 DEFAULT_G42_HEADS = REPO_ROOT / "scratch" / "gpu_alpha_g42_out" / "g42_heads.npz"
+DEFAULT_G44_VETO_HEADS = Path(__file__).resolve().parent / "g44_pit_veto_heads.npz"
+FALLBACK_G44_HEADS = REPO_ROOT / "scratch" / "gpu_alpha_g44_out" / "g44_heads.npz"
 DEFAULT_OUT_ROOT = REPO_ROOT / "scratch" / "shadow_v2_drill"
+
+PIT_MAX_STALE_DAYS = 365
+PIT_VETO_QUANTILE = 0.10
+PIT_VETO_MIN_COVERAGE = 0.50
+PIT_VETO_RAW_COLS: list[str] = [
+    "roe_avg",
+    "gp_margin",
+    "np_margin",
+    "cfo_to_or",
+    "cfo_to_np",
+    "yoy_ni",
+    "yoy_pni",
+    "yoy_eps_basic",
+    "yoy_equity",
+    "dupont_asset_turn",
+    "current_ratio",
+    "quick_ratio",
+    "cash_ratio",
+    "liability_to_asset",
+    "ebit_to_interest",
+    "eps_ttm",
+]
 
 OFFLINE_PILLAR_FILES: dict[str, tuple[str, list[str]]] = {
     "g29": ("scratch/gpu_alpha_g29_out/oos_g29_scores.csv.gz", ["p_g29_mini_l45_pool_regime"]),
@@ -306,6 +330,213 @@ def run_online_endpoint_verification(
     }
 
 
+def _pit_rank_pct_centered(values: np.ndarray) -> np.ndarray:
+    """Rank-percentile in [-0.5, 0.5] matching G44 training/OOS extraction."""
+    r = pd.Series(values).rank(pct=True, method="average").to_numpy(dtype=np.float64) - 0.5
+    return np.nan_to_num(r, nan=0.0)
+
+
+def _pit_standardize_1d(arr: np.ndarray) -> np.ndarray:
+    """Unclipped cross-sectional z-score matching G44 training/OOS extraction."""
+    a = np.asarray(arr, dtype=np.float64)
+    a = a - a.mean()
+    return a / max(float(a.std()), 1e-6)
+
+
+def resolve_g44_heads_path(explicit_path: Path | None = None) -> Path | None:
+    """Locate frozen G44 PIT veto linear heads (version-controlled `.npz` first, then scratch fallback)."""
+    candidates = []
+    if explicit_path is not None:
+        candidates.append(explicit_path)
+    candidates.extend([DEFAULT_G44_VETO_HEADS, FALLBACK_G44_HEADS])
+    for cand in candidates:
+        if cand is not None and cand.is_file():
+            return cand
+    return None
+
+
+def build_pit_index_from_df(
+    df: pd.DataFrame,
+    *,
+    asof_cutoff: str | None = None,
+) -> tuple[dict[str, tuple[np.ndarray, np.ndarray]], dict[str, Any]]:
+    """Build causal per-code PIT lookup arrays from a bounded fundamentals DataFrame."""
+    if df.empty:
+        return {}, {"row_count": 0, "unique_codes": 0, "max_pub_date": None, "max_stat_date": None}
+
+    work = df.copy()
+    work["pub_date"] = work["pub_date"].astype(str)
+    work["stat_date"] = work["stat_date"].astype(str)
+    max_pub = str(work["pub_date"].max())
+    max_stat = str(work["stat_date"].max())
+    if asof_cutoff is not None:
+        if max_pub > asof_cutoff:
+            raise RuntimeError(f"Causal PIT pub_date guard tripped: {max_pub} > {asof_cutoff}")
+        if max_stat > asof_cutoff:
+            raise RuntimeError(f"Causal PIT stat_date guard tripped: {max_stat} > {asof_cutoff}")
+
+    work["code"] = work["code"].astype(str).str.split(".").str[-1].str.zfill(6)
+    work["pub_day"] = (
+        pd.to_datetime(work["pub_date"]).astype("datetime64[ns]").astype("int64") // 86_400_000_000_000
+    )
+    work = work.sort_values(["code", "pub_day", "stat_date"]).drop_duplicates(subset=["code", "pub_day"], keep="last")
+
+    index: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    for code, grp in work.groupby("code", sort=False):
+        days = grp["pub_day"].to_numpy(dtype=np.int64, copy=True)
+        vals = grp[PIT_VETO_RAW_COLS].to_numpy(dtype=np.float64, copy=True)
+        vals[:, 13] = -vals[:, 13]  # -liability_to_asset (higher solvency = better)
+        index[str(code)] = (days, vals)
+
+    meta = {
+        "row_count": int(len(work)),
+        "unique_codes": int(len(index)),
+        "max_pub_date": max_pub,
+        "max_stat_date": max_stat,
+    }
+    return index, meta
+
+
+def _fetch_causal_pit_fundamentals(conn, asof_d: date, lookback_days: int = 420) -> pd.DataFrame:
+    """Fetch strictly causal (`pub_date <= asof_d` and `stat_date <= asof_d`) PIT fundamentals from PostgreSQL."""
+    cols_sql = ", ".join(
+        [
+            "code::text",
+            "to_char(pub_date, 'YYYY-MM-DD') AS pub_date",
+            "to_char(stat_date, 'YYYY-MM-DD') AS stat_date",
+        ]
+        + [f"{c}::double precision AS {c}" for c in PIT_VETO_RAW_COLS]
+    )
+    sql = f"""
+        SELECT {cols_sql}
+        FROM public.stock_fundamental_history
+        WHERE pub_date IS NOT NULL
+          AND pub_date <= %s::date
+          AND pub_date >= (%s::date - (%s * INTERVAL '1 day'))
+          AND stat_date IS NOT NULL
+          AND stat_date <= %s::date
+        ORDER BY code, pub_date, stat_date
+    """
+    with conn.cursor() as cur:
+        cur.execute(sql, (asof_d, asof_d, int(lookback_days), asof_d))
+        rows = cur.fetchall()
+        col_names = [desc[0] for desc in cur.description]
+    return pd.DataFrame(rows, columns=col_names)
+
+
+def extract_pit_neut_18d_causal(
+    asof_str: str,
+    codes: list[str],
+    closes: np.ndarray,
+    sec_np: np.ndarray,
+    pct_np: np.ndarray,
+    rev10_z: np.ndarray,
+    pit_index: dict[str, tuple[np.ndarray, np.ndarray]],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Strictly causal PIT backward lookup (`pub_date <= asof_str`) + FWL sector/size/rev10 neutralization (`[N, 18]`)."""
+    n = len(codes)
+    n_ratios = len(PIT_VETO_RAW_COLS)
+    asof_day = int(pd.Timestamp(asof_str).as_unit("ns").value // 86_400_000_000_000)
+    raw = np.full((n, n_ratios), np.nan, dtype=np.float64)
+    valid_mask = np.zeros(n, dtype=bool)
+    freshness = np.zeros(n, dtype=np.float64)
+
+    for i, raw_code in enumerate(codes):
+        code6 = str(raw_code).split(".")[-1].zfill(6)
+        ent = pit_index.get(code6)
+        if ent is None:
+            continue
+        p_days, p_vals = ent
+        pos = int(np.searchsorted(p_days, asof_day, side="right")) - 1
+        if pos < 0:
+            continue
+        age = asof_day - int(p_days[pos])
+        if 0 <= age <= PIT_MAX_STALE_DAYS:
+            valid_mask[i] = True
+            freshness[i] = 1.0 - float(age) / float(PIT_MAX_STALE_DAYS)
+            row = p_vals[pos].copy()
+            row[15] = row[15] / max(float(closes[i]), 1e-4)  # ep_ttm
+            raw[i] = row
+
+    uniq, inv = np.unique(sec_np, return_inverse=True)
+    counts = np.bincount(inv, minlength=len(uniq)).astype(np.float64)
+
+    def _demean_sec(v: np.ndarray) -> np.ndarray:
+        sums = np.bincount(inv, weights=v, minlength=len(uniq))
+        return v - (sums / np.maximum(counts, 1.0))[inv]
+
+    z_sz = _pit_standardize_1d(_pit_rank_pct_centered(pct_np.astype(np.float64)))
+    z_rv = _pit_standardize_1d(rev10_z.astype(np.float64))
+    z_mat = np.column_stack([_demean_sec(z_sz), _demean_sec(z_rv)])
+    ztz = z_mat.T @ z_mat + 1e-4 * np.eye(2)
+
+    neut = np.zeros((n, n_ratios), dtype=np.float64)
+    for j in range(n_ratios):
+        col = raw[:, j]
+        fin = np.isfinite(col)
+        col_z = np.zeros(n, dtype=np.float64)
+        if fin.sum() >= 10:
+            sub = col[fin]
+            sub = np.clip(sub, np.quantile(sub, 0.01), np.quantile(sub, 0.99))
+            col_z[fin] = np.clip(_pit_standardize_1d(_pit_rank_pct_centered(sub)), -5.0, 5.0)
+        dm = _demean_sec(col_z)
+        beta = np.linalg.solve(ztz, z_mat.T @ dm)
+        neut[:, j] = np.clip(_pit_standardize_1d(dm - z_mat @ beta), -5.0, 5.0)
+
+    valid_f = valid_mask.astype(np.float64) - float(valid_mask.mean())
+    fresh_z = _pit_standardize_1d(freshness) if valid_mask.sum() >= 10 else np.zeros(n, dtype=np.float64)
+    pit_18d = np.column_stack([neut, valid_f, fresh_z]).astype(np.float32)
+    return pit_18d, valid_mask
+
+
+def compute_g44_pit_veto_signals(
+    asof_str: str,
+    codes: list[str],
+    closes: np.ndarray,
+    sec_np: np.ndarray,
+    pct_np: np.ndarray,
+    rev10_z: np.ndarray,
+    pit_index: dict[str, tuple[np.ndarray, np.ndarray]],
+    g44_heads_path: Path,
+    *,
+    veto_quantile: float = PIT_VETO_QUANTILE,
+) -> dict[str, Any]:
+    """Compute frozen G44 causal PIT ridge pillar and bottom-10% distress veto mask."""
+    pit_18d, valid_mask = extract_pit_neut_18d_causal(
+        asof_str, codes, closes, sec_np, pct_np, rev10_z, pit_index
+    )
+    hd = np.load(g44_heads_path)
+    w_cvar = hd["pit_neut_cvar"].astype(np.float32)
+    w_fwd = hd["pit_neut_fwd5_10"].astype(np.float32)
+    s_cvar = _pit_standardize_1d(pit_18d @ w_cvar).astype(np.float32)
+    s_fwd = _pit_standardize_1d(pit_18d @ w_fwd).astype(np.float32)
+    pit_comb = 0.5 * s_cvar + 0.5 * s_fwd
+    pit_ridge = _pit_standardize_1d(pit_comb).astype(np.float64)
+    pit_pct = rank_pct_average(pit_comb.astype(np.float64))
+    veto_mask = (valid_mask & (pit_pct <= float(veto_quantile))).astype(np.float64)
+    n = max(len(codes), 1)
+    valid_cnt = int(valid_mask.sum())
+    veto_cnt = int((veto_mask > 0.5).sum())
+    return {
+        "p_g44_pit_neut_ridge": pit_ridge,
+        "p_g44_pit_veto_mask": veto_mask,
+        "pit_valid_mask": valid_mask,
+        "valid_count": valid_cnt,
+        "valid_ratio": float(valid_cnt / n),
+        "veto_count": veto_cnt,
+        "veto_rate_pct": float(veto_cnt * 100.0 / n),
+        "veto_quantile": float(veto_quantile),
+        "heads_path": str(g44_heads_path),
+    }
+
+
+def apply_pit_veto_to_score(base_score: np.ndarray, veto_mask: np.ndarray) -> np.ndarray:
+    """Apply causal G44 bottom-10% PIT distress veto to a cross-sectional score vector."""
+    r_base = rank_pct_average(np.asarray(base_score, dtype=np.float64))
+    veto = np.asarray(veto_mask, dtype=np.float64) > 0.5
+    return np.where(veto, r_base - 1.0, r_base)
+
+
 def _fetch_causal_breadth_series(conn, asof_d: date, lookback_days: int = 55) -> pd.Series:
     """Compute strictly `date <= asof_d` equal-weight MA20 breadth series from PostgreSQL."""
     with conn.cursor() as cur:
@@ -502,13 +733,17 @@ def _build_top10_cap2_invvol_basket(
     k: int = 10,
     max_per_sector: int = 2,
     liq_threshold: float = 5e7,
+    pit_veto_mask: np.ndarray | None = None,
+    pit_neut_ridge: np.ndarray | None = None,
 ) -> list[dict[str, Any]]:
-    """Build causal Study E3 Top-10 target basket respecting sector cap & inverse-vol weights."""
+    """Build causal Study E3 Top-10 target basket respecting sector cap, PIT veto & inverse-vol weights."""
     order = np.argsort(-np.nan_to_num(scores, nan=-1e9), kind="mergesort")
     use_liq = int((med_amt20 >= liq_threshold).sum()) >= 500
     chosen: list[int] = []
     sec_counts: dict[int, int] = {}
     for idx in order:
+        if pit_veto_mask is not None and float(pit_veto_mask[idx]) > 0.5:
+            continue
         if use_liq and med_amt20[idx] < liq_threshold:
             continue
         sec = int(sector_ids[idx])
@@ -526,7 +761,7 @@ def _build_top10_cap2_invvol_basket(
     norm_w = inv_v / inv_v.sum()
     basket = []
     for pos, idx in enumerate(chosen):
-        basket.append({
+        item: dict[str, Any] = {
             "rank": pos + 1,
             "code": codes[idx],
             "sector_id": int(sector_ids[idx]),
@@ -537,7 +772,12 @@ def _build_top10_cap2_invvol_basket(
             "weight_equal_if_100pct": round(1.0 / len(chosen), 6),
             "weight_inv_vol_unscaled": round(float(norm_w[pos]), 6),
             "target_weight": round(float(norm_w[pos] * target_exposure_ratio), 6),
-        })
+        }
+        if pit_veto_mask is not None:
+            item["pit_vetoed"] = bool(float(pit_veto_mask[idx]) > 0.5)
+        if pit_neut_ridge is not None:
+            item["pit_neut_ridge"] = round(float(pit_neut_ridge[idx]), 6)
+        basket.append(item)
     return basket
 
 
@@ -551,9 +791,11 @@ def run_live_v2_shadow(
     *,
     vault_dir: Path = DEFAULT_VAULT_DIR,
     g42_heads_path: Path = DEFAULT_G42_HEADS,
+    g44_heads_path: Path | None = None,
+    enable_pit_veto: bool = True,
     allow_historical_shadow: bool = False,
 ) -> dict[str, Any]:
-    """Run live full-market Dual-Core V2 / V2.1 shadow inference and save `<output_root>/<asof>/v2_dual_core/`."""
+    """Run live full-market Dual-Core V2 / V2.1 + G44 PIT Veto10 shadow inference and save `<output_root>/<asof>/v2_dual_core/`."""
     import psycopg2
     import requests
     import prediction_drill as pd_v1
@@ -573,8 +815,11 @@ def run_live_v2_shadow(
     batches_dir = out_dir / "_batches"
     batches_dir.mkdir(parents=True, exist_ok=True)
 
+    resolved_g44_heads = resolve_g44_heads_path(g44_heads_path) if enable_pit_veto else None
+
     asof_d = date.fromisoformat(asof_str)
     sectors = pd_v1.load_sector_map(sector_map_path)
+    pit_df = pd.DataFrame()
     with psycopg2.connect(pd_v1.database_url()) as conn:
         rows, dates = pd_v1.load_audit_rows(conn, asof_d)
         classified, counts = pd_v1.classify(rows, sectors)
@@ -587,6 +832,10 @@ def run_live_v2_shadow(
         # Fetch causal breadth series up to `asof_d`
         breadth_series = _fetch_causal_breadth_series(conn, asof_d)
         shield_status = CausalRegimeShield.decide_asof_tier(breadth_series)
+
+        # Fetch strictly causal PIT fundamentals (`pub_date <= asof_d`, `stat_date <= asof_d`)
+        if resolved_g44_heads is not None:
+            pit_df = _fetch_causal_pit_fundamentals(conn, asof_d)
 
         # Fetch & adjust 120-bar OHLCVA histories in DB chunks (512 symbols per SQL query)
         hist_by_code: dict[str, tuple[np.ndarray, list[str]]] = {}
@@ -611,6 +860,7 @@ def run_live_v2_shadow(
     )
     vol20 = np.clip(ctx_stats["vol20"], 0.005, 0.15)
     med_amt20 = np.median(raw_all[:, -20:, 5].astype(np.float64), axis=1)
+    asof_closes = raw_all[:, -1, 3].astype(np.float64)
 
     # Call Modal V2 endpoint in resumable batch_size=64 chunks with fp16_b64 return
     session = requests.Session()
@@ -712,6 +962,65 @@ def run_live_v2_shadow(
         x39_full, x40_full, xmic_full, e2e_raw, ctx_np, c2_vec, vault_dir, g42_heads_path
     )
 
+    pit_veto_mask: np.ndarray | None = None
+    pit_neut_ridge: np.ndarray | None = None
+    pit_veto_status: dict[str, Any] = {
+        "enabled": False,
+        "reason": "disabled" if not enable_pit_veto else "heads_or_db_unavailable",
+    }
+    profiles_used = ["g39_compact", "g40_ftmini", "v21_micro36"]
+
+    if resolved_g44_heads is not None and not pit_df.empty:
+        pit_index, pit_meta = build_pit_index_from_df(pit_df, asof_cutoff=asof_str)
+        pit_res = compute_g44_pit_veto_signals(
+            asof_str,
+            codes,
+            asof_closes,
+            sector_ids,
+            pct_all,
+            ctx_np[:, 2],
+            pit_index,
+            resolved_g44_heads,
+            veto_quantile=PIT_VETO_QUANTILE,
+        )
+        if pit_res["valid_ratio"] >= PIT_VETO_MIN_COVERAGE:
+            pit_neut_ridge = pit_res["p_g44_pit_neut_ridge"]
+            pit_veto_mask = pit_res["p_g44_pit_veto_mask"]
+            pillars["p_g44_pit_neut_ridge"] = pit_neut_ridge
+            if "W5_LIGHT_NOG32_G40_FTMINI" in fused:
+                fused["W7_G40_G44_VETO10"] = apply_pit_veto_to_score(
+                    fused["W5_LIGHT_NOG32_G40_FTMINI"], pit_veto_mask
+                )
+            if "V21_G40_FTMINI_PLUS_MICRO36_10PCT" in fused:
+                fused["W7_V21_G40_MICRO36_G44_VETO10"] = apply_pit_veto_to_score(
+                    fused["V21_G40_FTMINI_PLUS_MICRO36_10PCT"], pit_veto_mask
+                )
+            if "W5_LIGHT_NOG32_G39_TAILFWD_V2" in fused:
+                fused["W7_G39_G44_VETO10"] = apply_pit_veto_to_score(
+                    fused["W5_LIGHT_NOG32_G39_TAILFWD_V2"], pit_veto_mask
+                )
+            profiles_used.append("g44_pit_veto10")
+            pit_veto_status = {
+                "enabled": True,
+                "veto_quantile": pit_res["veto_quantile"],
+                "valid_count": pit_res["valid_count"],
+                "valid_ratio": round(pit_res["valid_ratio"], 6),
+                "veto_count": pit_res["veto_count"],
+                "veto_rate_pct": round(pit_res["veto_rate_pct"], 4),
+                "max_pub_date": pit_meta["max_pub_date"],
+                "max_stat_date": pit_meta["max_stat_date"],
+                "heads_file": resolved_g44_heads.name,
+            }
+        else:
+            pit_veto_status = {
+                "enabled": False,
+                "reason": f"coverage_below_threshold ({pit_res['valid_ratio']:.3f} < {PIT_VETO_MIN_COVERAGE:.2f})",
+                "valid_count": pit_res["valid_count"],
+                "valid_ratio": round(pit_res["valid_ratio"], 6),
+                "max_pub_date": pit_meta["max_pub_date"],
+                "max_stat_date": pit_meta["max_stat_date"],
+            }
+
     out_cols: dict[str, Any] = {
         "asof": asof_str,
         "code": codes,
@@ -721,6 +1030,8 @@ def run_live_v2_shadow(
         "vol20": vol20,
         "med_amt_20d": med_amt20,
     }
+    if pit_veto_mask is not None:
+        out_cols["p_g44_pit_veto_mask"] = pit_veto_mask
     for k, vec in pillars.items():
         if not np.isfinite(vec).all():
             raise RuntimeError(f"Non-finite values in live V2 pillar {k}")
@@ -730,11 +1041,14 @@ def run_live_v2_shadow(
             raise RuntimeError(f"Non-finite values in live V2 ensemble {k}")
         out_cols[k] = vec
 
-    primary_col = (
-        "V21_G40_FTMINI_PLUS_MICRO36_10PCT"
-        if "V21_G40_FTMINI_PLUS_MICRO36_10PCT" in fused
-        else ("W5_LIGHT_NOG32_G40_FTMINI" if "W5_LIGHT_NOG32_G40_FTMINI" in fused else "p_g40_joint_xstock_tail")
-    )
+    if "W7_G40_G44_VETO10" in fused:
+        primary_col = "W7_G40_G44_VETO10"
+    elif "V21_G40_FTMINI_PLUS_MICRO36_10PCT" in fused:
+        primary_col = "V21_G40_FTMINI_PLUS_MICRO36_10PCT"
+    elif "W5_LIGHT_NOG32_G40_FTMINI" in fused:
+        primary_col = "W5_LIGHT_NOG32_G40_FTMINI"
+    else:
+        primary_col = "p_g40_joint_xstock_tail"
     out_cols["primary_score"] = out_cols[primary_col]
     out_cols["rank_primary"] = pd.Series(out_cols[primary_col]).rank(ascending=False, method="first").astype(int)
     out_cols["rank_percentile_primary"] = rank_pct_average(np.asarray(out_cols[primary_col], dtype=np.float64))
@@ -750,12 +1064,15 @@ def run_live_v2_shadow(
         vol20,
         med_amt20,
         float(shield_status["target_exposure_ratio"]),
+        pit_veto_mask=pit_veto_mask,
+        pit_neut_ridge=pit_neut_ridge,
     )
     top10_doc = {
         "schema_version": SCHEMA_VERSION,
         "asof": asof_str,
         "primary_signal": primary_col,
         "shield_status": shield_status,
+        "pit_veto_status": pit_veto_status,
         "exec_rule": "CAP2_INVVOL_STEP5_K10",
         "max_per_sector": 2,
         "sizing_mode": "inv_vol20",
@@ -770,10 +1087,11 @@ def run_live_v2_shadow(
         "eligible_count": int(len(df_out)),
         "v1_c2_matched": v1_c2_matched,
         "primary_signal": primary_col,
-        "profiles": ["g39_compact", "g40_ftmini", "v21_micro36"],
+        "profiles": profiles_used,
         "pillars": sorted(pillars.keys()),
         "ensembles": sorted(fused.keys()),
         "shield_status": shield_status,
+        "pit_veto_status": pit_veto_status,
         "top10_codes": [item["code"] for item in basket],
         "reason_counts": dict(sorted(counts.items())),
         "output_dir": str(out_dir),
@@ -795,6 +1113,8 @@ def main() -> int:
     parser.add_argument("--output-root", type=Path, default=DEFAULT_OUT_ROOT)
     parser.add_argument("--vault-dir", type=Path, default=DEFAULT_VAULT_DIR)
     parser.add_argument("--g42-heads", type=Path, default=DEFAULT_G42_HEADS)
+    parser.add_argument("--g44-heads", type=Path, default=None, help="Path to frozen G44 PIT veto heads .npz")
+    parser.add_argument("--disable-pit-veto", action="store_true", help="Disable causal G44 PIT bottom-10% veto gate")
     parser.add_argument("--batch-size", type=int, default=64)
     args = parser.parse_args()
 
@@ -817,6 +1137,8 @@ def main() -> int:
             args.batch_size,
             vault_dir=args.vault_dir,
             g42_heads_path=args.g42_heads,
+            g44_heads_path=args.g44_heads,
+            enable_pit_veto=not args.disable_pit_veto,
             allow_historical_shadow=args.allow_historical_shadow,
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))

@@ -14,12 +14,9 @@ if [[ -f "/home/opc/.kronos.env" ]]; then
   set +a
 fi
 
+DEFAULT_V2_URL="https://luckfu--kronos-dual-core-v2-canary-dualcorev2canaryservice-web.us-east.modal.run"
 ASOF_DATE="${1:-$(date +%Y-%m-%d)}"
-V2_URL="${2:-${KRONOS_V2_INFERENCE_URL:-}}"
-if [[ -z "${V2_URL}" ]]; then
-  echo "Usage: $0 YYYY-MM-DD <KRONOS_V2_INFERENCE_URL>" >&2
-  exit 2
-fi
+V2_URL="${2:-${KRONOS_V2_INFERENCE_URL:-${DEFAULT_V2_URL}}}"
 
 cd "${REPO_ROOT}"
 exec "${PYTHON_BIN}" deploy/oracle-kronos/shadow_v2_drill.py \

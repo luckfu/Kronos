@@ -2323,13 +2323,17 @@ def system_shield_and_readiness():
             except (OSError, json.JSONDecodeError):
                 continue
             if payload.get('status') == 'complete':
+                pit_st = payload.get('pit_veto_status') or {}
                 v2_runs.append({
                     'asof': child.name,
                     'status': payload.get('status'),
                     'eligible_count': int(payload.get('eligible_count', 0)),
+                    'primary_signal': payload.get('primary_signal'),
                     'profiles': payload.get('profiles') or payload.get('pillars') or [],
                     'ensembles': payload.get('ensembles') or [],
                     'shield_tier': (payload.get('shield_status') or payload.get('shield') or {}).get('G_HYBRID_MIN'),
+                    'pit_veto_enabled': bool(pit_st.get('enabled')),
+                    'pit_veto_rate_pct': pit_st.get('veto_rate_pct'),
                 })
     v2_runs.sort(key=lambda item: item['asof'], reverse=True)
     return jsonify({
@@ -2343,6 +2347,175 @@ def system_shield_and_readiness():
             'latest': v2_runs[0] if v2_runs else None,
         },
     })
+
+
+def _available_v2_shadow_dates():
+    items = []
+    if not DAILY_PREDICTION_ROOT.is_dir():
+        return items
+    for child in DAILY_PREDICTION_ROOT.iterdir():
+        if not child.is_dir() or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', child.name):
+            continue
+        v2_dir = child / 'v2_dual_core'
+        sum_path = v2_dir / 'summary.json'
+        if not (sum_path.is_file() and (v2_dir / 'ranking_v2.csv').is_file()):
+            continue
+        try:
+            payload = json.loads(sum_path.read_text(encoding='utf-8'))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if payload.get('status') != 'complete':
+            continue
+        pit_st = payload.get('pit_veto_status') or {}
+        shield_st = payload.get('shield_status') or payload.get('shield') or {}
+        items.append({
+            'asof': child.name,
+            'status': payload.get('status'),
+            'eligible_count': int(payload.get('eligible_count', 0)),
+            'primary_signal': payload.get('primary_signal'),
+            'shield_tier': shield_st.get('G_HYBRID_MIN'),
+            'target_exposure_ratio': shield_st.get('target_exposure_ratio'),
+            'pit_veto_enabled': bool(pit_st.get('enabled')),
+            'pit_veto_rate_pct': pit_st.get('veto_rate_pct'),
+        })
+    items.sort(key=lambda item: item['asof'], reverse=True)
+    return items
+
+
+def _v2_shadow_dir(asof):
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(asof or '')):
+        raise ValueError('日期格式必须为 YYYY-MM-DD')
+    path = DAILY_PREDICTION_ROOT / str(asof) / 'v2_dual_core'
+    sum_path = path / 'summary.json'
+    rank_path = path / 'ranking_v2.csv'
+    if not (sum_path.is_file() and rank_path.is_file()):
+        raise FileNotFoundError(f'没有找到 {asof} 的 V2 双核影子落盘结果')
+    summary = json.loads(sum_path.read_text(encoding='utf-8'))
+    if summary.get('status') != 'complete':
+        raise RuntimeError(f'{asof} 的 V2 影子任务尚未完成')
+    return path, summary
+
+
+@app.route('/api/v2-shadow/dates')
+def v2_shadow_dates():
+    items = _available_v2_shadow_dates()
+    return jsonify({
+        'dates': items,
+        'latest': items[0]['asof'] if items else None,
+    })
+
+
+@app.route('/api/v2-shadow')
+def v2_shadow_rankings():
+    """Read-only view of Dual-Core V2 / G44 PIT Veto10 shadow picks & CAP2_INVVOL Top-10 basket."""
+    try:
+        dates = _available_v2_shadow_dates()
+        asof = request.args.get('asof') or (dates[0]['asof'] if dates else None)
+        if not asof:
+            return jsonify({'error': '暂无已完成的 V2 双核影子落盘结果'}), 404
+        path, summary = _v2_shadow_dir(asof)
+
+        top10_doc = {}
+        top10_path = path / 'top10_cap2_invvol.json'
+        if top10_path.is_file():
+            top10_doc = json.loads(top10_path.read_text(encoding='utf-8'))
+        top10_items = []
+        for item in top10_doc.get('top10') or []:
+            row = dict(item)
+            row['name'] = ranking_row_stock_name(row)
+            top10_items.append(row)
+
+        frame = pd.read_csv(path / 'ranking_v2.csv')
+        all_sectors = sorted(
+            value for value in frame['sector_label'].dropna().unique()
+            if value and str(value).lower() != 'unknown'
+        ) if 'sector_label' in frame.columns else []
+
+        query = request.args.get('query', '').strip().lower()
+        sector = request.args.get('sector', '').strip()
+        exclude_veto = request.args.get('exclude_veto', '').strip().lower() in ('1', 'true', 'yes')
+
+        if exclude_veto and 'p_g44_pit_veto_mask' in frame.columns:
+            frame = frame[pd.to_numeric(frame['p_g44_pit_veto_mask'], errors='coerce').fillna(0.0) <= 0.5]
+        if sector and 'sector_label' in frame.columns:
+            frame = frame[frame['sector_label'].astype(str) == sector]
+        if query:
+            normalized = normalize_a_share_symbol(query)
+            code_match = frame['code'].astype(str).str.lower().str.contains(
+                re.escape(normalized if '.' in normalized else query), regex=True
+            )
+            names_series = frame['code'].astype(str).map(lambda c: str(ranking_row_stock_name({'code': c}) or '').lower())
+            name_match = names_series.str.contains(re.escape(query), regex=True)
+            frame = frame[code_match | name_match]
+
+        if 'rank_primary' in frame.columns:
+            frame = frame.sort_values(['rank_primary', 'code'], ascending=[True, True], kind='stable')
+
+        page = max(1, int(request.args.get('page', 1)))
+        page_size = min(100, max(10, int(request.args.get('page_size', 50))))
+        total = len(frame)
+        start = (page - 1) * page_size
+        page_frame = frame.iloc[start:start + page_size]
+
+        keep_cols = [
+            col for col in (
+                'rank_primary',
+                'code',
+                'sector_label',
+                'size_percentile',
+                'vol20',
+                'med_amt_20d',
+                'primary_score',
+                'rank_percentile_primary',
+                'p_g44_pit_neut_ridge',
+                'p_g44_pit_veto_mask',
+                'W7_G40_G44_VETO10',
+                'W5_LIGHT_NOG32_G40_FTMINI',
+                'V21_G40_FTMINI_PLUS_MICRO36_10PCT',
+            )
+            if col in page_frame.columns
+        ]
+        page_frame = page_frame[keep_cols].replace({np.nan: None})
+        rows = []
+        for record in page_frame.to_dict('records'):
+            clean = {
+                key: (
+                    None if value is None or (isinstance(value, float) and not np.isfinite(value))
+                    else value.item() if isinstance(value, np.generic) else value
+                )
+                for key, value in record.items()
+            }
+            clean['name'] = ranking_row_stock_name(clean)
+            veto_val = clean.get('p_g44_pit_veto_mask')
+            clean['pit_vetoed'] = bool(veto_val is not None and float(veto_val) > 0.5)
+            rows.append(clean)
+
+        return jsonify({
+            'asof': asof,
+            'status': summary.get('status'),
+            'eligible_count': int(summary.get('eligible_count', 0)),
+            'v1_c2_matched': int(summary.get('v1_c2_matched', 0)),
+            'primary_signal': summary.get('primary_signal'),
+            'profiles': summary.get('profiles') or [],
+            'ensembles': summary.get('ensembles') or [],
+            'shield_status': summary.get('shield_status') or {},
+            'pit_veto_status': summary.get('pit_veto_status') or {'enabled': False},
+            'exec_rule': top10_doc.get('exec_rule') or 'CAP2_INVVOL_STEP5_K10',
+            'max_per_sector': top10_doc.get('max_per_sector', 2),
+            'sizing_mode': top10_doc.get('sizing_mode') or 'inv_vol20',
+            'top10': top10_items,
+            'rows': rows,
+            'sectors': all_sectors,
+            'dates': dates,
+            'page': page,
+            'page_size': page_size,
+            'total': total,
+            'pages': max(1, (total + page_size - 1) // page_size),
+        })
+    except FileNotFoundError as exc:
+        return jsonify({'error': str(exc)}), 404
+    except (ValueError, RuntimeError, json.JSONDecodeError) as exc:
+        return jsonify({'error': str(exc)}), 400
 
 
 @app.route('/api/daily-rankings')

@@ -226,6 +226,42 @@
     .sector { color: var(--muted); }
     .positive { color: var(--up); font-weight: 600; }
     .negative { color: var(--down); font-weight: 600; }
+    .veto-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(196, 58, 58, .12);
+      color: #b42318;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .safe-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(18, 107, 88, .10);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .cockpit-v2-link {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .v2-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 8px;
+    }
+    .v2-section-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .v2-section-head small { color: var(--muted); font-size: 12px; }
+    .v2-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); cursor: pointer; }
     .loading, .empty { padding: 72px 20px; text-align: center; color: var(--muted); }
     .pager { min-height: 48px; padding: 8px 11px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; }
     .pager-actions { display: flex; gap: 6px; align-items: center; }
@@ -391,6 +427,7 @@
       <div class="nav-label">研究工作台</div>
       <nav class="nav" aria-label="主导航">
         <button class="active" type="button" data-view="ranking"><i data-lucide="list-filter"></i>每日排名</button>
+        <button type="button" data-view="v2shadow"><i data-lucide="sparkles"></i>V2 影子榜</button>
         <button type="button" data-view="consensus"><i data-lucide="layers-3"></i>连续上榜</button>
         <button type="button" data-view="stock"><i data-lucide="search"></i>个股查询</button>
         <button type="button" data-view="history"><i data-lucide="calendar-days"></i>历史预测</button>
@@ -510,6 +547,55 @@
         </div>
       </section>
 
+      <section class="content" id="v2shadow-page">
+        <div class="summary">
+          <div class="stat"><span>V2 信号日</span><strong id="v2-metric-date">—</strong><small id="v2-metric-count">—</small></div>
+          <div class="stat"><span>主信号方案</span><strong id="v2-metric-signal" style="font-size:13px">—</strong><small id="v2-metric-rule">CAP2_INVVOL</small></div>
+          <div class="stat"><span>因果护盾</span><strong id="v2-metric-shield">—</strong><small id="v2-metric-breadth">—</small></div>
+          <div class="stat"><span>PIT 财务排雷</span><strong id="v2-metric-veto">—</strong><small id="v2-metric-pit-pub">—</small></div>
+        </div>
+
+        <div class="v2-section-head">
+          <h2>Top-10 建议篮子（单行业 ≤ 2 只 · 20日反波动率配权 · 已硬过滤 PIT 排雷股）</h2>
+          <small id="v2-basket-hint">空仓档位下“建议仓位”为 0%，“满仓基准权重”供观察选股结构</small>
+        </div>
+        <div class="table-panel" style="margin-bottom:16px">
+          <div class="table-wrap">
+            <table aria-label="V2 Top-10 建议篮子">
+              <colgroup><col style="width:7%"><col style="width:14%"><col style="width:12%"><col style="width:18%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:9%"></colgroup>
+              <thead><tr><th>序号</th><th>股票名称</th><th>代码</th><th>行业</th><th>主信号分</th><th>20日波动</th><th>满仓基准权</th><th>建议仓位</th><th>PIT 得分</th></tr></thead>
+              <tbody id="v2-top10-body"><tr><td colspan="9" class="loading">正在读取 V2 影子篮子…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="v2-section-head">
+          <h2>全市场 V2 影子打分（只读，不影响现网 V1 主榜）</h2>
+          <small id="v2-result-count">正在读取…</small>
+        </div>
+        <div class="toolbar">
+          <div class="filters">
+            <select id="v2-date-select" class="filter" aria-label="V2 影子信号日"></select>
+            <input id="v2-search-input" class="filter" type="search" placeholder="代码或名称，如 600022" aria-label="V2 股票筛选">
+            <select id="v2-sector-select" class="filter" aria-label="V2 行业筛选"><option value="">全部行业</option></select>
+            <label class="v2-check"><input id="v2-exclude-veto" type="checkbox">隐藏 PIT 排雷股</label>
+          </div>
+        </div>
+        <div class="table-panel">
+          <div class="table-wrap">
+            <table aria-label="V2 全市场影子排名">
+              <colgroup><col style="width:8%"><col style="width:14%"><col style="width:12%"><col style="width:20%"><col style="width:11%"><col style="width:10%"><col style="width:10%"><col style="width:15%"></colgroup>
+              <thead><tr><th>排名</th><th>股票名称</th><th>代码</th><th>行业</th><th>主信号分</th><th>分位</th><th>20日波动</th><th>PIT 排雷状态</th></tr></thead>
+              <tbody id="v2-ranking-body"><tr><td colspan="8" class="loading">正在读取 V2 影子排名…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span id="v2-page-label">第 1 页</span>
+            <div class="pager-actions"><button id="v2-prev-page" type="button">上一页</button><button id="v2-next-page" type="button">下一页</button></div>
+          </div>
+        </div>
+      </section>
+
       <section class="content sheet-page" id="consensus-page">
         <div class="consensus-layout" id="consensus-layout">
           <section class="consensus-panel" aria-labelledby="consensus-title">
@@ -574,9 +660,10 @@
   <script>
     const base = location.pathname.replace(/\/+$/, '');
     const api = path => `${base}${path}`;
-    const state = { dates: [], date: null, page: 1, pages: 1, selected: null, loading: false, pools: {}, pool: '', sort: 'fused', activeSort: 'c2', fusionAvailable: false, consensusDays: 3, consensusTop: 10, consensusRequest: 0, chartResult: null, detailContext: null };
+    const state = { dates: [], date: null, page: 1, pages: 1, selected: null, loading: false, pools: {}, pool: '', sort: 'fused', activeSort: 'c2', fusionAvailable: false, consensusDays: 3, consensusTop: 10, consensusRequest: 0, chartResult: null, detailContext: null, v2Date: null, v2Page: 1, v2Pages: 1, v2Loaded: false };
     const $ = id => document.getElementById(id);
     const rankingPage = $('ranking-page');
+    const v2ShadowPage = $('v2shadow-page');
     const consensusPage = $('consensus-page');
     const statusPage = $('status-page');
     const consensusLayout = $('consensus-layout');
@@ -817,9 +904,21 @@
           ? '12月封存：已达标可裁定'
           : `12月封存倒计时：常态 ${normDone}/8 · 在途候选 ${candCnt} 天 · 最早 ${earliest}（约 ${remDays} 交易日）`;
 
-        $('cockpit-v2-status').textContent = v2.available && v2.latest
-          ? `V2 双核影子：${v2.latest.asof} 就绪 (${Number(v2.latest.eligible_count || 0).toLocaleString('zh-CN')} 只 · 累计 ${v2.completed_count} 天)`
-          : 'V2 双核影子：尚未落盘';
+        if (v2.available && v2.latest) {
+          const vetoTag = v2.latest.pit_veto_enabled
+            ? ` · PIT排雷${Number(v2.latest.pit_veto_rate_pct || 10).toFixed(1)}%`
+            : '';
+          const v2Node = $('cockpit-v2-status');
+          v2Node.textContent =
+            `V2 双核影子：${v2.latest.asof} 就绪 (${Number(v2.latest.eligible_count || 0).toLocaleString('zh-CN')} 只${vetoTag} · 累计 ${v2.completed_count} 天) · 点击查看`;
+          v2Node.classList.add('cockpit-v2-link');
+          v2Node.onclick = () => {
+            const btn = document.querySelector('.nav button[data-view="v2shadow"]');
+            if (btn) btn.click();
+          };
+        } else {
+          $('cockpit-v2-status').textContent = 'V2 双核影子：尚未落盘';
+        }
       } catch (_) {
         banner.hidden = true;
       }
@@ -1093,22 +1192,124 @@
       $('status-list').innerHTML = '<div class="status-row header"><span>信号日</span><span>模型</span><span>股票数</span><span>状态</span></div>' + state.dates.map(item => `<div class="status-row"><strong>${item.asof}</strong><span>Small 0.1 C2 · ${item.model.sample_count || '—'}路径</span><span>${Number(item.prediction_count).toLocaleString('zh-CN')}只</span><span class="ready">完整可用</span></div>`).join('');
     }
 
+    function fmtNum(value, digits = 4) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n.toFixed(digits) : '—';
+    }
+
+    async function loadV2Shadow(resetPage = false) {
+      if (resetPage) state.v2Page = 1;
+      const params = new URLSearchParams({ page: state.v2Page, page_size: 50 });
+      if (state.v2Date) params.set('asof', state.v2Date);
+      const q = $('v2-search-input').value.trim();
+      const sec = $('v2-sector-select').value;
+      if (q) params.set('query', q);
+      if (sec) params.set('sector', sec);
+      if ($('v2-exclude-veto').checked) params.set('exclude_veto', '1');
+
+      try {
+        const res = await getJson(api(`/api/v2-shadow?${params.toString()}`));
+        state.v2Loaded = true;
+        state.v2Date = res.asof;
+        state.v2Pages = res.pages || 1;
+
+        const dateSel = $('v2-date-select');
+        const dateList = res.dates || [];
+        dateSel.innerHTML = dateList.map(d => `<option value="${escapeHtml(d.asof)}">${escapeHtml(d.asof)}${d.pit_veto_enabled ? ' (PIT排雷)' : ''}</option>`).join('');
+        if (state.v2Date) dateSel.value = state.v2Date;
+
+        const secSel = $('v2-sector-select');
+        if (secSel.options.length <= 1 && Array.isArray(res.sectors)) {
+          res.sectors.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s;
+            opt.textContent = stripSector(s);
+            secSel.appendChild(opt);
+          });
+        }
+
+        const shield = res.shield_status || {};
+        const tier = Number(shield.G_HYBRID_MIN);
+        const tierLbl = tier === 2 ? '满仓 100%' : tier === 1 ? '半仓 50%' : Number.isFinite(tier) ? '空仓 0%' : '—';
+        const pit = res.pit_veto_status || {};
+
+        $('v2-metric-date').textContent = res.asof || '—';
+        $('v2-metric-count').textContent = `${Number(res.eligible_count || 0).toLocaleString('zh-CN')} 只 · 累计 ${dateList.length} 天`;
+        $('v2-metric-signal').textContent = res.primary_signal || '—';
+        $('v2-metric-rule').textContent = `${res.exec_rule || 'CAP2_INVVOL'} · 单行业≤${res.max_per_sector ?? 2}`;
+        $('v2-metric-shield').textContent = tierLbl;
+        $('v2-metric-breadth').textContent = shield.breadth_ma20 != null
+          ? `宽度 ${(Number(shield.breadth_ma20) * 100).toFixed(1)}% · 3d ${(Number(shield.delta_b20_3d || 0) * 100).toFixed(1)}%`
+          : '—';
+        $('v2-metric-veto').textContent = pit.enabled
+          ? `已排雷 ${pit.veto_count ?? 0} 只 (${Number(pit.veto_rate_pct || 0).toFixed(1)}%)`
+          : '未启用';
+        $('v2-metric-pit-pub').textContent = pit.enabled
+          ? `覆盖 ${Number((pit.valid_ratio || 0) * 100).toFixed(0)}% · 公告≤${pit.max_pub_date || '—'}`
+          : (pit.reason || '旧批次无 PIT 排雷');
+
+        const top10 = res.top10 || [];
+        $('v2-top10-body').innerHTML = top10.length
+          ? top10.map(item => `<tr>
+              <td class="rank">#${item.rank}</td>
+              <td>${escapeHtml(item.name || '—')}</td>
+              <td class="code">${escapeHtml(item.code)}</td>
+              <td class="sector">${escapeHtml(stripSector(item.sector_label))}</td>
+              <td>${fmtNum(item.score, 4)}</td>
+              <td>${percent(item.vol20)}</td>
+              <td>${percent(item.weight_inv_vol_unscaled)}</td>
+              <td class="${Number(item.target_weight) > 0 ? 'positive' : ''}">${percent(item.target_weight)}</td>
+              <td>${item.pit_neut_ridge != null ? fmtNum(item.pit_neut_ridge, 2) : '—'}</td>
+            </tr>`).join('')
+          : '<tr><td colspan="9" class="empty">暂无 Top-10 篮子数据</td></tr>';
+
+        const rows = res.rows || [];
+        $('v2-result-count').textContent = `共 ${Number(res.total || 0).toLocaleString('zh-CN')} 只`;
+        $('v2-page-label').textContent = `第 ${res.page || 1} / ${state.v2Pages} 页`;
+        $('v2-prev-page').disabled = (res.page || 1) <= 1;
+        $('v2-next-page').disabled = (res.page || 1) >= state.v2Pages;
+        $('v2-ranking-body').innerHTML = rows.length
+          ? rows.map(row => {
+              const pitHtml = row.pit_vetoed
+                ? `<span class="veto-badge">PIT排雷</span>${row.p_g44_pit_neut_ridge != null ? ` ${fmtNum(row.p_g44_pit_neut_ridge, 2)}` : ''}`
+                : (row.p_g44_pit_neut_ridge != null ? `<span class="safe-badge">通过</span> ${fmtNum(row.p_g44_pit_neut_ridge, 2)}` : '—');
+              return `<tr>
+                <td class="rank">#${row.rank_primary ?? '—'}</td>
+                <td>${escapeHtml(row.name || '—')}</td>
+                <td class="code">${escapeHtml(row.code)}</td>
+                <td class="sector">${escapeHtml(stripSector(row.sector_label))}</td>
+                <td>${fmtNum(row.primary_score, 4)}</td>
+                <td>${percent(row.rank_percentile_primary)}</td>
+                <td>${percent(row.vol20)}</td>
+                <td>${pitHtml}</td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="8" class="empty">当前筛选条件下没有匹配股票</td></tr>';
+      } catch (error) {
+        $('v2-top10-body').innerHTML = `<tr><td colspan="9" class="empty">${escapeHtml(error.message)}</td></tr>`;
+        $('v2-ranking-body').innerHTML = `<tr><td colspan="8" class="empty">${escapeHtml(error.message)}</td></tr>`;
+        $('v2-result-count').textContent = '暂无数据';
+      }
+    }
+
     document.querySelectorAll('.nav button').forEach(button => button.addEventListener('click', () => {
       closeDetail();
       document.querySelectorAll('.nav button').forEach(item => item.classList.remove('active'));
       button.classList.add('active');
       const view = button.dataset.view;
       document.body.dataset.view = view;
-      const titles = {ranking:['每日排名','完整截面统一预测，按未来10日中位路径收益排序'], stock:['个股查询','从每日完整预测结果中读取，不重复调用模型'], history:['历史预测','切换信号日查看当日完整截面'], status:['运行状态','仅展示已经完整发布的预测批次']};
+      const titles = {ranking:['每日排名','完整截面统一预测，按未来10日中位路径收益排序'], v2shadow:['V2 双核影子榜','G40 双核 + PIT 底部 10% 财务排雷 + 行业上限与反波动率配权（只读影子盘）'], stock:['个股查询','从每日完整预测结果中读取，不重复调用模型'], history:['历史预测','切换信号日查看当日完整截面'], status:['运行状态','仅展示已经完整发布的预测批次']};
       titles.consensus = ['连续上榜', '查看最近 2 或 3 个交易日共同进入 Top 范围的股票'];
       $('page-title').textContent = titles[view][0];
       $('page-subtitle').textContent = titles[view][1];
       const status = view === 'status';
       const consensus = view === 'consensus';
-      rankingPage.classList.toggle('active', !status && !consensus);
+      const v2shadow = view === 'v2shadow';
+      rankingPage.classList.toggle('active', !status && !consensus && !v2shadow);
+      v2ShadowPage.classList.toggle('active', v2shadow);
       consensusPage.classList.toggle('active', consensus);
       statusPage.classList.toggle('active', status);
-      $('date-select').hidden = consensus || status;
+      $('date-select').hidden = consensus || status || v2shadow;
       const query = $('search-input').value.trim();
       if (view === 'stock') {
         if ($('top-select').value) {
@@ -1123,6 +1324,7 @@
       }
       if (view === 'history') setTimeout(() => $('date-select').focus(), 0);
       if (consensus) loadConsensus();
+      if (v2shadow) loadV2Shadow(false);
     }));
     $('date-select').addEventListener('change', event => { state.date = event.target.value; closeDetail(); loadRankings(true); });
     $('consensus-days').querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
@@ -1168,6 +1370,10 @@
       } catch (error) { toast(error.message); }
     });
     $('refresh-button').addEventListener('click', async () => {
+      if (document.body.dataset.view === 'v2shadow') {
+        await Promise.all([loadV2Shadow(false), loadCockpitStatus()]);
+        return;
+      }
       if (document.body.dataset.view === 'consensus') {
         await loadConsensus();
         return;
@@ -1175,6 +1381,16 @@
       await loadDates();
       await loadRankings(true);
     });
+    let v2SearchTimer;
+    $('v2-date-select').addEventListener('change', event => { state.v2Date = event.target.value; loadV2Shadow(true); });
+    $('v2-sector-select').addEventListener('change', () => loadV2Shadow(true));
+    $('v2-exclude-veto').addEventListener('change', () => loadV2Shadow(true));
+    $('v2-search-input').addEventListener('input', () => {
+      clearTimeout(v2SearchTimer);
+      v2SearchTimer = setTimeout(() => loadV2Shadow(true), 250);
+    });
+    $('v2-prev-page').addEventListener('click', () => { if (state.v2Page > 1) { state.v2Page--; loadV2Shadow(false); } });
+    $('v2-next-page').addEventListener('click', () => { if (state.v2Page < state.v2Pages) { state.v2Page++; loadV2Shadow(false); } });
     $('search-form').addEventListener('submit', event => {
       event.preventDefault();
       applySearch();

@@ -308,9 +308,11 @@ def test_webui_shield_and_readiness_zero_peek(tmp_path: Path, monkeypatch: pytes
     (v2_dir / "summary.json").write_text(json.dumps({
         "status": "complete",
         "eligible_count": 4500,
-        "profiles": ["g39_compact", "g40_ftmini", "v21_micro36"],
-        "ensembles": ["V21_G40_FTMINI_PLUS_MICRO36_10PCT"],
+        "primary_signal": "W7_G40_G44_VETO10",
+        "profiles": ["g39_compact", "g40_ftmini", "v21_micro36", "g44_pit_veto10"],
+        "ensembles": ["W7_G40_G44_VETO10", "V21_G40_FTMINI_PLUS_MICRO36_10PCT"],
         "shield_status": {"G_HYBRID_MIN": 1},
+        "pit_veto_status": {"enabled": True, "veto_rate_pct": 9.85},
     }), encoding="utf-8")
 
     rd_json = tmp_path / "readiness.json"
@@ -338,3 +340,135 @@ def test_webui_shield_and_readiness_zero_peek(tmp_path: Path, monkeypatch: pytes
     assert body["v2_canary"]["available"] is True
     assert body["v2_canary"]["latest"]["asof"] == "2026-12-02"
     assert body["v2_canary"]["latest"]["shield_tier"] == 1
+    assert body["v2_canary"]["latest"]["primary_signal"] == "W7_G40_G44_VETO10"
+    assert body["v2_canary"]["latest"]["pit_veto_enabled"] is True
+
+    # Verify read-only V2 shadow endpoints (/api/v2-shadow/dates and /api/v2-shadow)
+    (v2_dir / "ranking_v2.csv").write_text(
+        "rank_primary,code,sector_label,size_percentile,vol20,med_amt_20d,primary_score,rank_percentile_primary,p_g44_pit_neut_ridge,p_g44_pit_veto_mask\n"
+        "1,sh.600022,C31黑色金属,0.75,0.021,120000000,0.985,0.999,0.62,0.0\n"
+        "2,sz.002662,C36汽车制造业,0.60,0.025,95000000,0.972,0.990,0.18,0.0\n"
+        "3,sz.000001,J66货币金融,0.95,0.015,500000000,-0.210,0.050,-1.85,1.0\n",
+        encoding="utf-8",
+    )
+    (v2_dir / "top10_cap2_invvol.json").write_text(json.dumps({
+        "schema_version": 2,
+        "asof": "2026-12-02",
+        "primary_signal": "W7_G40_G44_VETO10",
+        "exec_rule": "CAP2_INVVOL_STEP5_K10",
+        "max_per_sector": 2,
+        "sizing_mode": "inv_vol20",
+        "top10": [
+            {
+                "rank": 1,
+                "code": "sh.600022",
+                "sector_id": 12,
+                "sector_label": "C31黑色金属",
+                "score": 0.985,
+                "vol20": 0.021,
+                "weight_inv_vol_unscaled": 0.55,
+                "target_weight": 0.275,
+                "pit_vetoed": False,
+                "pit_neut_ridge": 0.62,
+            },
+        ],
+    }), encoding="utf-8")
+
+    r_dates = client.get("/api/v2-shadow/dates")
+    assert r_dates.status_code == 200
+    d_body = r_dates.get_json()
+    assert d_body["latest"] == "2026-12-02"
+    assert len(d_body["dates"]) == 1
+
+    r_v2 = client.get("/api/v2-shadow?asof=2026-12-02")
+    assert r_v2.status_code == 200
+    v2_body = r_v2.get_json()
+    assert v2_body["primary_signal"] == "W7_G40_G44_VETO10"
+    assert len(v2_body["top10"]) == 1
+    assert v2_body["top10"][0]["code"] == "sh.600022"
+    assert v2_body["total"] == 3
+    assert v2_body["rows"][2]["pit_vetoed"] is True
+
+    r_v2_noveto = client.get("/api/v2-shadow?asof=2026-12-02&exclude_veto=1")
+    assert r_v2_noveto.status_code == 200
+    assert r_v2_noveto.get_json()["total"] == 2
+    assert all(not r["pit_vetoed"] for r in r_v2_noveto.get_json()["rows"])
+
+
+def test_shadow_v2_g44_pit_veto_parity_causality_and_basket() -> None:
+    import g44_pit_fundamental_veto_and_film_entry as g44
+    import shadow_v2_drill as sv2
+
+    assert sv2.DEFAULT_G44_VETO_HEADS.is_file()
+    assert sv2.PIT_VETO_RAW_COLS == g44.RAW_PIT_COLS
+
+    rng = np.random.default_rng(20261207)
+    n_codes = 40
+    codes_plain = [f"{i:06d}" for i in range(n_codes)]
+    codes_prefixed = [f"{'sh' if i % 2 == 0 else 'sz'}.{c}" for i, c in enumerate(codes_plain)]
+    closes = np.linspace(8.0, 50.0, n_codes)
+    sec_np = np.array([i % 5 for i in range(n_codes)], dtype=np.int64)
+    pct_np = np.linspace(0.05, 0.95, n_codes, dtype=np.float32)
+    rev10_z = rng.normal(0.0, 1.0, size=n_codes)
+
+    rows = []
+    for i, c in enumerate(codes_plain[:-2]):  # leave 2 missing to verify valid_mask handling
+        vals = rng.normal(0.1, 0.5, size=len(sv2.PIT_VETO_RAW_COLS))
+        vals[13] = float(rng.uniform(0.1, 0.9))  # liability_to_asset
+        rec = {"code": c, "pub_date": "2026-08-25", "stat_date": "2026-06-30"}
+        for col, v in zip(sv2.PIT_VETO_RAW_COLS, vals):
+            rec[col] = float(v)
+        rows.append(rec)
+    pit_df = pd.DataFrame(rows)
+
+    # Strict causal cutoff guard must reject future pub_date / stat_date
+    pit_bad = pd.concat(
+        [pit_df, pd.DataFrame([{**rows[0], "pub_date": "2026-10-25", "stat_date": "2026-09-30"}])],
+        ignore_index=True,
+    )
+    with pytest.raises(RuntimeError):
+        sv2.build_pit_index_from_df(pit_bad, asof_cutoff="2026-10-23")
+
+    pit_idx, meta = sv2.build_pit_index_from_df(pit_df, asof_cutoff="2026-10-23")
+    assert meta["unique_codes"] == n_codes - 2
+    assert meta["max_pub_date"] == "2026-08-25"
+
+    # Exact bit-level parity vs g44_pit_fundamental_veto_and_film_entry.extract_pit_neut_18d
+    p_shadow, valid_mask = sv2.extract_pit_neut_18d_causal(
+        "2026-10-23", codes_prefixed, closes, sec_np, pct_np, rev10_z, pit_idx
+    )
+    p_ref = g44.extract_pit_neut_18d("2026-10-23", codes_plain, closes, sec_np, pct_np, rev10_z, pit_idx)
+    assert float(np.max(np.abs(p_shadow - p_ref))) == 0.0
+    assert int(valid_mask.sum()) == n_codes - 2
+
+    res = sv2.compute_g44_pit_veto_signals(
+        "2026-10-23", codes_prefixed, closes, sec_np, pct_np, rev10_z, pit_idx, sv2.DEFAULT_G44_VETO_HEADS
+    )
+    veto_mask = res["p_g44_pit_veto_mask"]
+    assert res["valid_count"] == n_codes - 2
+    assert 1 <= res["veto_count"] <= 5
+    # Missing-PIT symbols must NEVER be vetoed
+    assert veto_mask[-1] == 0.0 and veto_mask[-2] == 0.0
+
+    # Vetoed top-ranked stocks must be demoted and excluded from Top-10 basket
+    base_scores = np.linspace(5.0, 1.0, n_codes)
+    vetoed_indices = np.flatnonzero(veto_mask > 0.5)
+    base_scores[vetoed_indices] = 99.0  # force vetoed stocks to top of raw signal
+    vetoed_scores = sv2.apply_pit_veto_to_score(base_scores, veto_mask)
+    assert float(vetoed_scores[vetoed_indices].max()) <= 0.0
+
+    basket = sv2._build_top10_cap2_invvol_basket(
+        codes_prefixed,
+        sec_np,
+        [f"SEC_{s}" for s in sec_np],
+        vetoed_scores,
+        np.full(n_codes, 0.02),
+        np.full(n_codes, 1e8),
+        target_exposure_ratio=1.0,
+        pit_veto_mask=veto_mask,
+        pit_neut_ridge=res["p_g44_pit_neut_ridge"],
+    )
+    assert len(basket) == 10
+    vetoed_code_set = {codes_prefixed[i] for i in vetoed_indices}
+    assert not any(item["code"] in vetoed_code_set for item in basket)
+    assert all(item["pit_vetoed"] is False for item in basket)
