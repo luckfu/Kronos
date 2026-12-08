@@ -2433,12 +2433,34 @@ def v2_shadow_rankings():
 
         query = request.args.get('query', '').strip().lower()
         sector = request.args.get('sector', '').strip()
+        size_group = request.args.get('size_group', '').strip()
+        top_raw = request.args.get('top', '').strip()
+        pool_raw = request.args.get('pool', '').strip()
         exclude_veto = request.args.get('exclude_veto', '').strip().lower() in ('1', 'true', 'yes')
+
+        pool_symbols = []
+        if pool_raw:
+            for value in pool_raw.split(','):
+                normalized = normalize_a_share_symbol(value.strip())
+                if re.fullmatch(r'(sh|sz|bj)\.\d{6}', normalized):
+                    pool_symbols.append(normalized)
+            pool_symbols = list(dict.fromkeys(pool_symbols))
+            if not pool_symbols:
+                raise ValueError('自定义股池没有有效的 A 股代码')
+            frame = frame[frame['code'].astype(str).str.lower().isin(pool_symbols)]
 
         if exclude_veto and 'p_g44_pit_veto_mask' in frame.columns:
             frame = frame[pd.to_numeric(frame['p_g44_pit_veto_mask'], errors='coerce').fillna(0.0) <= 0.5]
         if sector and 'sector_label' in frame.columns:
             frame = frame[frame['sector_label'].astype(str) == sector]
+        if size_group and 'size_percentile' in frame.columns:
+            sz_vals = pd.to_numeric(frame['size_percentile'], errors='coerce')
+            if size_group == 'large':
+                frame = frame[sz_vals >= 0.8]
+            elif size_group == 'mid':
+                frame = frame[(sz_vals >= 0.2) & (sz_vals < 0.8)]
+            elif size_group == 'small':
+                frame = frame[sz_vals < 0.2]
         if query:
             normalized = normalize_a_share_symbol(query)
             code_match = frame['code'].astype(str).str.lower().str.contains(
@@ -2450,6 +2472,38 @@ def v2_shadow_rankings():
 
         if 'rank_primary' in frame.columns:
             frame = frame.sort_values(['rank_primary', 'code'], ascending=[True, True], kind='stable')
+            if top_raw and not query and not pool_raw:
+                top_n = int(top_raw)
+                if top_n not in (10, 20, 50, 100):
+                    raise ValueError('top 只支持 10、20、50、100')
+                frame = frame[pd.to_numeric(frame['rank_primary'], errors='coerce') <= top_n]
+
+        # Optional same-day V1 enrichment (close, predicted_return_d10, v1 rank) for unified comparison
+        v1_lookup = {}
+        v1_csv = DAILY_PREDICTION_ROOT / str(asof) / 'full_market' / 'ranking.csv'
+        if v1_csv.is_file():
+            try:
+                v1_header = pd.read_csv(v1_csv, nrows=0).columns.tolist()
+                v1_use = [c for c in ('code', 'close', 'predicted_return_d10', 'rank_fused', 'rank_d10') if c in v1_header]
+                if 'code' in v1_use:
+                    v1_df = pd.read_csv(v1_csv, usecols=v1_use)
+                    for rec in v1_df.to_dict('records'):
+                        c_key = str(rec.get('code') or '')
+                        if not c_key:
+                            continue
+                        r_val = rec.get('rank_fused') if pd.notna(rec.get('rank_fused')) else rec.get('rank_d10')
+                        v1_lookup[c_key] = {
+                            'close': float(rec['close']) if 'close' in rec and pd.notna(rec['close']) else None,
+                            'v1_d10': float(rec['predicted_return_d10']) if 'predicted_return_d10' in rec and pd.notna(rec['predicted_return_d10']) else None,
+                            'v1_rank': int(r_val) if r_val is not None and pd.notna(r_val) else None,
+                        }
+            except (OSError, ValueError, KeyError):
+                v1_lookup = {}
+
+        for item in top10_items:
+            v1_info = v1_lookup.get(str(item.get('code') or ''))
+            if v1_info:
+                item.update(v1_info)
 
         page = max(1, int(request.args.get('page', 1)))
         page_size = min(100, max(10, int(request.args.get('page_size', 50))))
@@ -2488,6 +2542,9 @@ def v2_shadow_rankings():
             clean['name'] = ranking_row_stock_name(clean)
             veto_val = clean.get('p_g44_pit_veto_mask')
             clean['pit_vetoed'] = bool(veto_val is not None and float(veto_val) > 0.5)
+            v1_info = v1_lookup.get(str(clean.get('code') or ''))
+            if v1_info:
+                clean.update(v1_info)
             rows.append(clean)
 
         return jsonify({
@@ -2782,6 +2839,32 @@ def daily_ranking_detail(asof, symbol):
         prediction['history'] = chart_history['history']
         prediction['history_source'] = chart_history['history_source']
         prediction['history_note'] = chart_history['history_note']
+        v2_dir = DAILY_PREDICTION_ROOT / str(asof) / 'v2_dual_core'
+        v2_csv = v2_dir / 'ranking_v2.csv'
+        v2_sum = v2_dir / 'summary.json'
+        if v2_csv.is_file() and v2_sum.is_file():
+            try:
+                v2_meta = json.loads(v2_sum.read_text(encoding='utf-8'))
+                if v2_meta.get('status') == 'complete':
+                    v2_hdr = pd.read_csv(v2_csv, nrows=0).columns.tolist()
+                    v2_cols = [c for c in ('code', 'rank_primary', 'rank_percentile_primary', 'primary_score', 'vol20', 'p_g44_pit_neut_ridge', 'p_g44_pit_veto_mask') if c in v2_hdr]
+                    v2_df = pd.read_csv(v2_csv, usecols=v2_cols)
+                    v2_hit = v2_df[v2_df['code'].astype(str) == normalized]
+                    if not v2_hit.empty:
+                        rec = v2_hit.iloc[0].to_dict()
+                        veto_v = rec.get('p_g44_pit_veto_mask')
+                        prediction['v2_shadow'] = {
+                            'primary_signal': v2_meta.get('primary_signal'),
+                            'eligible_count': int(v2_meta.get('eligible_count', 0)),
+                            'rank_primary': int(rec['rank_primary']) if pd.notna(rec.get('rank_primary')) else None,
+                            'rank_percentile_primary': float(rec['rank_percentile_primary']) if pd.notna(rec.get('rank_percentile_primary')) else None,
+                            'primary_score': float(rec['primary_score']) if pd.notna(rec.get('primary_score')) else None,
+                            'vol20': float(rec['vol20']) if pd.notna(rec.get('vol20')) else None,
+                            'pit_neut_ridge': float(rec['p_g44_pit_neut_ridge']) if 'p_g44_pit_neut_ridge' in rec and pd.notna(rec.get('p_g44_pit_neut_ridge')) else None,
+                            'pit_vetoed': bool(veto_v is not None and pd.notna(veto_v) and float(veto_v) > 0.5),
+                        }
+            except (OSError, ValueError, json.JSONDecodeError):
+                pass
         return jsonify(prediction)
     except FileNotFoundError as exc:
         return jsonify({'error': str(exc)}), 404

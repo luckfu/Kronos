@@ -264,7 +264,8 @@ def test_home_uses_daily_ranking_experience():
 
     assert response.status_code == 200
     page = response.get_data(as_text=True)
-    assert "每日排名" in page
+    assert "今日决策" in page
+    assert "全市场选股" in page
     assert "OOS表现" not in page
     assert "手动预测" not in page
 
@@ -316,25 +317,19 @@ def test_daily_rankings_empty_query_still_applies_top_n(monkeypatch, tmp_path):
 def test_daily_rankings_page_search_skips_top_and_uses_mobile_cards():
     page = web_app.app.test_client().get("/").get_data(as_text=True)
 
-    assert "top: query ? '' : $('top-select').value" in page
-    assert "syncTopForSearch" in page
-    assert "card-meta" in page
-    assert "grid-template-areas:" in page
-    assert "@media (max-width: 430px)" in page
-    assert "历史行情 + 未来10日预测" in page
-    assert "未来10日预测路径" not in page
-    assert "drawChart(result)" in page
+    assert "const topVal = q || poolCsv ? '' : $('scr-top').value;" in page
+    assert "data-view=\"today\"" in page
+    assert "data-view=\"screener\"" in page
+    assert "data-view=\"consensus\"" in page
+    assert "data-view=\"system\"" in page
+    assert "@media (max-width: 820px)" in page
+    assert "历史 K 线 + 未来 10 日预测区间" in page
+    assert "drawChart(res)" in page
     assert "result.history" in page
-    assert "当时收盘 ${price(closePrice)}" not in page
-    assert "closeLabel" not in page
-    assert "${closePriceText}" in page
-    assert "const labelX = width - right - 3" not in page
-    assert "Math.min(markerX - labelPad, Math.max(left + 4, markerX - labelPad))" in page
     assert 'text-anchor="end"' in page
-    assert 'stroke="#916515" stroke-width="1.3" stroke-dasharray="5 4"' in page
+    assert 'stroke="#9a6510" stroke-width="1.3" stroke-dasharray="5 4"' in page
     assert 'x1="${left}"' in page
-    assert "当时收盘价参考线" in page or "当时收盘" in page
-    assert 'x1="${(hasHistory ? histRight : left)' not in page
+    assert "信号日收盘" in page
     assert "Hermes 分析" not in page
     assert "hermes-analysis" not in page
     assert "analyzeWithHermes" not in page
@@ -366,27 +361,20 @@ def test_daily_rankings_page_has_explicit_search_submit():
     assert 'id="search-form"' in page
     assert 'role="search"' in page
     assert 'id="search-button"' in page
-    assert 'class="search-button" type="submit"' in page
-    assert ">查询</button>" in page
+    assert 'type="submit">查询</button>' in page
     assert 'type="search"' in page
     assert 'enterkeyhint="search"' in page
-    assert "function applySearch()" in page
     assert "$('search-form').addEventListener('submit'" in page
-    assert "event.key === 'Enter'" in page
-    assert "addEventListener('search', applySearch)" in page
-    assert "state.loading = false;\n      loadRankings(true);" in page
-    assert 'body[data-view="stock"] .search-row { order: -1; }' in page
-    assert ".search-button { min-height: 48px;" in page
-    assert ".search-row input.filter { flex: 1 1 auto; width: auto; min-width: 0; }" in page
+    assert "$('scr-search').addEventListener('search'" in page
 
 
 def test_daily_rankings_page_has_consensus_controls_and_renderer():
     page = web_app.app.test_client().get("/").get_data(as_text=True)
 
-    assert "连续上榜股票" in page
+    assert "连续多日稳居前排的股票" in page
     assert "严格交集" in page
     assert 'data-view="consensus"' in page
-    assert 'id="consensus-page"' in page
+    assert 'id="page-consensus"' in page
     assert 'id="consensus-cards"' in page
     assert 'id="consensus-days"' in page
     assert 'data-days="2"' in page
@@ -395,13 +383,9 @@ def test_daily_rankings_page_has_consensus_controls_and_renderer():
     for top in (10, 20, 50, 100):
         assert f'data-top="{top}"' in page
     assert "/api/daily-rankings/consensus?" in page
-    assert "function loadConsensus()" in page
-    assert "function renderConsensus(result)" in page
-    assert "state.consensusRequest" in page
-    assert "缩短天数或扩大 Top 范围" in page
-    assert "$('date-select').hidden = consensus || status;" in page
-    assert "consensusPage.classList.toggle('active', consensus);" in page
-    assert ".consensus-cards { display: grid; gap: 9px; padding: 12px; }" in page
+    assert "async function loadConsensus()" in page
+    assert "state.consensusReq" in page
+    assert "$('date-select').hidden = (view === 'consensus' || view === 'system');" in page
     assert "class=\"consensus-card\"" in page
 
 
@@ -691,8 +675,8 @@ def test_daily_rankings_supports_fused_sort_and_regime(monkeypatch, tmp_path):
     assert [row["code"] for row in c2.get_json()["rows"]] == ["sh.600000", "sz.000063", "sz.000001"]
 
     page = client.get("/").get_data(as_text=True)
-    assert "regime-banner" in page
-    assert "sort-select" in page
+    assert "hero-shield" in page
+    assert "screener-mode-seg" in page
     assert "detail-buffer" in page
 
 

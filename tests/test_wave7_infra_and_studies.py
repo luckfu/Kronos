@@ -394,6 +394,17 @@ def test_webui_shield_and_readiness_zero_peek(tmp_path: Path, monkeypatch: pytes
     assert r_v2_noveto.get_json()["total"] == 2
     assert all(not r["pit_vetoed"] for r in r_v2_noveto.get_json()["rows"])
 
+    r_v2_pool = client.get("/api/v2-shadow?asof=2026-12-02&pool=600022,000001")
+    assert r_v2_pool.status_code == 200
+    pool_rows = r_v2_pool.get_json()["rows"]
+    assert len(pool_rows) == 2
+    assert {r["code"] for r in pool_rows} == {"sh.600022", "sz.000001"}
+
+    r_v2_size = client.get("/api/v2-shadow?asof=2026-12-02&size_group=large")
+    assert r_v2_size.status_code == 200
+    assert r_v2_size.get_json()["total"] == 1
+    assert r_v2_size.get_json()["rows"][0]["code"] == "sz.000001"
+
 
 def test_shadow_v2_g44_pit_veto_parity_causality_and_basket() -> None:
     import g44_pit_fundamental_veto_and_film_entry as g44

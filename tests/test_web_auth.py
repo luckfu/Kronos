@@ -118,7 +118,7 @@ def test_remembered_session_allows_pages_and_apis(monkeypatch, tmp_path):
     dates = client.get('/api/daily-rankings/dates')
 
     assert home.status_code == 200
-    assert '每日排名' in home.get_data(as_text=True)
+    assert '今日决策' in home.get_data(as_text=True)
     assert '退出' in home.get_data(as_text=True)
     assert dates.status_code == 200
     assert dates.get_json()['dates'] == []
