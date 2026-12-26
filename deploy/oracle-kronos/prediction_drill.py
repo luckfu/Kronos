@@ -15,7 +15,7 @@ import math
 import os
 import time
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -302,6 +302,17 @@ def load_histories(connection, codes: list[str], dates: list[date]) -> pd.DataFr
     return frame
 
 
+def _pad_future_weekdays(after_date: date, count: int) -> list[date]:
+    """Pad missing cross-year trading dates with weekdays, skipping Jan 1."""
+    padded: list[date] = []
+    cursor = after_date
+    while len(padded) < count:
+        cursor += timedelta(days=1)
+        if cursor.weekday() < 5 and (cursor.month, cursor.day) != (1, 1):
+            padded.append(cursor)
+    return padded
+
+
 def future_trading_dates(asof: date, supplied: str | None = None) -> tuple[list[str], str]:
     if supplied:
         values = [item.strip() for item in supplied.split(",") if item.strip()]
@@ -316,8 +327,14 @@ def future_trading_dates(asof: date, supplied: str | None = None) -> tuple[list[
             ) from exc
         calendar = ak.tool_trade_date_hist_sina()
         parsed = pd.to_datetime(calendar["trade_date"], errors="coerce").dt.date
-        values = [item.isoformat() for item in parsed if item > asof][:HORIZON]
-        source = "akshare.tool_trade_date_hist_sina"
+        known_dates = sorted({item for item in parsed if pd.notna(item) and item > asof})[:HORIZON]
+        if len(known_dates) < HORIZON:
+            anchor = known_dates[-1] if known_dates else asof
+            known_dates.extend(_pad_future_weekdays(anchor, HORIZON - len(known_dates)))
+            source = "akshare.tool_trade_date_hist_sina+weekday_fallback"
+        else:
+            source = "akshare.tool_trade_date_hist_sina"
+        values = [item.isoformat() for item in known_dates]
     parsed_values = [date.fromisoformat(item) for item in values]
     if len(parsed_values) != HORIZON:
         raise RuntimeError(f"expected exactly {HORIZON} future trading dates")

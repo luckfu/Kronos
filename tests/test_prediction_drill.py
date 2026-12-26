@@ -42,6 +42,39 @@ def test_explicit_future_trading_dates_are_strict():
         )
 
 
+def test_future_trading_dates_falls_back_across_year_end(monkeypatch):
+    import types
+
+    fake_calendar = pd.DataFrame({
+        "trade_date": [
+            "2026-12-24", "2026-12-25", "2026-12-28",
+            "2026-12-29", "2026-12-30", "2026-12-31",
+        ]
+    })
+    monkeypatch.setitem(
+        sys.modules,
+        "akshare",
+        types.SimpleNamespace(tool_trade_date_hist_sina=lambda: fake_calendar),
+    )
+
+    dates, source = prediction_drill.future_trading_dates(
+        pd.Timestamp("2026-12-24").date()
+    )
+    assert source == "akshare.tool_trade_date_hist_sina+weekday_fallback"
+    assert dates == [
+        "2026-12-25",
+        "2026-12-28",
+        "2026-12-29",
+        "2026-12-30",
+        "2026-12-31",
+        "2027-01-04",
+        "2027-01-05",
+        "2027-01-06",
+        "2027-01-07",
+        "2027-01-08",
+    ]
+
+
 def test_payload_uses_latest_normalized_forward_adjustment():
     dates = pd.date_range("2026-01-01", periods=120, freq="D").date
     frame = pd.DataFrame({
