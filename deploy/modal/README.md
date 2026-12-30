@@ -110,3 +110,26 @@ Small 0.1 的接口沿用严格契约：每组请求必须包含 120 行 OHLCVA�
    返回 200、`model_device` 为 `cuda:0`。
 
 这个流程不会修改 V6 App，也不会让 Modal 参与训练、行情采集或条件计算。
+
+---
+
+## V3 正式交付版 & C2 增强融合 Modal GPU 部署（2027-01 双方法架构）
+
+`modal_app_v3_delivery.py` 将 **V3 正式交付版**（`G62_FULL + G44_PIT_Veto10`，内置 `G62_GBDT_TRI` 热备）与 **C2 预测增强版**（`C2 Best + val_1e4 + G44_PIT_Veto10` 融合头）的 13 个冻结权重全部打包进独立的 Modal T4 GPU 镜像（App 名：`kronos-v3-delivery-inference`），本机（Oracle）零模型计算，仅通过 HTTPS 推送原始量价/财报并拉取成品排名与 Top-10 篮子。
+
+### 部署命令
+
+在仓库根目录执行：
+
+```bash
+export MODAL_KRONOS_SECRET_NAME=kronos-inference-secret
+modal deploy deploy/modal/modal_app_v3_delivery.py --strategy recreate
+```
+
+### 端到端验证
+
+```bash
+bash deploy/modal/curl_test_v3.sh
+```
+
+部署完成后将返回的 Modal URL 写入 `/home/opc/.kronos.env` 的 `KRONOS_V3_INFERENCE_URL=...`，即可由 `deploy/oracle-kronos/v3_daily_scheduler.sh` 和 `daily_prediction_scheduler.sh` 每日盘后自动推拉落盘。

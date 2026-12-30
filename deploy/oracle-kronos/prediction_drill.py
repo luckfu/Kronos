@@ -75,6 +75,11 @@ def parse_args() -> argparse.Namespace:
         "--no-resume", action="store_true",
         help="Refuse to reuse completed batch files from the same run fingerprint.",
     )
+    parser.add_argument(
+        "--v3-fuse-url",
+        default=os.getenv("KRONOS_V3_INFERENCE_URL", ""),
+        help="Modal V3 GPU endpoint for zero-local-head C2+val_1e4+G44_PIT_Veto10 fusion (/fuse-c2-enhanced).",
+    )
     args = parser.parse_args()
     if not 1 <= args.batch_size <= MAX_BATCH_SIZE:
         parser.error(f"--batch-size must be between 1 and {MAX_BATCH_SIZE}")
@@ -539,6 +544,7 @@ def build_outputs(
     *,
     hidden_head_path: Path | None = DEFAULT_HIDDEN_HEAD,
     regime: dict[str, Any] | None = None,
+    modal_fuse_response: dict[str, Any] | None = None,
 ) -> dict:
     metadata = selected.set_index("code")
     prediction_records = []
@@ -591,9 +597,18 @@ def build_outputs(
         method="first", pct=True
     )
 
-    weights = load_hidden_weights(hidden_head_path) if all_have_hidden else None
+    weights = None if modal_fuse_response is not None else (load_hidden_weights(hidden_head_path) if all_have_hidden else None)
     fusion_meta: dict[str, Any]
-    if all_have_hidden and hidden_vectors and weights is not None:
+    if modal_fuse_response is not None and modal_fuse_response.get("rows"):
+        fuse_df = pd.DataFrame(modal_fuse_response["rows"])
+        drop_cols = [c for c in fuse_df.columns if c != "code" and c in ranking.columns]
+        ranking = ranking.drop(columns=drop_cols).merge(fuse_df, on="code", how="left")
+        ranking = ranking.sort_values(["score_fused", "code"], ascending=[False, True]).reset_index(drop=True)
+        ranking["rank_fused"] = np.arange(1, len(ranking) + 1)
+        fusion_meta = dict(modal_fuse_response.get("fusion_meta") or {"enabled": True, "method": "FUSE_VAL_1E4_G44_VETO10"})
+        if modal_fuse_response.get("top10_doc"):
+            atomic_json(output_dir / "top10_c2_enhanced.json", modal_fuse_response["top10_doc"])
+    elif all_have_hidden and hidden_vectors and weights is not None:
         xz = zscore_hidden_matrix(np.asarray(hidden_vectors, dtype=np.float32))
         scores_hidden = (xz @ weights).astype(float)
         # Map hidden scores back by original prediction_records order via code.
@@ -773,13 +788,86 @@ def main() -> None:
                 f"({len(batch_codes)} symbols)", flush=True,
             )
 
+        modal_fuse_response = None
+        v3_fuse_url = str(getattr(args, "v3_fuse_url", "") or "").strip()
+        if v3_fuse_url and not args.no_hidden and len(selected) >= 20:
+            import base64
+            import zlib
+
+            import v3_push_pull_drill as v3_pp
+
+            meta_idx = selected.set_index("code")
+            c_list, s_ids, s_lbls, sz_pcts, cl_list, d1_list, d10_list, hid_list = [], [], [], [], [], [], [], []
+            for b_pay in batch_payloads:
+                for res_item in b_pay["response"]["results"]:
+                    c_code = str(res_item["id"])
+                    hid = res_item.get("hidden_state")
+                    if not (isinstance(hid, (list, tuple, np.ndarray)) and len(hid) == HIDDEN_DIM):
+                        hid_list = []
+                        break
+                    m_row = meta_idx.loc[c_code]
+                    c_closes = [float(pt["close_p50"]) for pt in res_item["predictions"]]
+                    c_asof = float(m_row["close"])
+                    c_list.append(c_code)
+                    s_ids.append(int(m_row["sector_id"]))
+                    s_lbls.append(str(m_row["sector_label"]))
+                    sz_pcts.append(float(m_row["size_percentile"]))
+                    cl_list.append(c_asof)
+                    d1_list.append(c_closes[0] / c_asof - 1.0)
+                    d10_list.append(c_closes[-1] / c_asof - 1.0)
+                    hid_list.append(hid)
+                if not hid_list:
+                    break
+
+            if len(hid_list) == len(selected):
+                tail_dates = dates[-21:]
+                rev10_map, vol20_map, amt20_map = {}, {}, {}
+                for off in range(0, len(c_list), 512):
+                    h_sub = load_histories(connection, c_list[off : off + 512], tail_dates)
+                    for c_k, g_k in h_sub.groupby("code", sort=False):
+                        g_s = g_k.sort_values("date")
+                        adj_c = (g_s["close"] * g_s["adj_factor"]).to_numpy(dtype=np.float64)
+                        rets = np.diff(adj_c) / np.maximum(adj_c[:-1], 1e-8)
+                        rev10_map[str(c_k)] = float(adj_c[-1] / max(adj_c[-11], 1e-8) - 1.0) if len(adj_c) >= 11 else 0.0
+                        vol20_map[str(c_k)] = float(np.std(rets[-20:])) if len(rets) >= 5 else 0.025
+                        amt20_map[str(c_k)] = float(np.median(g_s["amount"].to_numpy(dtype=np.float64)[-20:]))
+
+                pit_df = v3_pp.fetch_causal_pit_fundamentals(connection, args.asof)
+                b_hist = v3_pp.fetch_causal_breadth_history(connection, args.asof)
+                hid_arr = np.ascontiguousarray(np.asarray(hid_list, dtype=np.float32))
+                hid_b64 = base64.b64encode(zlib.compress(hid_arr.tobytes(), level=6)).decode("ascii")
+                fuse_payload = {
+                    "asof": args.asof.isoformat(),
+                    "codes": c_list,
+                    "sector_ids": s_ids,
+                    "sector_labels": s_lbls,
+                    "size_percentiles": sz_pcts,
+                    "close_asof": cl_list,
+                    "predicted_return_d1": d1_list,
+                    "predicted_return_d10": d10_list,
+                    "rev10": [rev10_map.get(c, 0.0) for c in c_list],
+                    "vol20": [vol20_map.get(c, 0.025) for c in c_list],
+                    "med_amt_20d": [amt20_map.get(c, 1e5) for c in c_list],
+                    "hidden_f32_zlib_b64": hid_b64,
+                    "pit_data": v3_pp.pack_pit_payload(pit_df),
+                    "breadth_history": b_hist,
+                }
+                modal_fuse_response = v3_pp.post_json_with_retry(
+                    session,
+                    v3_fuse_url.rstrip("/") + "/fuse-c2-enhanced",
+                    fuse_payload,
+                    max_retries=args.max_retries,
+                    timeout=args.request_timeout,
+                )
+
     summary = build_outputs(
         args.output_dir,
         selected,
         batch_payloads,
         fingerprint,
-        hidden_head_path=None if args.no_hidden else args.hidden_head,
+        hidden_head_path=None if (args.no_hidden or modal_fuse_response is not None) else args.hidden_head,
         regime=regime,
+        modal_fuse_response=modal_fuse_response,
     )
     manifest["status"] = "complete"
     atomic_json(manifest_path, manifest)

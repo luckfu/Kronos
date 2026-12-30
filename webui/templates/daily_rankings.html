@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="kronos-base-path" content="{{ request.headers.get('X-Forwarded-Prefix', '')|e }}">
-  <title>Kronos 智能决策台</title>
+  <title>Kronos 智能决策台 · 2027 双引擎版</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.ico', v=kronos_icon_v) }}" sizes="any">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-32.png', v=kronos_icon_v) }}" sizes="32x32">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png', v=kronos_icon_v) }}" sizes="180x180">
@@ -13,196 +13,418 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f3f5f8;
+      --bg: #f2f5f9;
       --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #16202a;
-      --muted: #667485;
-      --line: #e2e7ee;
-      --line-soft: #eef2f6;
-      --accent: #126b58;
-      --accent-soft: #e6f3ef;
-      --blue: #1d5fd6;
-      --blue-soft: #eaf1ff;
-      --up: #c33d37;
+      --surface-2: #f7f9fc;
+      --surface-3: #eef3f8;
+      --text: #101924;
+      --text-soft: #334155;
+      --muted: #64748b;
+      --line: #dfe6ef;
+      --line-soft: #edf1f7;
+      --accent: #0f6b58;
+      --accent-dark: #0a5243;
+      --accent-soft: #e5f4f0;
+      --accent-ring: rgba(15, 107, 88, .16);
+      --blue: #1c58cf;
+      --blue-soft: #e9f0ff;
+      --gold: #b7740b;
+      --gold-soft: #fef4e2;
+      --up: #c63932;
       --up-soft: #fdeceb;
-      --down: #167956;
-      --down-soft: #e7f5ef;
+      --down: #147a56;
+      --down-soft: #e6f5ef;
       --warn: #9a6510;
       --warn-soft: #fdf4e3;
-      --shadow: 0 12px 32px rgba(18, 30, 46, .08);
-      --radius: 10px;
-      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .03);
+      --shadow: 0 14px 36px rgba(15, 25, 38, .08);
+      --radius: 13px;
+      --radius-sm: 9px;
+      font-family: Inter, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; color: var(--text); background: var(--bg); font-size: 14px; -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(960px 380px at 18% -6%, rgba(15, 107, 88, .065), transparent 65%),
+        radial-gradient(840px 340px at 88% -8%, rgba(28, 88, 207, .055), transparent 62%),
+        var(--bg);
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
     button, input, select, textarea { font: inherit; }
     button { color: inherit; }
 
-    /* Layout Shell */
-    .app { min-height: 100vh; display: grid; grid-template-columns: 216px minmax(0, 1fr); }
+    /* App Shell */
+    .app { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
     .sidebar {
-      background: var(--surface);
+      background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
       border-right: 1px solid var(--line);
-      padding: 20px 14px;
+      padding: 20px 15px 18px;
       display: flex;
       flex-direction: column;
       position: sticky;
       top: 0;
       height: 100vh;
     }
-    .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 22px; }
-    .brand-mark { width: 42px; height: 42px; border-radius: 9px; display: block; object-fit: cover; }
-    .brand strong { display: block; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
-    .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
-    .nav-label { padding: 6px 10px 8px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.03em; }
-    .nav { display: grid; gap: 4px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 2px 8px 18px;
+      border-bottom: 1px solid var(--line-soft);
+      margin-bottom: 14px;
+    }
+    .brand-mark {
+      width: 42px; height: 42px;
+      border-radius: 11px;
+      display: block;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(15, 25, 38, .12);
+    }
+    .brand strong { display: block; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 500; }
+
+    .nav-label {
+      padding: 4px 10px 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .nav { display: grid; gap: 5px; }
     .nav button {
-      min-height: 42px;
-      border: 0;
-      border-radius: 8px;
+      min-height: 43px;
+      border: 1px solid transparent;
+      border-radius: 10px;
       background: transparent;
-      padding: 0 11px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       gap: 10px;
       text-align: left;
       cursor: pointer;
-      color: var(--text);
-      transition: background .14s ease, color .14s ease;
+      color: var(--text-soft);
+      font-weight: 500;
+      transition: all .15s ease;
     }
-    .nav button:hover { background: var(--surface-2); }
-    .nav button.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    .nav button:hover { background: var(--surface-2); color: var(--text); }
+    .nav button.active {
+      color: var(--accent);
+      background: linear-gradient(90deg, var(--accent-soft), rgba(229, 244, 240, .45));
+      border-color: rgba(15, 107, 88, .16);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(15, 107, 88, .06);
+    }
     .nav svg { width: 17px; height: 17px; flex: 0 0 auto; }
 
-    .sidebar-status { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid var(--line-soft); }
-    .status-line { display: flex; gap: 8px; align-items: center; font-size: 12px; font-weight: 600; }
-    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--down); box-shadow: 0 0 0 4px rgba(22,121,86,.13); flex: 0 0 auto; }
-    .status-meta { color: var(--muted); font-size: 11px; line-height: 1.6; margin-top: 6px; }
+    .engine-card-mini {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #f5faf8 0%, #f7f9fd 100%);
+      border: 1px solid rgba(15, 107, 88, .15);
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--text-soft);
+    }
+    .engine-card-mini strong {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-dark);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .engine-card-mini svg { width: 14px; height: 14px; color: var(--accent); }
 
+    .sidebar-status {
+      margin-top: auto;
+      padding: 14px 10px 2px;
+      border-top: 1px solid var(--line-soft);
+    }
+    .status-line { display: flex; gap: 8px; align-items: center; font-size: 12px; font-weight: 700; }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--down);
+      box-shadow: 0 0 0 4px rgba(20, 122, 86, .14);
+      flex: 0 0 auto;
+    }
+    .status-meta { color: var(--muted); font-size: 11px; line-height: 1.6; margin-top: 5px; }
+
+    /* Topbar */
     .main { min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      height: 64px;
-      background: var(--surface);
+      min-height: 68px;
+      background: rgba(255, 255, 255, .88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
-      padding: 0 24px;
+      padding: 10px 26px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 12;
     }
-    .title h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .title h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.015em; }
     .title p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
-    .top-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    /* Global Dual-Method Switcher */
+    .method-switch {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--surface-3);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      gap: 3px;
+    }
+    .method-switch button {
+      height: 32px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      padding: 0 12px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all .15s ease;
+    }
+    .method-switch button:hover:not(:disabled) { color: var(--text); }
+    .method-switch button:disabled { opacity: .42; cursor: not-allowed; }
+    .method-switch button.active[data-method="v3"] {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(15, 25, 38, .10);
+    }
+    .method-switch button.active[data-method="c2_enhanced"] {
+      background: var(--surface);
+      color: var(--blue);
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(15, 25, 38, .10);
+    }
+    .method-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .method-switch button[data-method="c2_enhanced"] .method-tag {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
     .control, .icon-button, .btn {
       height: 36px;
       border: 1px solid var(--line);
-      border-radius: 7px;
+      border-radius: 8px;
       background: var(--surface);
       color: var(--text);
+      transition: border-color .14s, box-shadow .14s, color .14s;
     }
-    .control { padding: 0 11px; font-size: 13px; }
+    .control { padding: 0 11px; font-size: 13px; font-weight: 600; }
+    .control:focus, input.filter:focus, select.filter:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
     .icon-button { width: 36px; display: grid; place-items: center; cursor: pointer; }
     .icon-button:hover, .btn:hover { border-color: var(--accent); color: var(--accent); }
     .icon-button svg { width: 16px; height: 16px; }
     .btn {
-      padding: 0 12px;
+      padding: 0 13px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       white-space: nowrap;
     }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn.primary {
+      background: linear-gradient(180deg, #137a64 0%, #0e6351 100%);
+      border-color: #0d5d4c;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 107, 88, .22);
+    }
     .btn.primary:hover { filter: brightness(1.06); color: #fff; }
     .btn svg { width: 15px; height: 15px; }
     .logout-link {
       height: 36px;
       padding: 0 11px;
       border: 1px solid var(--line);
-      border-radius: 7px;
+      border-radius: 8px;
       background: var(--surface);
       color: var(--muted);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 600;
       white-space: nowrap;
     }
     .logout-link:hover { color: var(--text); border-color: var(--text); }
 
-    /* Workspace Container */
+    /* Stage & Pages */
     .stage {
-      padding: 20px 24px 36px;
+      padding: 22px 26px 40px;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
+      gap: 18px;
       align-items: start;
     }
-    .stage.detail-open { grid-template-columns: minmax(0, 1fr) 336px; }
+    .stage.detail-open { grid-template-columns: minmax(0, 1fr) 356px; }
     .pages { min-width: 0; }
     .page { display: none; }
-    .page.active { display: block; }
+    .page.active { display: block; animation: fadeIn .16s ease; }
+    @keyframes fadeIn { from { opacity: .65; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Cards & Hero Shield */
+    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
       overflow: hidden;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
     .card:last-child { margin-bottom: 0; }
     .card-head {
-      padding: 15px 18px;
+      padding: 16px 20px;
       border-bottom: 1px solid var(--line-soft);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px 14px;
+      gap: 10px 16px;
     }
-    .card-title h2 { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .card-title p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .card-title h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
+    /* Hero Market Temperature & Shield Card */
     .hero-shield {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      padding: 20px 22px;
+      margin-bottom: 18px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 16px 24px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 18px 26px;
       align-items: center;
-      border-left: 4px solid var(--accent);
+      position: relative;
+      overflow: hidden;
+      border-left: 5px solid var(--accent);
     }
-    .hero-shield.tier-0 { border-left-color: var(--up); background: linear-gradient(90deg, rgba(195,61,55,.04), #ffffff 42%); }
-    .hero-shield.tier-1 { border-left-color: var(--warn); background: linear-gradient(90deg, rgba(154,101,16,.05), #ffffff 42%); }
-    .hero-shield.tier-2 { border-left-color: var(--down); background: linear-gradient(90deg, rgba(22,121,86,.05), #ffffff 42%); }
-    .hero-kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-    .hero-headline { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
-    .hero-headline small { font-size: 13px; font-weight: 500; color: var(--muted); }
-    .hero-desc { margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
-    .hero-metrics { display: flex; gap: 12px; flex-wrap: wrap; }
-    .mini-stat {
-      min-width: 112px;
-      padding: 10px 13px;
-      background: var(--surface-2);
-      border: 1px solid var(--line-soft);
-      border-radius: 8px;
+    .hero-shield.tier-0 {
+      border-left-color: var(--up);
+      background: linear-gradient(105deg, rgba(198, 57, 50, .055) 0%, #ffffff 48%);
     }
-    .mini-stat span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
-    .mini-stat strong { display: block; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .mini-stat small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .hero-shield.tier-1 {
+      border-left-color: var(--warn);
+      background: linear-gradient(105deg, rgba(154, 101, 16, .065) 0%, #ffffff 48%);
+    }
+    .hero-shield.tier-2 {
+      border-left-color: var(--down);
+      background: linear-gradient(105deg, rgba(20, 122, 86, .065) 0%, #ffffff 48%);
+    }
+    .hero-kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+    .hero-headline {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero-headline small { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .hero-desc { margin: 8px 0 0; color: var(--text-soft); font-size: 13px; line-height: 1.58; }
 
-    /* Pills & Badges */
+    /* Temperature Gauge */
+    .breadth-gauge { margin-top: 13px; max-width: 480px; }
+    .gauge-track {
+      position: relative;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg,
+        rgba(198, 57, 50, .28) 0%,
+        rgba(198, 57, 50, .28) 30%,
+        rgba(183, 116, 11, .30) 30%,
+        rgba(183, 116, 11, .30) 45%,
+        rgba(20, 122, 86, .30) 45%,
+        rgba(20, 122, 86, .30) 100%);
+      border: 1px solid rgba(15, 23, 42, .06);
+    }
+    .gauge-tick {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 1.5px;
+      background: rgba(15, 23, 42, .25);
+    }
+    .gauge-pin {
+      position: absolute;
+      top: 50%;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, .30);
+      transform: translate(-50%, -50%);
+      transition: left .3s ease;
+    }
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .mini-stat {
+      padding: 11px 13px;
+      background: rgba(247, 249, 252, .9);
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+    }
+    .mini-stat span { display: block; color: var(--muted); font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+    .mini-stat strong { display: block; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .mini-stat small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Pills & Rank Medals */
     .pill {
       display: inline-flex;
       align-items: center;
@@ -210,22 +432,47 @@
       padding: 3px 9px;
       border-radius: 99px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
     }
     .pill-green { background: var(--down-soft); color: var(--down); }
     .pill-yellow { background: var(--warn-soft); color: var(--warn); }
     .pill-red { background: var(--up-soft); color: var(--up); }
     .pill-blue { background: var(--blue-soft); color: var(--blue); }
-    .pill-gray { background: #eef1f5; color: var(--muted); }
+    .pill-gold { background: var(--gold-soft); color: var(--gold); }
+    .pill-gray { background: #eef2f6; color: var(--muted); }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 23px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--line-soft);
+    }
+    .rank-badge.top-1 { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border-color: #fcd34d; }
+    .rank-badge.top-2 { background: linear-gradient(135deg, #f1f5f9, #e2e8f0); color: #334155; border-color: #cbd5e1; }
+    .rank-badge.top-3 { background: linear-gradient(135deg, #ffedd5, #fed7aa); color: #9a3412; border-color: #fdba74; }
+
+    /* Weight Bar inside Basket */
+    .weight-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 78px; }
+    .weight-bar { width: 68px; height: 5px; background: var(--line-soft); border-radius: 99px; overflow: hidden; }
+    .weight-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+    .weight-fill.muted-fill { background: #cbd5e1; }
 
     /* Segmented Controls */
     .segmented {
       display: inline-flex;
       padding: 3px;
-      background: var(--surface-2);
+      background: var(--surface-3);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 9px;
       gap: 2px;
     }
     .segmented button {
@@ -236,22 +483,28 @@
       padding: 0 12px;
       cursor: pointer;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--muted);
       white-space: nowrap;
-      transition: background .12s, color .12s;
+      transition: all .13s;
     }
-    .segmented button:hover { color: var(--text); }
+    .segmented button:hover:not(:disabled) { color: var(--text); }
+    .segmented button:disabled { opacity: .42; cursor: not-allowed; }
     .segmented button.active {
       background: var(--surface);
       color: var(--accent);
       font-weight: 700;
-      box-shadow: 0 1px 3px rgba(18, 30, 46, .08);
+      box-shadow: 0 1px 3px rgba(15, 25, 38, .09);
+    }
+    .segmented button.active[data-mode="c2_enhanced"],
+    .segmented button.active[data-strategy="c2_enhanced"],
+    .segmented button.active[data-cmethod="c2_enhanced"] {
+      color: var(--blue);
     }
 
     /* Filter Toolbar */
     .toolbar {
-      padding: 13px 18px;
+      padding: 13px 20px;
       border-bottom: 1px solid var(--line-soft);
       display: flex;
       align-items: center;
@@ -265,45 +518,47 @@
       height: 35px;
       padding: 0 10px;
       border: 1px solid var(--line);
-      border-radius: 7px;
+      border-radius: 8px;
       background: var(--surface);
       color: var(--text);
       font-size: 13px;
     }
-    input.filter { width: 185px; }
+    input.filter { width: 190px; }
     select.filter { max-width: 200px; }
     .search-row { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
-    .search-row input.filter { width: 175px; }
+    .search-row input.filter { width: 185px; }
     .check-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       height: 35px;
-      padding: 0 10px;
+      padding: 0 11px;
       border: 1px solid var(--line);
-      border-radius: 7px;
+      border-radius: 8px;
       background: var(--surface);
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       user-select: none;
     }
-    .result-meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .result-meta { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
 
     /* Tables */
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 720px; }
     th {
-      padding: 10px 14px;
+      padding: 11px 16px;
       color: var(--muted);
       background: var(--surface-2);
       border-bottom: 1px solid var(--line);
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       text-align: right;
       white-space: nowrap;
     }
     td {
-      padding: 11px 14px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--line-soft);
       text-align: right;
       font-size: 13px;
@@ -311,42 +566,66 @@
       white-space: nowrap;
     }
     th.left, td.left { text-align: left; }
-    tbody tr[data-code] { cursor: pointer; transition: background .1s; }
-    tbody tr[data-code]:hover, tbody tr.selected { background: var(--accent-soft); }
+    tbody tr[data-code] { cursor: pointer; transition: background .12s ease; }
+    tbody tr[data-code]:hover { background: #f2f8f6; }
+    tbody tr.selected { background: var(--accent-soft); }
     tbody tr:last-child td { border-bottom: 0; }
-    .stock-cell strong { display: block; font-size: 13px; font-weight: 600; color: var(--text); }
+    .stock-cell strong { display: block; font-size: 13.5px; font-weight: 700; color: var(--text); }
     .stock-cell small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .rank-num { font-weight: 700; color: var(--text); }
-    .rank-sub { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
-    .sector-text { color: var(--muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
-    .positive { color: var(--up); font-weight: 600; }
-    .negative { color: var(--down); font-weight: 600; }
+    .rank-num { font-weight: 800; color: var(--text); }
+    .rank-sub { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+    .sector-chip {
+      display: inline-block;
+      max-width: 175px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      color: var(--text-soft);
+      font-size: 12px;
+      vertical-align: middle;
+    }
+    .sector-text { color: var(--muted); max-width: 185px; overflow: hidden; text-overflow: ellipsis; }
+    .positive { color: var(--up); font-weight: 700; }
+    .negative { color: var(--down); font-weight: 700; }
     .muted { color: var(--muted); }
-    .loading, .empty { padding: 48px 20px; text-align: center; color: var(--muted); font-size: 13px; }
-    .empty-cta { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 34px 20px; text-align: center; color: var(--muted); }
+    .loading, .empty { padding: 50px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+    .empty-cta { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 36px 20px; text-align: center; color: var(--muted); }
 
     .pager {
-      padding: 10px 18px;
+      padding: 11px 20px;
       border-top: 1px solid var(--line-soft);
       display: flex;
       justify-content: space-between;
       align-items: center;
       color: var(--muted);
       font-size: 12px;
+      font-weight: 600;
     }
     .pager-actions { display: flex; gap: 6px; }
-    .pager button { height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); cursor: pointer; }
-    .pager button:disabled { opacity: .45; cursor: default; }
+    .pager button {
+      height: 31px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .pager button:disabled { opacity: .42; cursor: default; }
 
     /* Watchlist Health Summary Bar */
     .health-bar {
-      padding: 10px 18px;
+      padding: 11px 20px;
       background: var(--surface-2);
       border-bottom: 1px solid var(--line-soft);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px 16px;
+      gap: 10px 14px;
       font-size: 12px;
     }
 
@@ -355,31 +634,63 @@
     .consensus-card {
       width: 100%;
       border: 1px solid var(--line);
-      border-radius: 9px;
+      border-radius: 11px;
       background: var(--surface);
-      padding: 13px;
+      padding: 14px;
       text-align: left;
       cursor: pointer;
+      box-shadow: var(--shadow-sm);
     }
     .consensus-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .consensus-card-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 12px; }
+    .consensus-card-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 12px;
+    }
     .consensus-card-stats span { display: block; color: var(--muted); font-size: 11px; }
-    .consensus-card-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-    .day-chip { padding: 3px 7px; border-radius: 99px; background: var(--surface-2); color: var(--muted); font-size: 11px; }
+    .consensus-card-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .day-chip {
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      color: var(--muted);
+      font-size: 11px;
+    }
     .day-chip strong { color: var(--text); }
 
-    /* System & Readiness Grid */
-    .sys-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
-    .sys-body { padding: 16px 18px; }
-    .progress-track { height: 9px; background: var(--line-soft); border-radius: 99px; overflow: hidden; margin: 10px 0 12px; }
-    .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s ease; }
-    .kv-list { display: grid; gap: 9px; font-size: 13px; }
-    .kv-row { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
+    /* System & Dual-Engine Architecture Cards */
+    .sys-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .sys-body { padding: 18px 20px; }
+    .engine-compare { display: grid; gap: 12px; }
+    .engine-spec {
+      padding: 13px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+    }
+    .engine-spec.v3-spec {
+      background: linear-gradient(135deg, rgba(229, 244, 240, .55), #ffffff);
+      border-color: rgba(15, 107, 88, .24);
+    }
+    .engine-spec.c2-spec {
+      background: linear-gradient(135deg, rgba(233, 240, 255, .55), #ffffff);
+      border-color: rgba(28, 88, 207, .22);
+    }
+    .engine-spec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .engine-spec-head strong { font-size: 14px; font-weight: 800; }
+    .engine-spec p { margin: 0; font-size: 12px; color: var(--text-soft); line-height: 1.55; }
+    .kv-list { display: grid; gap: 10px; font-size: 13px; }
+    .kv-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 9px; border-bottom: 1px solid var(--line-soft); }
     .kv-row:last-child { border-bottom: 0; padding-bottom: 0; }
     .kv-row span { color: var(--muted); }
-    .kv-row strong { font-weight: 600; text-align: right; }
+    .kv-row strong { font-weight: 700; text-align: right; }
 
-    /* Detail Side Panel */
+    /* Unified Stock Detail Side Drawer */
     .detail {
       display: none;
       background: var(--surface);
@@ -388,36 +699,57 @@
       overflow: hidden;
       box-shadow: var(--shadow);
       position: sticky;
-      top: 84px;
+      top: 86px;
     }
-    .stage.detail-open .detail { display: block; }
-    .detail-head { padding: 15px 16px 13px; border-bottom: 1px solid var(--line-soft); }
+    .stage.detail-open .detail { display: block; animation: fadeIn .16s ease; }
+    .detail-head {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--line-soft);
+      background: linear-gradient(180deg, #fafcfe 0%, #ffffff 100%);
+    }
     .detail-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .detail-title strong { font-size: 16px; font-weight: 700; }
-    .detail-close { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+    .detail-title strong { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+    .detail-close {
+      width: 30px; height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .detail-close:hover { border-color: var(--text); }
     .detail-close svg { width: 15px; height: 15px; }
     .detail-sub { margin-top: 4px; color: var(--muted); font-size: 12px; }
     .detail-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .detail-returns { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line-soft); }
-    .detail-ret { padding: 12px 16px; border-right: 1px solid var(--line-soft); }
+    .detail-ret { padding: 12px 18px; border-right: 1px solid var(--line-soft); }
     .detail-ret:last-child { border-right: 0; }
-    .detail-ret span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
-    .detail-ret strong { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .chart-block { padding: 13px 16px; border-bottom: 1px solid var(--line-soft); }
-    .chart-caption { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; margin-bottom: 6px; }
-    #path-chart { width: 100%; height: 190px; display: block; background: var(--surface-2); border-radius: 6px; }
+    .detail-ret span { display: block; color: var(--muted); font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+    .detail-ret strong { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .chart-block { padding: 14px 18px; border-bottom: 1px solid var(--line-soft); }
+    .chart-caption { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; font-weight: 600; margin-bottom: 7px; }
+    #path-chart { width: 100%; height: 196px; display: block; background: var(--surface-2); border-radius: 8px; border: 1px solid var(--line-soft); }
     .chart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 10px; }
     .chart-legend span { display: inline-flex; align-items: center; gap: 4px; }
     .chart-legend i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
     .legend-hist i { background: var(--up); }
     .legend-p50 i { background: var(--accent); }
-    .legend-band i { background: rgba(18,107,88,.25); height: 8px; }
+    .legend-band i { background: rgba(15, 107, 88, .25); height: 8px; }
     .legend-close i { border-top: 2px dashed var(--warn); background: transparent; }
-    .detail-facts { padding: 12px 16px; display: grid; gap: 8px; font-size: 12px; }
-    .fact { display: flex; justify-content: space-between; gap: 10px; }
+    .detail-facts { padding: 13px 18px; display: grid; gap: 9px; font-size: 12px; }
+    .fact { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .fact span { color: var(--muted); }
-    .fact strong { text-align: right; font-weight: 600; }
-    .detail-note { margin: 0; padding: 10px 16px 14px; color: var(--muted); font-size: 11px; line-height: 1.55; border-top: 1px solid var(--line-soft); background: var(--surface-2); }
+    .fact strong { text-align: right; font-weight: 700; }
+    .detail-note {
+      margin: 0;
+      padding: 11px 18px 14px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.55;
+      border-top: 1px solid var(--line-soft);
+      background: var(--surface-2);
+    }
 
     /* Dialog & Toast */
     .toast {
@@ -425,50 +757,59 @@
       right: 20px;
       bottom: 20px;
       max-width: 360px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: #18212b;
+      padding: 11px 15px;
+      border-radius: 9px;
+      background: #131c26;
       color: #fff;
       font-size: 12px;
+      font-weight: 600;
       display: none;
       z-index: 40;
       box-shadow: var(--shadow);
     }
-    dialog { width: min(540px, calc(100vw - 24px)); border: 1px solid var(--line); border-radius: 10px; padding: 0; color: var(--text); box-shadow: var(--shadow); }
-    dialog::backdrop { background: rgba(20, 30, 42, .36); }
+    dialog {
+      width: min(540px, calc(100vw - 24px));
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 0;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, .38); backdrop-filter: blur(3px); }
     .dialog-head { padding: 15px 18px; border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: center; }
     .dialog-body { padding: 16px 18px; }
-    .dialog-body label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
-    .dialog-body input, .dialog-body textarea { width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; }
+    .dialog-body label { display: block; color: var(--muted); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .dialog-body input, .dialog-body textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
     .dialog-body textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
     .dialog-actions { padding: 12px 18px; border-top: 1px solid var(--line-soft); display: flex; justify-content: flex-end; gap: 8px; }
     .pool-list { margin-top: 14px; border-top: 1px solid var(--line-soft); }
     .pool-list-row { padding: 10px 4px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line-soft); font-size: 13px; }
-    .pool-list-row.editing { background: var(--accent-soft); padding: 10px 8px; border-radius: 6px; }
+    .pool-list-row.editing { background: var(--accent-soft); padding: 10px 8px; border-radius: 7px; }
     .pool-list-row small { color: var(--muted); }
     .pool-row-actions { display: inline-flex; gap: 10px; }
     .pool-row-actions button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; }
-    .pool-row-actions button[data-edit-pool] { color: var(--accent); font-weight: 600; }
+    .pool-row-actions button[data-edit-pool] { color: var(--accent); font-weight: 700; }
     .pool-form-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .pool-reset-link { border: 0; background: transparent; color: var(--accent); font-size: 12px; cursor: pointer; padding: 0; }
+    .pool-reset-link { border: 0; background: transparent; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
 
     /* Responsive */
-    @media (max-width: 1120px) {
+    @media (max-width: 1180px) {
       .stage.detail-open { grid-template-columns: minmax(0, 1fr); }
       .detail {
         position: fixed;
         right: 16px;
         bottom: 16px;
         top: auto;
-        width: min(390px, calc(100vw - 32px));
+        width: min(396px, calc(100vw - 32px));
         max-height: 82vh;
         overflow-y: auto;
         z-index: 25;
       }
+      .hero-shield { grid-template-columns: minmax(0, 1fr); }
       .sys-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 820px) {
-      .app { grid-template-columns: minmax(0, 1fr); padding-bottom: 66px; }
+      .app { grid-template-columns: minmax(0, 1fr); padding-bottom: 68px; }
       .sidebar {
         position: fixed;
         inset: auto 0 0 0;
@@ -478,18 +819,20 @@
         border-top: 1px solid var(--line);
         z-index: 20;
         flex-direction: row;
+        background: rgba(255, 255, 255, .96);
+        backdrop-filter: blur(10px);
       }
-      .brand, .nav-label, .sidebar-status { display: none; }
+      .brand, .nav-label, .engine-card-mini, .sidebar-status { display: none; }
       .nav { width: 100%; grid-template-columns: repeat(4, 1fr); gap: 2px; }
       .nav button { flex-direction: column; justify-content: center; gap: 3px; font-size: 11px; min-height: 52px; padding: 4px 2px; text-align: center; }
       .topbar { padding: 10px 14px; height: auto; flex-wrap: wrap; }
       .stage { padding: 14px 12px 24px; }
-      .hero-shield { grid-template-columns: minmax(0, 1fr); padding: 15px; }
-      .hero-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-      .mini-stat { min-width: 0; padding: 8px 10px; }
+      .hero-shield { padding: 16px; }
+      .hero-metrics { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .mini-stat { padding: 9px 10px; }
       .consensus-table-wrap { display: none; }
       .consensus-cards { display: grid; }
-      .detail { inset: auto 10px 70px 10px; width: auto; max-height: 76vh; }
+      .detail { inset: auto 10px 72px 10px; width: auto; max-height: 76vh; }
     }
   </style>
 </head>
@@ -498,18 +841,25 @@
     <aside class="sidebar">
       <div class="brand">
         <img class="brand-mark" src="{{ url_for('static', filename='logo-64.png', v=kronos_icon_v) }}" srcset="{{ url_for('static', filename='logo-128.png', v=kronos_icon_v) }} 2x" width="42" height="42" alt="Kronos">
-        <div><strong>Kronos</strong><small>A股智能决策台</small></div>
+        <div><strong>Kronos</strong><small>2027 双引擎智能决策台</small></div>
       </div>
       <div class="nav-label">核心工作区</div>
       <nav class="nav" aria-label="主导航">
         <button class="active" type="button" data-view="today"><i data-lucide="compass"></i>今日决策</button>
         <button type="button" data-view="screener"><i data-lucide="sliders-horizontal"></i>全市场选股</button>
         <button type="button" data-view="consensus"><i data-lucide="layers-3"></i>连续强势</button>
-        <button type="button" data-view="system"><i data-lucide="shield-check"></i>系统与验收</button>
+        <button type="button" data-view="system"><i data-lucide="cpu"></i>双引擎与风控</button>
       </nav>
+
+      <div class="engine-card-mini">
+        <strong><i data-lucide="zap"></i>Modal T4 云端双引擎</strong>
+        <div>1. <b>V3 正式交付版</b>：G62 机构三树+DCN + G44 排雷</div>
+        <div style="margin-top:3px">2. <b>C2 预测增强版</b>：C2 Best + 隐藏头 + G44 排雷</div>
+      </div>
+
       <div class="sidebar-status">
-        <div class="status-line"><span class="status-dot"></span><span id="side-status">正在同步数据…</span></div>
-        <div class="status-meta" id="side-meta">检测最新信号日与风控状态</div>
+        <div class="status-line"><span class="status-dot"></span><span id="side-status">正在同步云端数据…</span></div>
+        <div class="status-meta" id="side-meta">检测最新信号日与 Modal 推拉状态</div>
       </div>
     </aside>
 
@@ -517,11 +867,19 @@
       <header class="topbar">
         <div class="title">
           <h1 id="page-title">今日决策</h1>
-          <p id="page-subtitle">盘后 30 秒看清仓位建议、Top-10 精选篮子与自选股体检</p>
+          <p id="page-subtitle">盘后 30 秒看清市场温度护盾、Top-10 精选篮子与自选股排雷体检</p>
         </div>
         <div class="top-actions">
+          <div class="method-switch" id="screener-mode-seg" role="group" aria-label="全局预测方法切换">
+            <button class="active" type="button" data-method="v3">
+              V3 正式交付版 <span class="method-tag">主推</span>
+            </button>
+            <button type="button" data-method="c2_enhanced">
+              C2 预测增强版 <span class="method-tag">路径</span>
+            </button>
+          </div>
           <select id="date-select" class="control" aria-label="信号日"></select>
-          <button id="refresh-button" class="icon-button" type="button" aria-label="刷新数据" title="刷新"><i data-lucide="refresh-cw"></i></button>
+          <button id="refresh-button" class="icon-button" type="button" aria-label="刷新数据" title="刷新最新信号"><i data-lucide="refresh-cw"></i></button>
           {% if kronos_auth_enabled|default(false) %}
           <a class="logout-link" href="{{ kronos_logout_url }}">退出{% if kronos_user %} {{ kronos_user }}{% endif %}</a>
           {% endif %}
@@ -536,28 +894,46 @@
             <div class="hero-shield" id="hero-shield">
               <div>
                 <div class="hero-kicker">
-                  <span class="pill pill-gray" id="hero-pill">正在评估大盘环境…</span>
+                  <span class="pill pill-gray" id="hero-pill">正在评估市场温度…</span>
                   <span class="pill pill-gray" id="hero-asof-pill">—</span>
-                  <span class="pill pill-blue" id="hero-v2-pill" hidden>V2 双核已就绪</span>
+                  <span class="pill pill-green" id="hero-engine-pill">V3 正式交付版 · Modal GPU</span>
                 </div>
-                <h2 class="hero-headline" id="hero-headline">正在读取最新信号…</h2>
-                <p class="hero-desc" id="hero-desc">汇总市场温度、下跌速度护盾与财报排雷状态。</p>
+                <h2 class="hero-headline" id="hero-headline">正在读取最新决策信号…</h2>
+                <p class="hero-desc" id="hero-desc">汇总全市场 MA20 温度护盾（G_BREADTH）与 G44 因果财报排雷状态。</p>
+                <div class="breadth-gauge" aria-hidden="true">
+                  <div class="gauge-track">
+                    <span class="gauge-tick" style="left:30%" title="30% 空仓保护线"></span>
+                    <span class="gauge-tick" style="left:45%" title="45% 满仓进攻线"></span>
+                    <span class="gauge-pin" id="hero-gauge-pin" style="left:30%"></span>
+                  </div>
+                  <div class="gauge-labels">
+                    <span>0% 超跌保护</span>
+                    <span>30% 半仓线</span>
+                    <span>45% 满仓线</span>
+                    <span>100%</span>
+                  </div>
+                </div>
               </div>
               <div class="hero-metrics">
                 <div class="mini-stat">
-                  <span>市场温度</span>
+                  <span>市场温度（MA20）</span>
                   <strong id="hero-breadth">—</strong>
-                  <small id="hero-breadth-sub">20日线上方占比</small>
+                  <small id="hero-breadth-sub">20日均线上方占比</small>
                 </div>
                 <div class="mini-stat">
-                  <span>近3日变化</span>
+                  <span>近3日温度变化</span>
                   <strong id="hero-vel">—</strong>
-                  <small id="hero-vel-sub">短期降温速度</small>
+                  <small id="hero-vel-sub">短期广度斜率</small>
                 </div>
                 <div class="mini-stat">
-                  <span>财务排雷</span>
+                  <span>G44 财务排雷</span>
                   <strong id="hero-veto">—</strong>
-                  <small id="hero-veto-sub">剔除最差10%</small>
+                  <small id="hero-veto-sub">剔除基本面最差10%</small>
+                </div>
+                <div class="mini-stat">
+                  <span>当前预测引擎</span>
+                  <strong id="hero-engine-name">V3 正式版</strong>
+                  <small id="hero-engine-sub">G62_FULL + G44 排雷</small>
                 </div>
               </div>
             </div>
@@ -565,20 +941,17 @@
             <div class="card">
               <div class="card-head">
                 <div class="card-title">
-                  <h2 id="today-basket-title">今日 Top-10 观察篮子</h2>
-                  <p id="today-basket-desc">单行业最多 2 只 · 波动越低参考配比越高 · 已自动避开财务预警股（点击股票看 K 线与 10 日路径）</p>
+                  <h2 id="today-basket-title">今日 Top-10 精选篮子（V3 正式交付版）</h2>
+                  <p id="today-basket-desc">单行业上限 2 只 · 反波动率配权 · 同屏输出满仓参考配比与 G_BREADTH 实操仓位（点击任意行查看 K 线）</p>
                 </div>
                 <div class="card-actions">
-                  <div class="segmented" id="today-strategy-seg" role="group" aria-label="策略版本切换">
-                    <button class="active" type="button" data-strategy="v2">V2 双核风控版</button>
-                    <button type="button" data-strategy="v1">V1 现网组合</button>
-                  </div>
+                  <span class="pill pill-green" id="today-basket-badge">V3 正式交付版</span>
                 </div>
               </div>
               <div class="table-wrap">
-                <table aria-label="今日 Top-10 观察篮子">
+                <table aria-label="今日 Top-10 精选篮子">
                   <thead id="today-basket-thead"></thead>
-                  <tbody id="today-basket-body"><tr><td colspan="8" class="loading">正在加载今日精选篮子…</td></tr></tbody>
+                  <tbody id="today-basket-body"><tr><td colspan="9" class="loading">正在加载今日 Top-10 精选篮子…</td></tr></tbody>
                 </table>
               </div>
             </div>
@@ -586,19 +959,19 @@
             <div class="card">
               <div class="card-head">
                 <div class="card-title">
-                  <h2>我的自选股 / 持仓体检</h2>
-                  <p>自动核对每只股票的当前排位、是否仍在 30% 安全保留区、以及是否触发财务预警</p>
+                  <h2>我的自选股 / 关注股池体检</h2>
+                  <p>同时对比 V3 正式版与 C2 预测增强版排位、30% 安全保留区及 G44 财务排雷结论</p>
                 </div>
                 <div class="card-actions">
                   <select id="today-pool-select" class="filter" aria-label="选择自选股池"></select>
-                  <button id="today-pool-manage" class="btn" type="button"><i data-lucide="settings-2"></i>管理自选股</button>
+                  <button id="today-pool-manage" class="btn" type="button"><i data-lucide="settings-2"></i>管理股池</button>
                 </div>
               </div>
               <div class="health-bar" id="watchlist-health-bar" hidden></div>
               <div id="watchlist-content">
                 <div class="empty-cta">
-                  <span>还没有设置自选股或持仓清单。添加后每天收盘自动体检排位与财务地雷。</span>
-                  <button id="watchlist-empty-add" class="btn primary" type="button"><i data-lucide="plus"></i>添加我的持仓 / 自选股</button>
+                  <span>尚未创建自选股池。添加关注的 A 股代码后，每日收盘自动完成双引擎排位与财务排雷体检。</span>
+                  <button id="watchlist-empty-add" class="btn primary" type="button"><i data-lucide="plus"></i>新建关注股池</button>
                 </div>
               </div>
             </div>
@@ -609,15 +982,11 @@
             <div class="card">
               <div class="card-head">
                 <div class="card-title">
-                  <h2 id="screener-title">全市场选股列表</h2>
-                  <p id="screener-desc">支持按代码/名称、行业、市值与自定义股池筛选，点击任意行查看 K 线与 10 日路径</p>
+                  <h2 id="screener-title">全市场选股（V3 正式交付版）</h2>
+                  <p id="screener-desc">G62 机构流动性加权三树 + DCN + G44 因果财报排雷；点击任意行查看 K 线与预测区间</p>
                 </div>
                 <div class="card-actions">
-                  <div class="segmented" id="screener-mode-seg" role="group" aria-label="选股模型版本">
-                    <button class="active" type="button" data-mode="v2">V2 双核风控版</button>
-                    <button type="button" data-mode="v1_fused">V1 现网综合</button>
-                    <button type="button" data-mode="v1_c2">V1 原版 C2</button>
-                  </div>
+                  <span class="pill pill-green" id="screener-method-badge">V3 正式交付版</span>
                 </div>
               </div>
               <div class="toolbar">
@@ -625,14 +994,14 @@
                   <select id="scr-pool-select" class="filter" aria-label="自选股池"><option value="">全市场</option></select>
                   <button id="scr-pool-manage" class="btn" type="button"><i data-lucide="settings-2"></i>股池</button>
                   <form id="search-form" class="search-row" role="search" action="#" method="get">
-                    <input id="scr-search" class="filter" name="query" type="search" placeholder="代码或名称，如 600022" aria-label="搜索股票" autocomplete="off" enterkeyhint="search">
+                    <input id="scr-search" class="filter" name="query" type="search" placeholder="代码或简称，如 600519 / 茅台" aria-label="搜索股票" autocomplete="off" enterkeyhint="search">
                     <button id="search-button" class="btn primary" type="submit">查询</button>
                   </form>
                   <select id="scr-sector" class="filter" aria-label="行业"><option value="">全部行业</option></select>
                   <select id="scr-size" class="filter" aria-label="市值分组">
                     <option value="">全部市值</option>
                     <option value="large">大市值（前20%）</option>
-                    <option value="mid">中市值</option>
+                    <option value="mid">中市值（20%–80%）</option>
                     <option value="small">小市值（后20%）</option>
                   </select>
                   <select id="scr-top" class="filter" aria-label="排名范围">
@@ -651,7 +1020,7 @@
               <div class="table-wrap">
                 <table aria-label="全市场选股列表">
                   <thead id="scr-thead"></thead>
-                  <tbody id="scr-tbody"><tr><td colspan="8" class="loading">正在读取全市场数据…</td></tr></tbody>
+                  <tbody id="scr-tbody"><tr><td colspan="8" class="loading">正在读取全市场排名数据…</td></tr></tbody>
                 </table>
               </div>
               <div class="pager">
@@ -695,7 +1064,7 @@
                       <th class="left">行业</th>
                       <th>平均排名</th>
                       <th>最新排名</th>
-                      <th>10日预测</th>
+                      <th>10日预测（C2）</th>
                       <th class="left">逐日排名轨迹</th>
                     </tr>
                   </thead>
@@ -706,41 +1075,51 @@
             </div>
           </section>
 
-          <!-- PAGE 4: 系统与验收 -->
+          <!-- PAGE 4: 双引擎与风控 -->
           <section class="page" id="page-system">
             <div class="sys-grid">
               <div class="card" style="margin-bottom:0">
                 <div class="card-head">
                   <div class="card-title">
-                    <h2>12 月盲测封存验收进度</h2>
-                    <p>严格零偷看纪律：待样本满额后统一开箱裁定是否切换主榜至 V2</p>
+                    <h2>2027-01 双引擎云端架构（全站仅两套方法）</h2>
+                    <p>模型计算 100% 运行于 Modal T4 GPU 容器，本机仅负责推送输入与拉取成品</p>
                   </div>
-                  <span class="pill pill-blue" id="sys-rd-pill">等待样本积累</span>
+                  <span class="pill pill-green" id="sys-rd-pill">Modal GPU 双轨就绪</span>
                 </div>
                 <div class="sys-body">
-                  <div style="display:flex;justify-content:space-between;font-size:12px">
-                    <span>常态活跃日进度（需 8 个宽度≥30%且满10日）</span>
-                    <strong id="sys-rd-ratio">0 / 8</strong>
+                  <div class="engine-compare">
+                    <div class="engine-spec v3-spec">
+                      <div class="engine-spec-head">
+                        <strong>方法一：V3 正式交付版（默认主推）</strong>
+                        <span class="pill pill-green">G62_FULL + G44 排雷</span>
+                      </div>
+                      <p>104 维因果量价/微结构/订单流/同业强弱特征 · 6-Seed DCN + 9 棵机构流动性加权 GBDT（内置 <code>G62_GBDT_TRI</code> 秒级故障热备）+ <code>G44_PIT_Veto10</code> 财报排雷。108 日样本外实测全周期正超额、低抱团。</p>
+                    </div>
+                    <div class="engine-spec c2-spec">
+                      <div class="engine-spec-head">
+                        <strong>方法二：C2 预测增强版（个股路径）</strong>
+                        <span class="pill pill-blue">C2 + val_1e4 + G44 排雷</span>
+                      </div>
+                      <p>基于 <code>Kronos-small-0.1-Cosine-C2-Best</code> 16 路蒙特卡洛路径，唯一保留融合 <code>val_1e4</code> 隐藏头与 <code>G44</code> 财报排雷后的增强综合排序，并提供个股 1日/10日涨跌幅与 K 线扇形预测图。</p>
+                    </div>
                   </div>
-                  <div class="progress-track"><div class="progress-fill" id="sys-rd-bar" style="width:0%"></div></div>
-                  <div class="kv-list" id="sys-rd-kv"></div>
                 </div>
               </div>
 
               <div class="card" style="margin-bottom:0">
                 <div class="card-head">
                   <div class="card-title">
-                    <h2>风控规则与模型说明</h2>
-                    <p>所有策略共享同一套事前因果风控，绝不使用未来数据</p>
+                    <h2>G_BREADTH 因果风控与组合纪律</h2>
+                    <p>两套方法共享统一的事前因果风控标准，零未来数据泄漏</p>
                   </div>
                 </div>
                 <div class="sys-body">
                   <div class="kv-list">
-                    <div class="kv-row"><span>总仓位档位（市场温度）</span><strong>&lt;30% 空仓 · 30–45% 半仓 · ≥45% 满仓</strong></div>
-                    <div class="kv-row"><span>急跌降档保护</span><strong>5日跌幅 ≥ 12% 降一档；3日跌 ≥ 15% 直接熔断空仓</strong></div>
-                    <div class="kv-row"><span>V2 双核风控版构成</span><strong>C2 + FT-Mini 双核 · 单行业≤2 · 反波动率配权 · 财报排雷10%</strong></div>
-                    <div class="kv-row"><span>V1 现网组合构成</span><strong>Small 0.1 C2 预测 + 隐藏头（老持仓跌出前30%再换出）</strong></div>
-                    <div class="kv-row"><span>最新工程主信号代号</span><strong id="sys-v2-signal">—</strong></div>
+                    <div class="kv-row"><span>总仓位护盾（G_BREADTH）</span><strong>&lt;30% 空仓 · 30–45% 半仓 · ≥45% 满仓</strong></div>
+                    <div class="kv-row"><span>组合分散与配权规则</span><strong>Top-10 精选 · 单行业≤2只 · 反波动率配权</strong></div>
+                    <div class="kv-row"><span>G44 因果财报一票否决</span><strong>按 pub_date≤信号日 剔除全市场最差 10%</strong></div>
+                    <div class="kv-row"><span>换仓缓冲与成本控制</span><strong>10 交易日轮动 · 老持仓前 30% 保留区免换</strong></div>
+                    <div class="kv-row"><span>当前 V3 主信号 / 热备</span><strong id="sys-v3-signal">G62_FULL_G44_VETO10</strong></div>
                   </div>
                 </div>
               </div>
@@ -749,8 +1128,8 @@
             <div class="card">
               <div class="card-head">
                 <div class="card-title">
-                  <h2>每日数据发布与影子落盘记录</h2>
-                  <p id="sys-batch-summary">展示 V1 现网与 V2 双核影子的每日跑批状态</p>
+                  <h2>每日云端推拉与双引擎落盘记录</h2>
+                  <p id="sys-batch-summary">展示 V3 正式交付版与 C2 预测增强版的每日跑批状态</p>
                 </div>
               </div>
               <div class="table-wrap">
@@ -758,10 +1137,10 @@
                   <thead>
                     <tr>
                       <th class="left">信号日</th>
-                      <th class="left">V1 现网（全市场）</th>
-                      <th class="left">V2 双核影子</th>
-                      <th class="left">财务排雷状态</th>
-                      <th>当日护盾</th>
+                      <th class="left">V3 正式交付版（主推）</th>
+                      <th class="left">C2 预测增强版（路径）</th>
+                      <th class="left">G44 财务排雷</th>
+                      <th>当日护盾挡位</th>
                     </tr>
                   </thead>
                   <tbody id="sys-batch-body"><tr><td colspan="5" class="loading">正在读取批次状态…</td></tr></tbody>
@@ -783,8 +1162,8 @@
             <div class="detail-badges" id="detail-badges"></div>
           </div>
           <div class="detail-returns">
-            <div class="detail-ret"><span>10日预测收益（V1）</span><strong id="detail-d10">—</strong></div>
-            <div class="detail-ret"><span>1日预测收益（V1）</span><strong id="detail-d1">—</strong></div>
+            <div class="detail-ret"><span>10日预测收益（C2）</span><strong id="detail-d10">—</strong></div>
+            <div class="detail-ret"><span>1日预测收益（C2）</span><strong id="detail-d1">—</strong></div>
           </div>
           <div class="chart-block">
             <div class="chart-caption"><span>历史 K 线 + 未来 10 日预测区间</span><span id="detail-range">—</span></div>
@@ -798,9 +1177,9 @@
           </div>
           <div class="detail-facts">
             <div class="fact"><span>信号日收盘</span><strong id="detail-close">—</strong></div>
-            <div class="fact"><span>V1 现网排位</span><strong id="detail-v1-rank">—</strong></div>
-            <div class="fact" id="detail-v2-row" hidden><span>V2 双核排位</span><strong id="detail-v2-rank">—</strong></div>
-            <div class="fact" id="detail-pit-row" hidden><span>财务体检</span><strong id="detail-pit-health">—</strong></div>
+            <div class="fact" id="detail-v3-row" hidden><span>V3 正式版排位</span><strong id="detail-v3-rank">—</strong></div>
+            <div class="fact" id="detail-c2-row"><span>C2 增强版排位</span><strong id="detail-c2-rank">—</strong></div>
+            <div class="fact" id="detail-pit-row" hidden><span>G44 财务体检</span><strong id="detail-pit-health">—</strong></div>
             <div class="fact"><span>30% 保留区判断</span><strong id="detail-buffer">—</strong></div>
             <div class="fact"><span>市值分位</span><strong id="detail-size">—</strong></div>
           </div>
@@ -814,7 +1193,7 @@
 
   <dialog id="pool-dialog" aria-labelledby="pool-dialog-title">
     <div class="dialog-head">
-      <strong id="pool-dialog-title">管理自选股 / 持仓股池</strong>
+      <strong id="pool-dialog-title">管理关注股池</strong>
       <button id="pool-dialog-close" class="detail-close" type="button" aria-label="关闭"><i data-lucide="x"></i></button>
     </div>
     <div class="dialog-body">
@@ -822,7 +1201,7 @@
         <label for="pool-name" id="pool-form-label" style="margin:0">股池名称</label>
         <button id="pool-new-reset" class="pool-reset-link" type="button" hidden>清空转为新建</button>
       </div>
-      <input id="pool-name" type="text" maxlength="30" placeholder="例如：我的当前持仓">
+      <input id="pool-name" type="text" maxlength="30" placeholder="例如：核心观察池">
       <label for="pool-symbols" style="margin-top:12px">股票代码（逗号、空格或换行分隔，支持 600519 或 sh.600519）</label>
       <textarea id="pool-symbols" placeholder="600519&#10;000858&#10;sh.600036"></textarea>
       <div class="pool-list" id="pool-list"></div>
@@ -838,14 +1217,15 @@
     const api = path => `${base}${path}`;
     const $ = id => document.getElementById(id);
 
+    /* Strictly TWO prediction methods site-wide: 'v3' (V3 正式交付版) & 'c2_enhanced' (C2 预测增强版) */
     const state = {
       view: 'today',
+      method: 'v3',
       dates: [],
-      v2DatesMap: {},
+      datesMap: {},
+      v3DatesMap: {},
       date: null,
       cockpit: null,
-      todayStrategy: 'v2',
-      screenerMode: 'v2',
       screenerPage: 1,
       screenerPages: 1,
       pools: {},
@@ -855,7 +1235,6 @@
       consensusReq: 0,
       selectedCode: null,
       chartResult: null,
-      v2Cache: {},
     };
 
     const chartResizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
@@ -883,9 +1262,13 @@
     }
     function price(v) {
       const n = Number(v);
-      return Number.isFinite(n) ? n.toFixed(2) : '—';
+      return Number.isFinite(n) && n > 0 ? n.toFixed(2) : '—';
     }
-    function dirClass(v) { return Number(v) >= 0 ? 'positive' : 'negative'; }
+    function dirClass(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return 'muted';
+      return n >= 0 ? 'positive' : 'negative';
+    }
     function stripSector(v) { return String(v || '—').replace(/^[A-Z]\d+/, ''); }
     function shortDate(v) { const s = String(v || ''); return s.length >= 10 ? s.slice(5) : (s || '—'); }
     function normalizeSymbol(v) {
@@ -894,22 +1277,37 @@
       if (/^\d{6}$/.test(raw)) return `${raw[0] === '6' ? 'sh' : (raw[0] === '8' || raw[0] === '4') ? 'bj' : 'sz'}.${raw}`;
       return '';
     }
+    function rankBadgeHtml(rank) {
+      const n = Number(rank);
+      if (!Number.isFinite(n)) return '<span class="rank-badge">—</span>';
+      const cls = n === 1 ? ' top-1' : (n === 2 ? ' top-2' : (n === 3 ? ' top-3' : ''));
+      return `<span class="rank-badge${cls}">#${n}</span>`;
+    }
+    function weightBarHtml(w, muted = false) {
+      const n = Number(w);
+      if (!Number.isFinite(n)) return '—';
+      const barPct = Math.min(100, Math.max(0, n * 100 * 3.5));
+      return `<div class="weight-cell">
+        <strong class="${n > 0 && !muted ? 'positive' : (muted ? '' : 'muted')}">${pct(n, 1)}</strong>
+        <div class="weight-bar"><div class="weight-fill ${muted || n === 0 ? 'muted-fill' : ''}" style="width:${barPct.toFixed(1)}%"></div></div>
+      </div>`;
+    }
     function volBadge(vol) {
       const n = Number(vol);
       if (!Number.isFinite(n)) return '—';
       const p = `${(n * 100).toFixed(2)}%`;
-      if (n <= 0.014) return `<span class="pill pill-green" title="20日日均波动率 ${p}">极低 ${p}</span>`;
-      if (n <= 0.023) return `<span class="pill pill-blue" title="20日日均波动率 ${p}">较低 ${p}</span>`;
-      if (n <= 0.032) return `<span class="pill pill-gray" title="20日日均波动率 ${p}">中等 ${p}</span>`;
+      if (n <= 0.015) return `<span class="pill pill-green" title="20日日均波动率 ${p}">低波 ${p}</span>`;
+      if (n <= 0.025) return `<span class="pill pill-blue" title="20日日均波动率 ${p}">适中 ${p}</span>`;
+      if (n <= 0.034) return `<span class="pill pill-gray" title="20日日均波动率 ${p}">常态 ${p}</span>`;
       return `<span class="pill pill-yellow" title="20日日均波动率 ${p}">偏高 ${p}</span>`;
     }
     function pitBadge(vetoed, zScore) {
       const z = Number(zScore);
-      const zTxt = Number.isFinite(z) ? `PIT 标准化得分 ${z >= 0 ? '+' : ''}${z.toFixed(2)}` : '暂无财报评分';
-      if (vetoed) return `<span class="pill pill-red" title="${zTxt}（处于全市场最差10%）">财务预警</span>`;
-      if (!Number.isFinite(z)) return `<span class="pill pill-gray">—</span>`;
-      if (z >= 0.6) return `<span class="pill pill-blue" title="${zTxt}">优秀</span>`;
-      return `<span class="pill pill-green" title="${zTxt}">正常</span>`;
+      const zTxt = Number.isFinite(z) ? `G44 因果财报得分 ${z >= 0 ? '+' : ''}${z.toFixed(2)}` : '财报正常';
+      if (vetoed) return `<span class="pill pill-red" title="${zTxt}（处于全市场最差10%否决区）">财务预警</span>`;
+      if (Number.isFinite(z) && z >= 0.60) return `<span class="pill pill-blue" title="${zTxt}">财报优良</span>`;
+      if (Number.isFinite(z)) return `<span class="pill pill-green" title="${zTxt}">排雷通过</span>`;
+      return '<span class="pill pill-gray">—</span>';
     }
     function topRankPctText(rank, total, pctVal) {
       const p = Number(pctVal);
@@ -927,7 +1325,7 @@
       const t = Number(tier);
       if (t === 2) return { cls: 'tier-2', pillCls: 'pill-green', label: '满仓进攻', ratio: '100%' };
       if (t === 1) return { cls: 'tier-1', pillCls: 'pill-yellow', label: '半仓防守', ratio: '50%' };
-      return { cls: 'tier-0', pillCls: 'pill-red', label: '空仓观望', ratio: '0%' };
+      return { cls: 'tier-0', pillCls: 'pill-red', label: '空仓保护', ratio: '0%' };
     }
 
     async function requestJson(url, options = {}) {
@@ -946,6 +1344,59 @@
     }
     const getJson = url => requestJson(url);
 
+    /* Synchronize Dual-Method Controls Across All Views */
+    function dateAvailability(asof) {
+      const meta = state.datesMap[asof] || {};
+      const hasV3 = Boolean(state.v3DatesMap[asof] || meta.has_v3);
+      const hasC2 = meta.has_c2 !== undefined ? Boolean(meta.has_c2) : true;
+      return { hasV3, hasC2 };
+    }
+
+    function syncMethodButtons() {
+      const avail = state.date ? dateAvailability(state.date) : { hasV3: true, hasC2: true };
+      const anyV3 = Object.keys(state.v3DatesMap).length > 0;
+      const anyC2 = state.dates.some(d => d.has_c2 !== false);
+
+      if (state.view !== 'consensus') {
+        if (state.method === 'v3' && !avail.hasV3 && avail.hasC2) state.method = 'c2_enhanced';
+        if (state.method === 'c2_enhanced' && !avail.hasC2 && avail.hasV3) state.method = 'v3';
+      } else {
+        if (state.method === 'v3' && !anyV3 && anyC2) state.method = 'c2_enhanced';
+        if (state.method === 'c2_enhanced' && !anyC2 && anyV3) state.method = 'v3';
+      }
+
+      const checkV3 = state.view === 'consensus' ? anyV3 : avail.hasV3;
+      const checkC2 = state.view === 'consensus' ? anyC2 : avail.hasC2;
+
+      document.querySelectorAll('#screener-mode-seg button').forEach(b => {
+        const m = b.dataset.method;
+        const ok = m === 'v3' ? checkV3 : checkC2;
+        b.disabled = !ok;
+        b.title = ok ? '' : (m === 'v3' ? '该历史日期暂无 V3 正式版数据' : '该日期 C2 预测增强版尚未落盘');
+        b.classList.toggle('active', m === state.method);
+      });
+      const isV3 = state.method === 'v3';
+      const b1 = $('today-basket-badge');
+      if (b1) {
+        b1.textContent = isV3 ? 'V3 正式交付版' : 'C2 预测增强版';
+        b1.className = `pill ${isV3 ? 'pill-green' : 'pill-blue'}`;
+      }
+      const b2 = $('screener-method-badge');
+      if (b2) {
+        b2.textContent = isV3 ? 'V3 正式交付版' : 'C2 预测增强版';
+        b2.className = `pill ${isV3 ? 'pill-green' : 'pill-blue'}`;
+      }
+    }
+
+    function setActiveMethod(nextMethod) {
+      if (nextMethod !== 'v3' && nextMethod !== 'c2_enhanced') return;
+      state.method = nextMethod;
+      syncMethodButtons();
+      if (state.view === 'today') loadTodayPage();
+      else if (state.view === 'screener') loadScreener(true);
+      else if (state.view === 'consensus') loadConsensus();
+    }
+
     /* Custom Pools */
     function renderPoolSelects() {
       const names = Object.keys(state.pools).sort();
@@ -953,7 +1404,7 @@
       const todaySel = $('today-pool-select');
       todaySel.innerHTML = names.length
         ? names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (${state.pools[n].length}只)</option>`).join('')
-        : '<option value="">暂无自选股池</option>';
+        : '<option value="">暂无关注股池</option>';
       todaySel.disabled = !names.length;
       if (state.pool) todaySel.value = state.pool;
 
@@ -1012,7 +1463,7 @@
             <button type="button" data-delete-pool="${escapeHtml(name)}">删除</button>
           </span>
         </div>`
-      ).join('') || '<div style="padding:10px 0;color:var(--muted);font-size:12px">还没有自选股池</div>';
+      ).join('') || '<div style="padding:10px 0;color:var(--muted);font-size:12px">还没有关注股池</div>';
 
       $('pool-list').querySelectorAll('[data-edit-pool]').forEach(btn => btn.addEventListener('click', () => {
         setPoolForm(btn.dataset.editPool);
@@ -1039,157 +1490,155 @@
 
     /* Core Data Bootstrapping */
     async function loadMeta() {
-      const [datesRes, v2DatesRes, cockpitRes] = await Promise.all([
+      const [datesRes, v3DatesRes, cockpitRes] = await Promise.all([
         getJson(api('/api/daily-rankings/dates')),
-        getJson(api('/api/v2-shadow/dates')).catch(() => ({ dates: [] })),
+        getJson(api('/api/v3-delivery/dates')).catch(() => ({ dates: [] })),
         getJson(api('/api/system/shield-and-readiness')).catch(() => null),
       ]);
       state.dates = datesRes.dates || [];
-      state.v2DatesMap = {};
-      (v2DatesRes.dates || []).forEach(item => { state.v2DatesMap[item.asof] = item; });
+      state.datesMap = {};
+      state.dates.forEach(d => { state.datesMap[d.asof] = d; });
+      state.v3DatesMap = {};
+      (v3DatesRes.dates || []).forEach(item => { state.v3DatesMap[item.asof] = item; });
       state.cockpit = cockpitRes;
 
       const sel = $('date-select');
       sel.innerHTML = state.dates.map(d => {
-        const hasV2 = Boolean(state.v2DatesMap[d.asof]);
-        return `<option value="${escapeHtml(d.asof)}">${escapeHtml(d.asof)}${hasV2 ? ' · V1+V2' : ' · V1'}</option>`;
+        const hasV3 = Boolean(state.v3DatesMap[d.asof] || d.has_v3);
+        const hasC2 = d.has_c2 !== false;
+        const tag = hasV3 && hasC2 ? ' · V3 + C2' : (hasV3 ? ' · V3' : ' · C2');
+        return `<option value="${escapeHtml(d.asof)}">${escapeHtml(d.asof)}${tag}</option>`;
       }).join('');
-      if (!state.dates.length) throw new Error('暂无已完成的每日预测数据');
+      if (!state.dates.length) throw new Error('暂无已发布的每日预测数据');
       if (!state.date || !state.dates.some(d => d.asof === state.date)) {
         state.date = datesRes.latest;
       }
       sel.value = state.date;
 
-      const latestV2 = cockpitRes?.v2_canary?.latest;
-      $('side-status').textContent = '数据与风控已同步';
-      $('side-meta').textContent = latestV2
-        ? `最新 ${state.dates[0].asof} · V2影子累计 ${cockpitRes.v2_canary.completed_count} 天`
-        : `最新 ${state.dates[0].asof} · ${Number(state.dates[0].prediction_count || 0).toLocaleString('zh-CN')} 只`;
+      const v3Cnt = cockpitRes?.v3_delivery?.completed_count || Object.keys(state.v3DatesMap).length;
+      $('side-status').textContent = 'Modal 云端数据已同步';
+      $('side-meta').textContent = v3Cnt
+        ? `最新 ${state.dates[0].asof} · V3 累计 ${v3Cnt} 交易日`
+        : `最新 ${state.dates[0].asof} · C2 增强版已就绪`;
 
+      syncMethodButtons();
       renderSystemPage();
     }
 
     /* PAGE 1: 今日决策 */
     async function loadTodayPage() {
       if (!state.date) return;
-      const hasV2 = Boolean(state.v2DatesMap[state.date]);
-      let v2Data = null;
-      let v1Data = null;
+      syncMethodButtons();
+      const { hasV3, hasC2 } = dateAvailability(state.date);
+      let v3Data = null;
+      let c2Data = null;
 
       try {
-        const reqs = [getJson(api(`/api/daily-rankings?asof=${encodeURIComponent(state.date)}&top=10&page_size=10&sort=fused`))];
-        if (hasV2) reqs.push(getJson(api(`/api/v2-shadow?asof=${encodeURIComponent(state.date)}&page_size=10`)));
-        const [r1, r2] = await Promise.all(reqs);
-        v1Data = r1;
-        v2Data = r2 || null;
-        if (v2Data) state.v2Cache[state.date] = v2Data;
+        const [rV3, rC2] = await Promise.all([
+          hasV3 ? getJson(api(`/api/v3-delivery?asof=${encodeURIComponent(state.date)}&page_size=10`)) : Promise.resolve(null),
+          hasC2 ? getJson(api(`/api/daily-rankings?asof=${encodeURIComponent(state.date)}&top=10&page_size=10&sort=fused`)) : Promise.resolve(null),
+        ]);
+        v3Data = rV3;
+        c2Data = rC2;
       } catch (err) {
         toast(err.message);
       }
 
-      renderHeroShield(v1Data, v2Data);
-      syncTodayStrategyButtons(hasV2);
-      renderTodayBasket(v1Data, v2Data);
+      renderHeroShield(c2Data, v3Data);
+      renderTodayBasket(c2Data, v3Data);
       await loadWatchlistHealth();
     }
 
-    function renderHeroShield(v1Data, v2Data) {
+    function renderHeroShield(c2Data, v3Data) {
       const hero = $('hero-shield');
-      const shieldV2 = v2Data?.shield_status;
+      const shieldV3 = v3Data?.shield_status;
       const shieldGlobal = state.cockpit?.shield;
-      const regimeV1 = v1Data?.regime;
+      const regimeC2 = c2Data?.regime;
 
       let tier = null;
       let breadth = null;
       let d3 = null;
       let d5 = null;
 
-      if (shieldV2 && shieldV2.G_HYBRID_MIN != null) {
-        tier = Number(shieldV2.G_HYBRID_MIN);
-        breadth = shieldV2.breadth_ma20;
-        d3 = shieldV2.delta_b20_3d;
-        d5 = shieldV2.delta_b20_5d;
+      if (shieldV3 && (shieldV3.G_BREADTH != null || shieldV3.G_HYBRID_MIN != null)) {
+        tier = Number(shieldV3.G_BREADTH ?? shieldV3.G_HYBRID_MIN);
+        breadth = shieldV3.breadth_ma20;
+        d3 = shieldV3.delta_b20_3d;
+        d5 = shieldV3.delta_b20_5d;
+      } else if (regimeC2 && regimeC2.available) {
+        tier = Number(regimeC2.level);
+        breadth = regimeC2.breadth_ma20;
       } else if (shieldGlobal && shieldGlobal.available && shieldGlobal.asof_date === state.date) {
-        tier = Number(shieldGlobal.G_HYBRID_MIN);
+        tier = Number(shieldGlobal.G_BREADTH ?? shieldGlobal.G_HYBRID_MIN);
         breadth = shieldGlobal.breadth_ma20;
         d3 = shieldGlobal.delta_b20_3d;
         d5 = shieldGlobal.delta_b20_5d;
-      } else if (regimeV1 && regimeV1.available) {
-        tier = Number(regimeV1.level);
-        breadth = regimeV1.breadth_ma20;
       }
 
-      const tm = tierMeta(tier ?? 0);
+      const tm = tierMeta(tier ?? 1);
       hero.className = `hero-shield ${tm.cls}`;
       $('hero-pill').className = `pill ${tm.pillCls}`;
-      $('hero-pill').textContent = `风控护盾 · ${tm.label}`;
+      $('hero-pill').textContent = `G_BREADTH 护盾 · ${tm.label}`;
       $('hero-asof-pill').textContent = `信号日 ${state.date}`;
 
-      const v2Pill = $('hero-v2-pill');
-      if (v2Data) {
-        v2Pill.hidden = false;
-        v2Pill.textContent = v2Data.pit_veto_status?.enabled ? 'V2 双核 + 财务排雷已就绪' : 'V2 双核已就绪';
-      } else {
-        v2Pill.hidden = true;
-      }
+      const isV3 = state.method === 'v3' && Boolean(v3Data);
+      const engPill = $('hero-engine-pill');
+      engPill.className = `pill ${isV3 ? 'pill-green' : 'pill-blue'}`;
+      engPill.textContent = isV3 ? '当前：V3 正式交付版 · Modal GPU' : '当前：C2 预测增强版 · Modal GPU';
 
-      $('hero-headline').innerHTML = `今日建议总仓位：${tm.ratio} <small>${tm.label}</small>`;
+      $('hero-engine-name').textContent = isV3 ? 'V3 正式交付版' : 'C2 预测增强版';
+      $('hero-engine-sub').textContent = isV3
+        ? `${v3Data?.active_backbone || 'G62_FULL'} + G44 排雷`
+        : 'C2 Best + val_1e4 + G44 排雷';
+
+      $('hero-headline').innerHTML = `今日标准实操仓位：${tm.ratio} <small>${tm.label}（同屏提供 100% 满仓参考配比）</small>`;
+
+      const pinPct = breadth != null ? Math.min(98, Math.max(2, Number(breadth) * 100)) : 30;
+      $('hero-gauge-pin').style.left = `${pinPct.toFixed(1)}%`;
 
       const parts = [];
       if (breadth != null) {
         const bp = (Number(breadth) * 100).toFixed(1);
-        const zone = Number(breadth) < 0.30 ? '低于 30% 空仓红线' : (Number(breadth) < 0.45 ? '处于 30%–45% 震荡防守区' : '站上 45% 强势进攻区');
-        parts.push(`当前市场温度 ${bp}%（${zone}）`);
+        const zone = Number(breadth) < 0.30 ? '低于 30% 空仓保护线' : (Number(breadth) < 0.45 ? '处于 30%–45% 半仓防守区' : '站上 45% 满仓进攻区');
+        parts.push(`全市场 MA20 温度 ${bp}%（${zone}）`);
       }
       if (d3 != null && Number.isFinite(Number(d3))) {
         const s3 = (Number(d3) * 100).toFixed(1);
-        parts.push(`近 3 日变化 ${Number(d3) >= 0 ? '+' : ''}${s3}%${Number(d3) <= -0.15 ? '（触发急跌熔断保护）' : ''}`);
+        parts.push(`近 3 日温度变化 ${Number(d3) >= 0 ? '+' : ''}${s3}%`);
       }
-      if (v2Data?.pit_veto_status?.enabled) {
-        parts.push(`财务排雷已自动剔除最差 ${v2Data.pit_veto_status.veto_count} 只风险股`);
+      const pit = v3Data?.pit_veto_status || c2Data?.fusion?.pit_veto_status;
+      if (pit?.enabled) {
+        parts.push(`G44 因果财报已一票否决最差 ${pit.veto_count} 只风险股`);
       }
-      $('hero-desc').textContent = parts.length ? parts.join(' · ') + '。' : '大盘环境数据已同步，请结合下方观察篮子决策。';
+      $('hero-desc').textContent = parts.length ? parts.join(' · ') + '。' : '云端风控与选股数据已同步，请参考下方精选篮子。';
 
       $('hero-breadth').textContent = breadth != null ? pct(breadth, 1) : '—';
       $('hero-breadth-sub').textContent = breadth != null
-        ? (Number(breadth) < 0.30 ? '弱势区（<30%）' : Number(breadth) < 0.45 ? '震荡区（30–45%）' : '强势区（≥45%）')
-        : '20日线上方占比';
+        ? (Number(breadth) < 0.30 ? '超跌保护区（<30%）' : Number(breadth) < 0.45 ? '震荡半仓区（30–45%）' : '强势满仓区（≥45%）')
+        : '20日均线上方占比';
       $('hero-vel').textContent = d3 != null ? pct(d3, 1, true) : '—';
       $('hero-vel').className = d3 != null ? dirClass(d3) : '';
-      $('hero-vel-sub').textContent = d5 != null ? `5日 ${pct(d5, 1, true)}` : '短期降温速度';
+      $('hero-vel-sub').textContent = d5 != null ? `近 5 日 ${pct(d5, 1, true)}` : '短期广度斜率';
 
-      const pit = v2Data?.pit_veto_status;
       if (pit && pit.enabled) {
-        $('hero-veto').textContent = `${pit.veto_count} 只`;
-        $('hero-veto-sub').textContent = `覆盖 ${Math.round((pit.valid_ratio || 0) * 100)}% · 剔除 ${Number(pit.veto_rate_pct || 10).toFixed(1)}%`;
+        $('hero-veto').textContent = `剔除 ${pit.veto_count} 只`;
+        $('hero-veto-sub').textContent = `覆盖 ${Math.round((pit.valid_ratio || 1) * 100)}% · 末位 ${Number(pit.veto_rate_pct || 10).toFixed(1)}%`;
       } else {
-        $('hero-veto').textContent = v2Data ? '未启用' : '仅 V2 可用';
-        $('hero-veto-sub').textContent = v2Data ? '该历史批次无排雷' : '当日仅 V1 现网数据';
+        $('hero-veto').textContent = v3Data ? '未触发' : '历史批次';
+        $('hero-veto-sub').textContent = '因果财报排雷监控';
       }
     }
 
-    function syncTodayStrategyButtons(hasV2) {
-      const seg = $('today-strategy-seg');
-      const v2Btn = seg.querySelector('[data-strategy="v2"]');
-      v2Btn.disabled = !hasV2;
-      v2Btn.style.opacity = hasV2 ? '1' : '0.45';
-      v2Btn.title = hasV2 ? '查看 V2 双核风控版 Top-10 篮子' : '该日期暂无 V2 影子落盘';
-      if (!hasV2 && state.todayStrategy === 'v2') {
-        state.todayStrategy = 'v1';
-      }
-      seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.strategy === state.todayStrategy));
-    }
-
-    function renderTodayBasket(v1Data, v2Data) {
+    function renderTodayBasket(c2Data, v3Data) {
       const thead = $('today-basket-thead');
       const tbody = $('today-basket-body');
 
-      if (state.todayStrategy === 'v2' && v2Data) {
-        $('today-basket-title').textContent = '今日 Top-10 观察篮子（V2 双核风控版）';
-        const isZero = Number(v2Data.shield_status?.target_exposure_ratio || 0) === 0;
+      if (state.method === 'v3' && v3Data) {
+        $('today-basket-title').textContent = '今日 Top-10 精选篮子（V3 正式交付版）';
+        const isZero = Number(v3Data.shield_status?.target_exposure_ratio ?? 0) === 0;
         $('today-basket-desc').textContent = isZero
-          ? '单行业最多 2 只 · 波动越低参考配比越高 · 今日护盾空仓故实操仓位为 0%，“参考配比”供提前观察选股结构'
-          : '单行业最多 2 只 · 波动越低配比越高 · 已按当日护盾折算实操仓位（点击任意行查看 K 线与 10 日路径）';
+          ? '单行业上限 2 只 · 反波动率配权 · 今日 G_BREADTH 护盾为 0% 空仓保护，“参考配比（满仓）”供对照观察（点击任意行查看 K 线）'
+          : '单行业上限 2 只 · 波动越低配权越高 · 已同屏列出 100% 满仓参考配比与 G_BREADTH 实操仓位（点击任意行查看 K 线）';
 
         thead.innerHTML = `<tr>
           <th class="left">序号</th>
@@ -1199,49 +1648,55 @@
           <th>20日波动</th>
           <th>参考配比（满仓）</th>
           <th>今日实操仓位</th>
+          <th>C2 10日参考</th>
           <th>财务体检</th>
         </tr>`;
-        const top10 = v2Data.top10 || [];
+        const top10 = v3Data.top10 || [];
         tbody.innerHTML = top10.length
           ? top10.map(item => `<tr data-code="${escapeHtml(item.code)}" class="${state.selectedCode === item.code ? 'selected' : ''}">
-              <td class="left"><span class="rank-num">#${item.rank}</span><span class="rank-sub">${item.v1_rank ? `V1 #${item.v1_rank}` : ''}</span></td>
+              <td class="left">${rankBadgeHtml(item.rank)}${item.c2_rank ? `<span class="rank-sub">C2增强 #${item.c2_rank}</span>` : ''}</td>
               <td class="left stock-cell"><strong>${escapeHtml(item.name || item.code)}</strong><small>${escapeHtml(item.code)}</small></td>
-              <td class="left sector-text" title="${escapeHtml(stripSector(item.sector_label))}">${escapeHtml(stripSector(item.sector_label))}</td>
-              <td>${price(item.close)}</td>
+              <td class="left"><span class="sector-chip" title="${escapeHtml(stripSector(item.sector_label))}">${escapeHtml(stripSector(item.sector_label))}</span></td>
+              <td><strong>${price(item.close)}</strong></td>
               <td>${volBadge(item.vol20)}</td>
-              <td><strong>${pct(item.weight_inv_vol_unscaled, 1)}</strong></td>
-              <td class="${Number(item.target_weight) > 0 ? 'positive' : 'muted'}"><strong>${pct(item.target_weight, 1)}</strong></td>
+              <td>${weightBarHtml(item.weight_inv_vol_unscaled, true)}</td>
+              <td>${weightBarHtml(item.target_weight, false)}</td>
+              <td class="${item.c2_d10 != null ? dirClass(item.c2_d10) : 'muted'}">${pct(item.c2_d10, 2, true)}</td>
               <td>${pitBadge(item.pit_vetoed, item.pit_neut_ridge)}</td>
             </tr>`).join('')
-          : '<tr><td colspan="8" class="empty">当日暂无 V2 Top-10 篮子数据</td></tr>';
+          : '<tr><td colspan="9" class="empty">当日暂无 V3 正式交付版 Top-10 篮子数据</td></tr>';
       } else {
-        $('today-basket-title').textContent = '今日 Top-10 精选（V1 现网组合）';
-        $('today-basket-desc').textContent = '现网综合排名（C2 预测 + 隐藏头），老持仓跌出前 30% 再换出（点击任意行查看 K 线与 10 日路径）';
+        $('today-basket-title').textContent = '今日 Top-10 精选篮子（C2 预测增强版）';
+        $('today-basket-desc').textContent = '唯一保留 C2 Best + val_1e4 隐藏头 + G44 财报排雷综合排序，保留个股 1日/10日路径预测（点击任意行查看 K 线与预测区间）';
         thead.innerHTML = `<tr>
-          <th class="left">排名</th>
+          <th class="left">增强排名</th>
           <th class="left">股票</th>
           <th class="left">行业</th>
           <th>收盘价</th>
           <th>1日预测</th>
           <th>10日预测</th>
-          <th>领先市场</th>
+          <th>全市场排位</th>
+          <th>财务体检</th>
         </tr>`;
-        const rows = v1Data?.rows || [];
+        const rows = (c2Data?.top10 && c2Data.top10.length) ? c2Data.top10 : (c2Data?.rows || []);
+        const totalCnt = Number(c2Data?.prediction_count || 4300);
         tbody.innerHTML = rows.length
-          ? rows.map(row => {
-              const rk = row.rank_fused != null ? row.rank_fused : row.rank_d10;
+          ? rows.map((row, idx) => {
+              const rk = row.rank != null ? row.rank : (row.rank_fused != null ? row.rank_fused : (row.rank_d10 ?? (idx + 1)));
               const lp = row.rank_percentile_fused != null ? row.rank_percentile_fused : row.rank_percentile_d10;
+              const cls = row.close_asof != null ? row.close_asof : row.close;
               return `<tr data-code="${escapeHtml(row.code)}" class="${state.selectedCode === row.code ? 'selected' : ''}">
-                <td class="left"><span class="rank-num">#${rk}</span>${row.rank_fused != null ? `<span class="rank-sub">C2 #${row.rank_d10}</span>` : ''}</td>
+                <td class="left">${rankBadgeHtml(rk)}</td>
                 <td class="left stock-cell"><strong>${escapeHtml(row.name || row.code)}</strong><small>${escapeHtml(row.code)}</small></td>
-                <td class="left sector-text" title="${escapeHtml(stripSector(row.sector_label))}">${escapeHtml(stripSector(row.sector_label))}</td>
-                <td>${price(row.close_asof)}</td>
+                <td class="left"><span class="sector-chip" title="${escapeHtml(stripSector(row.sector_label))}">${escapeHtml(stripSector(row.sector_label))}</span></td>
+                <td><strong>${price(cls)}</strong></td>
                 <td class="${dirClass(row.predicted_return_d1)}">${pct(row.predicted_return_d1, 2, true)}</td>
                 <td class="${dirClass(row.predicted_return_d10)}">${pct(row.predicted_return_d10, 2, true)}</td>
-                <td>${pct(lp, 1)}</td>
+                <td><span class="pill pill-blue">${lp != null ? topRankPctText(rk, totalCnt, lp) : `Top ${rk}`}</span></td>
+                <td>${pitBadge(row.pit_vetoed, row.p_g44_pit_neut_ridge ?? row.pit_neut_ridge)}</td>
               </tr>`;
             }).join('')
-          : '<tr><td colspan="7" class="empty">当日暂无 V1 排名数据</td></tr>';
+          : '<tr><td colspan="8" class="empty">当日暂无 C2 预测增强版排名数据</td></tr>';
       }
 
       tbody.querySelectorAll('tr[data-code]').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.code)));
@@ -1255,55 +1710,59 @@
       if (!symbols.length || !state.date) {
         bar.hidden = true;
         box.innerHTML = `<div class="empty-cta">
-          <span>还没有设置自选股或持仓清单。添加后每天收盘自动体检排位、30%保留区与财务地雷。</span>
-          <button id="watchlist-empty-add" class="btn primary" type="button"><i data-lucide="plus"></i>添加我的持仓 / 自选股</button>
+          <span>尚未创建关注股池。添加关注的 A 股代码后，每日收盘自动完成双引擎排位、30%保留区与财务排雷体检。</span>
+          <button id="watchlist-empty-add" class="btn primary" type="button"><i data-lucide="plus"></i>新建关注股池</button>
         </div>`;
         $('watchlist-empty-add').addEventListener('click', () => openPoolDialog(''));
         if (window.lucide) lucide.createIcons();
         return;
       }
 
-      box.innerHTML = '<div class="loading">正在体检自选股排位与财务风险…</div>';
+      box.innerHTML = '<div class="loading">正在执行双引擎排位与 G44 财务风险体检…</div>';
       const poolCsv = encodeURIComponent(symbols.join(','));
-      const hasV2 = Boolean(state.v2DatesMap[state.date]);
+      const { hasV3, hasC2 } = dateAvailability(state.date);
       try {
-        const reqs = [getJson(api(`/api/daily-rankings?asof=${encodeURIComponent(state.date)}&pool=${poolCsv}&page_size=100&sort=fused`))];
-        if (hasV2) reqs.push(getJson(api(`/api/v2-shadow?asof=${encodeURIComponent(state.date)}&pool=${poolCsv}&page_size=100`)));
-        const [v1Res, v2Res] = await Promise.all(reqs);
+        const [v3Res, c2Res] = await Promise.all([
+          hasV3 ? getJson(api(`/api/v3-delivery?asof=${encodeURIComponent(state.date)}&pool=${poolCsv}&page_size=100`)) : Promise.resolve(null),
+          hasC2 ? getJson(api(`/api/daily-rankings?asof=${encodeURIComponent(state.date)}&pool=${poolCsv}&page_size=100&sort=fused`)) : Promise.resolve(null),
+        ]);
 
-        const v2ByCode = {};
-        (v2Res?.rows || []).forEach(r => { v2ByCode[r.code] = r; });
-        const v1Rows = v1Res?.rows || [];
-        const v1Total = Number(v1Res?.prediction_count || 4300);
-        const v2Total = Number(v2Res?.eligible_count || 4300);
+        const v3ByCode = {};
+        (v3Res?.rows || []).forEach(r => { v3ByCode[r.code] = r; });
+        const c2ByCode = {};
+        (c2Res?.rows || []).forEach(r => { c2ByCode[r.code] = r; });
+        const allCodes = [...new Set([...Object.keys(v3ByCode), ...Object.keys(c2ByCode)])];
+        const v3Total = Number(v3Res?.eligible_count || 4300);
+        const c2Total = Number(c2Res?.prediction_count || 4300);
 
         let safeCnt = 0, weakCnt = 0, vetoCnt = 0;
-        const merged = v1Rows.map(r => {
-          const v2 = v2ByCode[r.code] || null;
-          const leadPct = r.rank_percentile_fused != null ? Number(r.rank_percentile_fused) : Number(r.rank_percentile_d10);
-          const v2Pct = v2 && v2.rank_percentile_primary != null ? Number(v2.rank_percentile_primary) : null;
-          const effPct = v2Pct != null ? v2Pct : leadPct;
-          const vetoed = Boolean(v2?.pit_vetoed);
+        const merged = allCodes.map(code => {
+          const v3 = v3ByCode[code] || null;
+          const c2 = c2ByCode[code] || null;
+          const c2Pct = c2 ? Number(c2.rank_percentile_fused ?? c2.rank_percentile_d10) : null;
+          const v3Pct = v3 && v3.rank_percentile_primary != null ? Number(v3.rank_percentile_primary) : null;
+          const effPct = (state.method === 'v3' && v3Pct != null) ? v3Pct : (c2Pct ?? v3Pct);
+          const vetoed = Boolean(v3?.pit_vetoed || c2?.pit_vetoed);
           let statusHtml = '';
           if (vetoed) {
             vetoCnt++;
-            statusHtml = '<span class="pill pill-red">财务预警 · 建议规避</span>';
+            statusHtml = '<span class="pill pill-red">财务预警 · 一票否决</span>';
           } else if (Number.isFinite(effPct) && effPct >= 0.70) {
             safeCnt++;
-            statusHtml = '<span class="pill pill-green">保留区（前30%）</span>';
+            statusHtml = '<span class="pill pill-green">前30% 强势保留区</span>';
           } else {
             weakCnt++;
-            statusHtml = '<span class="pill pill-yellow">跌出30% · 注意换仓</span>';
+            statusHtml = '<span class="pill pill-yellow">跌出30% · 关注轮换</span>';
           }
-          return { r, v2, statusHtml };
+          return { code, v3, c2, statusHtml };
         });
 
         bar.hidden = false;
         bar.innerHTML = `
-          <span><strong>${escapeHtml(poolName)}</strong> 共命中 ${merged.length} / ${symbols.length} 只：</span>
-          <span class="pill pill-green">可持有 ${safeCnt} 只</span>
-          <span class="pill pill-yellow">偏弱需关注 ${weakCnt} 只</span>
-          ${hasV2 ? `<span class="pill ${vetoCnt ? 'pill-red' : 'pill-gray'}">财务预警 ${vetoCnt} 只</span>` : ''}
+          <span><strong>${escapeHtml(poolName)}</strong> 命中 ${merged.length} / ${symbols.length} 只：</span>
+          <span class="pill pill-green">保留区 ${safeCnt} 只</span>
+          <span class="pill pill-yellow">偏弱观察 ${weakCnt} 只</span>
+          <span class="pill ${vetoCnt ? 'pill-red' : 'pill-gray'}">财务预警 ${vetoCnt} 只</span>
         `;
 
         box.innerHTML = merged.length
@@ -1311,24 +1770,30 @@
               <thead><tr>
                 <th class="left">股票</th>
                 <th class="left">体检结论</th>
-                <th>V2 双核排位</th>
-                <th>V1 现网排位</th>
-                <th>10日预测</th>
-                <th>财务体检</th>
+                <th>V3 正式版排位</th>
+                <th>C2 增强版排位</th>
+                <th>10日预测（C2）</th>
+                <th>G44 财务体检</th>
               </tr></thead>
-              <tbody>${merged.map(({ r, v2, statusHtml }) => {
-                const v1Rk = r.rank_fused != null ? r.rank_fused : r.rank_d10;
-                return `<tr data-code="${escapeHtml(r.code)}" class="${state.selectedCode === r.code ? 'selected' : ''}">
-                  <td class="left stock-cell"><strong>${escapeHtml(r.name || r.code)}</strong><small>${escapeHtml(r.code)} · ${escapeHtml(stripSector(r.sector_label))}</small></td>
+              <tbody>${merged.map(({ code, v3, c2, statusHtml }) => {
+                const nm = v3?.name || c2?.name || code;
+                const sec = stripSector(v3?.sector_label || c2?.sector_label);
+                const v3FullRk = v3 ? (v3.rank_full_market ?? v3.rank_primary) : null;
+                const c2Rk = c2 ? (c2.rank_fused ?? c2.rank_d10) : null;
+                const d10 = c2?.predicted_return_d10 ?? v3?.c2_d10;
+                const pitZ = v3?.p_g44_pit_neut_ridge ?? c2?.p_g44_pit_neut_ridge;
+                const pitV = Boolean(v3?.pit_vetoed || c2?.pit_vetoed);
+                return `<tr data-code="${escapeHtml(code)}" class="${state.selectedCode === code ? 'selected' : ''}">
+                  <td class="left stock-cell"><strong>${escapeHtml(nm)}</strong><small>${escapeHtml(code)} · ${escapeHtml(sec)}</small></td>
                   <td class="left">${statusHtml}</td>
-                  <td>${v2 ? `<strong>#${v2.rank_primary}</strong> <span class="muted">(${topRankPctText(v2.rank_primary, v2Total, v2.rank_percentile_primary)})</span>` : '<span class="muted">—</span>'}</td>
-                  <td><strong>#${v1Rk}</strong></td>
-                  <td class="${dirClass(r.predicted_return_d10)}">${pct(r.predicted_return_d10, 2, true)}</td>
-                  <td>${v2 ? pitBadge(v2.pit_vetoed, v2.p_g44_pit_neut_ridge) : '<span class="muted">—</span>'}</td>
+                  <td>${v3FullRk != null ? `<strong>#${v3FullRk}</strong> <span class="muted">(${topRankPctText(v3FullRk, v3Total, v3.rank_percentile_primary)})</span>` : '<span class="muted">—</span>'}</td>
+                  <td>${c2Rk != null ? `<strong>池内 #${c2Rk}</strong>` : '<span class="muted">—</span>'}</td>
+                  <td class="${dirClass(d10)}">${pct(d10, 2, true)}</td>
+                  <td>${pitBadge(pitV, pitZ)}</td>
                 </tr>`;
               }).join('')}</tbody>
             </table></div>`
-          : '<div class="empty">当前信号日未匹配到该股池中的有效交易股票。</div>';
+          : '<div class="empty">当前信号日未匹配到该股池中的可交易股票。</div>';
 
         box.querySelectorAll('tr[data-code]').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.code)));
       } catch (err) {
@@ -1341,16 +1806,9 @@
     async function loadScreener(resetPage = false) {
       if (!state.date) return;
       if (resetPage) state.screenerPage = 1;
-      const hasV2 = Boolean(state.v2DatesMap[state.date]);
-      const seg = $('screener-mode-seg');
-      const v2Btn = seg.querySelector('[data-mode="v2"]');
-      v2Btn.disabled = !hasV2;
-      v2Btn.style.opacity = hasV2 ? '1' : '0.45';
-      if (!hasV2 && state.screenerMode === 'v2') state.screenerMode = 'v1_fused';
-      seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.screenerMode));
+      syncMethodButtons();
 
-      const isV2 = state.screenerMode === 'v2';
-      $('scr-veto-wrap').style.display = isV2 ? 'inline-flex' : 'none';
+      const isV3 = state.method === 'v3';
       const tbody = $('scr-tbody');
       const thead = $('scr-thead');
       tbody.innerHTML = '<tr><td colspan="8" class="loading">正在筛选全市场股票…</td></tr>';
@@ -1363,7 +1821,7 @@
       const topVal = q || poolCsv ? '' : $('scr-top').value;
 
       try {
-        if (isV2) {
+        if (isV3) {
           const params = new URLSearchParams({ asof: state.date, page: state.screenerPage, page_size: 50 });
           if (q) params.set('query', q);
           if (sector) params.set('sector', sector);
@@ -1372,86 +1830,84 @@
           if (poolCsv) params.set('pool', poolCsv);
           if ($('scr-exclude-veto').checked) params.set('exclude_veto', '1');
 
-          const res = await getJson(api(`/api/v2-shadow?${params.toString()}`));
+          const res = await getJson(api(`/api/v3-delivery?${params.toString()}`));
           state.screenerPages = res.pages || 1;
           populateScreenerSectors(res.sectors || []);
-          $('screener-title').textContent = '全市场选股（V2 双核风控版）';
-          $('screener-desc').textContent = 'C2 + FT-Mini 双核排名，自动标识财务预警股；点击任意股票查看 K 线与 10 日路径';
+          $('screener-title').textContent = '全市场选股（V3 正式交付版）';
+          $('screener-desc').textContent = 'G62 机构三树 + DCN + G44 因果财报排雷（Modal T4 GPU）；点击任意股票查看 K 线与 10 日预测区间';
           $('scr-result-count').textContent = `共 ${Number(res.total || 0).toLocaleString('zh-CN')} 只`;
           $('scr-page-label').textContent = `第 ${res.page || 1} / ${state.screenerPages} 页`;
           $('scr-prev').disabled = (res.page || 1) <= 1;
           $('scr-next').disabled = (res.page || 1) >= state.screenerPages;
 
           thead.innerHTML = `<tr>
-            <th class="left">V2 排名</th>
+            <th class="left">V3 排名</th>
             <th class="left">股票</th>
             <th class="left">行业</th>
             <th>收盘价</th>
-            <th>全市场排位</th>
+            <th>全市场分位</th>
             <th>20日波动</th>
-            <th>V1 10日预测</th>
+            <th>C2 10日参考</th>
             <th>财务体检</th>
           </tr>`;
           const rows = res.rows || [];
           tbody.innerHTML = rows.length
             ? rows.map(row => `<tr data-code="${escapeHtml(row.code)}" class="${state.selectedCode === row.code ? 'selected' : ''}">
-                <td class="left"><span class="rank-num">#${row.rank_primary ?? '—'}</span>${row.v1_rank ? `<span class="rank-sub">V1 #${row.v1_rank}</span>` : ''}</td>
+                <td class="left">${rankBadgeHtml(row.rank_primary)}${row.c2_rank ? `<span class="rank-sub">C2增强 #${row.c2_rank}</span>` : ''}</td>
                 <td class="left stock-cell"><strong>${escapeHtml(row.name || row.code)}</strong><small>${escapeHtml(row.code)}</small></td>
-                <td class="left sector-text" title="${escapeHtml(stripSector(row.sector_label))}">${escapeHtml(stripSector(row.sector_label))}</td>
-                <td>${price(row.close)}</td>
-                <td>${topRankPctText(row.rank_primary, res.eligible_count, row.rank_percentile_primary)}</td>
+                <td class="left"><span class="sector-chip" title="${escapeHtml(stripSector(row.sector_label))}">${escapeHtml(stripSector(row.sector_label))}</span></td>
+                <td><strong>${price(row.close)}</strong></td>
+                <td><span class="pill pill-green">${topRankPctText(row.rank_full_market ?? row.rank_primary, res.eligible_count, row.rank_percentile_primary)}</span></td>
                 <td>${volBadge(row.vol20)}</td>
-                <td class="${row.v1_d10 != null ? dirClass(row.v1_d10) : 'muted'}">${pct(row.v1_d10, 2, true)}</td>
+                <td class="${row.c2_d10 != null ? dirClass(row.c2_d10) : 'muted'}">${pct(row.c2_d10, 2, true)}</td>
                 <td>${pitBadge(row.pit_vetoed, row.p_g44_pit_neut_ridge)}</td>
               </tr>`).join('')
             : '<tr><td colspan="8" class="empty">当前筛选条件下没有匹配股票</td></tr>';
         } else {
-          const sortParam = state.screenerMode === 'v1_c2' ? 'c2' : 'fused';
-          const params = new URLSearchParams({ asof: state.date, page: state.screenerPage, page_size: 50, sort: sortParam });
+          const params = new URLSearchParams({ asof: state.date, page: state.screenerPage, page_size: 50, sort: 'fused' });
           if (q) params.set('query', q);
           if (sector) params.set('sector', sector);
           if (sizeGroup) params.set('size_group', sizeGroup);
           if (topVal) params.set('top', topVal);
           if (poolCsv) params.set('pool', poolCsv);
+          if ($('scr-exclude-veto').checked) params.set('exclude_veto', '1');
 
           const res = await getJson(api(`/api/daily-rankings?${params.toString()}`));
           state.screenerPages = res.pages || 1;
           populateScreenerSectors(res.sectors || []);
-          $('screener-title').textContent = sortParam === 'c2' ? '全市场选股（V1 原版 C2）' : '全市场选股（V1 现网综合）';
-          $('screener-desc').textContent = sortParam === 'c2'
-            ? '按 Small 0.1 C2 预测 10 日中位路径收益排序'
-            : '综合 C2 预测收益与隐藏头表征排名（现网默认方案）';
+          $('screener-title').textContent = '全市场选股（C2 预测增强版）';
+          $('screener-desc').textContent = '唯一保留 C2 Best + val_1e4 隐藏头 + G44 财报排雷综合排序，附个股 1日 / 10日路径预测';
           $('scr-result-count').textContent = `共 ${Number(res.total || 0).toLocaleString('zh-CN')} 只`;
           $('scr-page-label').textContent = `第 ${res.page || 1} / ${state.screenerPages} 页`;
           $('scr-prev').disabled = (res.page || 1) <= 1;
           $('scr-next').disabled = (res.page || 1) >= state.screenerPages;
 
           thead.innerHTML = `<tr>
-            <th class="left">排名</th>
+            <th class="left">增强排名</th>
             <th class="left">股票</th>
             <th class="left">行业</th>
             <th>市值分位</th>
             <th>收盘价</th>
             <th>1日预测</th>
             <th>10日预测</th>
+            <th>财务体检</th>
           </tr>`;
           const rows = res.rows || [];
-          const useFused = res.sort === 'fused';
           tbody.innerHTML = rows.length
             ? rows.map(row => {
-                const rk = useFused && row.rank_fused != null ? row.rank_fused : row.rank_d10;
-                const sub = useFused && row.rank_fused != null ? `<span class="rank-sub">C2 #${row.rank_d10}</span>` : '';
+                const rk = row.rank_fused != null ? row.rank_fused : row.rank_d10;
                 return `<tr data-code="${escapeHtml(row.code)}" class="${state.selectedCode === row.code ? 'selected' : ''}">
-                  <td class="left"><span class="rank-num">#${rk}</span>${sub}</td>
+                  <td class="left">${rankBadgeHtml(rk)}</td>
                   <td class="left stock-cell"><strong>${escapeHtml(row.name || row.code)}</strong><small>${escapeHtml(row.code)}</small></td>
-                  <td class="left sector-text" title="${escapeHtml(stripSector(row.sector_label))}">${escapeHtml(stripSector(row.sector_label))}</td>
+                  <td class="left"><span class="sector-chip" title="${escapeHtml(stripSector(row.sector_label))}">${escapeHtml(stripSector(row.sector_label))}</span></td>
                   <td>${pct(row.size_percentile, 0)}</td>
-                  <td>${price(row.close_asof)}</td>
+                  <td><strong>${price(row.close_asof)}</strong></td>
                   <td class="${dirClass(row.predicted_return_d1)}">${pct(row.predicted_return_d1, 2, true)}</td>
                   <td class="${dirClass(row.predicted_return_d10)}">${pct(row.predicted_return_d10, 2, true)}</td>
+                  <td>${pitBadge(row.pit_vetoed, row.p_g44_pit_neut_ridge)}</td>
                 </tr>`;
               }).join('')
-            : '<tr><td colspan="7" class="empty">当前筛选条件下没有匹配股票</td></tr>';
+            : '<tr><td colspan="8" class="empty">当前筛选条件下没有匹配股票</td></tr>';
         }
         tbody.querySelectorAll('tr[data-code]').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.code)));
       } catch (err) {
@@ -1473,19 +1929,22 @@
 
     /* PAGE 3: 连续强势 */
     async function loadConsensus() {
+      syncMethodButtons();
       const reqId = ++state.consensusReq;
       $('consensus-body').innerHTML = '<tr><td colspan="7" class="loading">正在计算连续强势股…</td></tr>';
       try {
-        const params = new URLSearchParams({ days: state.consensusDays, top: state.consensusTop });
+        const methodParam = state.method === 'v3' ? 'v3' : 'c2_enhanced';
+        const params = new URLSearchParams({ days: state.consensusDays, top: state.consensusTop, method: methodParam });
         const res = await getJson(api(`/api/daily-rankings/consensus?${params}`));
         if (reqId !== state.consensusReq) return;
         const rows = res.rows || [];
         const dates = res.dates || [];
-        $('consensus-description').textContent = `严格交集：同时进入最近 ${res.days} 个交易日 Top ${res.top} 的股票`;
+        const methodTitle = methodParam === 'v3' ? 'V3 正式交付版' : 'C2 预测增强版';
+        $('consensus-description').textContent = `严格交集（${methodTitle}）：同时进入最近 ${res.days} 个交易日 Top ${res.top} 的强势股`;
         $('consensus-meta').textContent = `共 ${rows.length} 只 · ${dates.join(' / ')}`;
 
         if (!rows.length) {
-          const msg = '最近几个交易日没有股票同时进入该范围，可放宽 Top 范围或改看最近 2 天';
+          const msg = '最近几个交易日没有股票同时进入该范围，可放宽 Top 范围或改看连续 2 天';
           $('consensus-body').innerHTML = `<tr><td colspan="7" class="empty">${msg}</td></tr>`;
           $('consensus-cards').innerHTML = `<div class="empty">${msg}</div>`;
           return;
@@ -1493,10 +1952,10 @@
         $('consensus-body').innerHTML = rows.map((row, i) => {
           const track = (row.ranks || []).map(e => `<span class="day-chip">${escapeHtml(shortDate(e.asof))} <strong>#${e.rank}</strong></span>`).join(' ');
           return `<tr data-code="${escapeHtml(row.code)}" data-asof="${escapeHtml(row.latest_asof)}">
-            <td class="left"><span class="rank-num">#${i + 1}</span></td>
+            <td class="left">${rankBadgeHtml(i + 1)}</td>
             <td class="left stock-cell"><strong>${escapeHtml(row.name || row.code)}</strong><small>${escapeHtml(row.code)}</small></td>
-            <td class="left sector-text">${escapeHtml(stripSector(row.sector_label))}</td>
-            <td>${Number(row.average_rank).toFixed(1)}</td>
+            <td class="left"><span class="sector-chip">${escapeHtml(stripSector(row.sector_label))}</span></td>
+            <td><strong>${Number(row.average_rank).toFixed(1)}</strong></td>
             <td><strong>#${row.latest_rank}</strong></td>
             <td class="${dirClass(row.predicted_return_d10)}">${pct(row.predicted_return_d10, 2, true)}</td>
             <td class="left">${track}</td>
@@ -1527,44 +1986,34 @@
       }
     }
 
-    /* PAGE 4: 系统与验收 */
+    /* PAGE 4: 双引擎与风控 */
     function renderSystemPage() {
-      const rd = state.cockpit?.readiness || {};
-      const prog = rd.progress || {};
-      const proj = rd.projection || {};
-      const v2 = state.cockpit?.v2_canary || {};
+      const v3 = state.cockpit?.v3_delivery || {};
+      const c2Cnt = state.dates.filter(d => d.has_c2 !== false).length;
+      const v3Cnt = v3.completed_count || Object.keys(state.v3DatesMap).length;
 
-      const normDone = Number(prog.cum_normal_active_d10 ?? 0);
-      const normPct = Math.min(100, Math.round((normDone / 8) * 100));
-      const candCnt = Array.isArray(proj.pending_active_candidates) ? proj.pending_active_candidates.length : 0;
-      const earliest = prog.earliest_possible_adjudication_date || proj.earliest_possible_adjudication_date || '待计算';
-      const remDays = prog.true_min_extra_trading_days_needed ?? prog.min_extra_trading_days_needed ?? '—';
+      $('sys-rd-pill').textContent = v3Cnt > 0 ? 'Modal GPU 双引擎已投产' : '等待首次 V3 推拉落盘';
+      $('sys-rd-pill').className = `pill ${v3Cnt > 0 ? 'pill-green' : 'pill-blue'}`;
+      $('sys-v3-signal').textContent = v3.latest
+        ? `${v3.latest.primary_signal}（热备 G62_GBDT_TRI）`
+        : 'G62_FULL_G44_VETO10（热备 G62_GBDT_TRI）';
+      $('sys-batch-summary').textContent = `V3 正式交付版已就绪 ${v3Cnt} 个交易日 · C2 预测增强版已归档 ${c2Cnt} 个交易日`;
 
-      $('sys-rd-pill').textContent = rd.prerequisites_ready ? '已达标 · 可开箱裁定' : '等待样本积累';
-      $('sys-rd-pill').className = `pill ${rd.prerequisites_ready ? 'pill-green' : 'pill-blue'}`;
-      $('sys-rd-ratio').textContent = `${normDone} / 8 天`;
-      $('sys-rd-bar').style.width = `${normPct}%`;
-      $('sys-rd-kv').innerHTML = `
-        <div class="kv-row"><span>累计满10日样本</span><strong>${prog.cum_matured_d10 ?? '—'} / 20 天</strong></div>
-        <div class="kv-row"><span>在途活跃候选日（宽度≥30%）</span><strong>${candCnt} 天</strong></div>
-        <div class="kv-row"><span>预计最早可裁定日</span><strong>${escapeHtml(earliest)}（约需 ${remDays} 交易日）</strong></div>
-        <div class="kv-row"><span>零偷看保护</span><strong><span class="pill pill-green">强制开启</span></strong></div>
-      `;
-
-      $('sys-v2-signal').textContent = v2.latest?.primary_signal || 'W7_G40_G44_VETO10';
-      $('sys-batch-summary').textContent = `V1 现网共 ${state.dates.length} 个交易日 · V2 双核影子累计 ${v2.completed_count || 0} 天`;
-
-      $('sys-batch-body').innerHTML = state.dates.slice(0, 20).map(item => {
-        const v2Item = state.v2DatesMap[item.asof];
-        const v2Cell = v2Item
-          ? `<span class="pill pill-green">已落盘</span> <span class="muted">${Number(v2Item.eligible_count).toLocaleString('zh-CN')} 只</span>`
-          : '<span class="pill pill-gray">未落盘</span>';
-        const pitCell = v2Item
-          ? (v2Item.pit_veto_enabled ? `<span class="pill pill-blue">排雷 ${Number(v2Item.pit_veto_rate_pct || 10).toFixed(1)}%</span>` : '<span class="muted">旧版无排雷</span>')
-          : '<span class="muted">—</span>';
+      $('sys-batch-body').innerHTML = state.dates.slice(0, 25).map(item => {
+        const v3Item = state.v3DatesMap[item.asof];
+        const hasC2 = item.has_c2 !== false;
+        const v3Cell = v3Item
+          ? `<span class="pill pill-green">已就绪</span> <span class="muted">${Number(v3Item.eligible_count).toLocaleString('zh-CN')} 只</span>`
+          : '<span class="pill pill-gray">未生成</span>';
+        const c2Cell = hasC2
+          ? `<span class="pill pill-blue">完整可用</span> <span class="muted">${Number(item.prediction_count || 0).toLocaleString('zh-CN')} 只</span>`
+          : '<span class="pill pill-gray">跑批中/未跑</span>';
+        const pitCell = v3Item && v3Item.pit_veto_enabled
+          ? `<span class="pill pill-green">剔除 ${Number(v3Item.pit_veto_rate_pct || 10).toFixed(1)}%</span>`
+          : (item.fusion?.pit_veto_status?.enabled ? '<span class="pill pill-green">已排雷</span>' : '<span class="muted">—</span>');
         let shieldCell = '<span class="muted">—</span>';
-        if (v2Item && v2Item.shield_tier != null) {
-          const tm = tierMeta(v2Item.shield_tier);
+        if (v3Item && v3Item.shield_tier != null) {
+          const tm = tierMeta(v3Item.shield_tier);
           shieldCell = `<span class="pill ${tm.pillCls}">${tm.label} ${tm.ratio}</span>`;
         } else if (item.regime?.available) {
           const tm = tierMeta(item.regime.level);
@@ -1572,8 +2021,8 @@
         }
         return `<tr>
           <td class="left"><strong>${escapeHtml(item.asof)}</strong></td>
-          <td class="left"><span class="pill pill-green">完整可用</span> <span class="muted">${Number(item.prediction_count || 0).toLocaleString('zh-CN')} 只</span></td>
-          <td class="left">${v2Cell}</td>
+          <td class="left">${v3Cell}</td>
+          <td class="left">${c2Cell}</td>
           <td class="left">${pitCell}</td>
           <td>${shieldCell}</td>
         </tr>`;
@@ -1594,50 +2043,64 @@
       state.selectedCode = code;
       $('stage').classList.add('detail-open');
       $('detail-code').textContent = code;
-      $('detail-sector').textContent = '正在读取历史 K 线与预测详情…';
+      $('detail-sector').textContent = '正在读取历史 K 线与双引擎详情…';
       $('detail-badges').innerHTML = '';
       document.querySelectorAll('tr[data-code]').forEach(tr => tr.classList.toggle('selected', tr.dataset.code === code));
 
       try {
         const res = await getJson(api(`/api/daily-rankings/${encodeURIComponent(asof)}/${encodeURIComponent(code)}`));
         const rk = res.ranking || {};
-        const v2 = res.v2_shadow || null;
+        const v3 = res.v3_delivery || null;
+        const hasC2 = res.has_c2_forecast !== false && (rk.rank_d10 != null || rk.rank_fused != null);
         const predictions = res.predictions || [];
 
         $('detail-code').textContent = res.name ? `${res.name} · ${res.code}` : res.code;
         $('detail-sector').textContent = `${stripSector(res.sector_label)} · 信号日 ${asof}`;
 
         const badges = [];
-        const v1Rk = rk.rank_fused != null ? rk.rank_fused : rk.rank_d10;
-        badges.push(`<span class="pill pill-gray">V1 #${v1Rk}</span>`);
-        if (v2) {
-          badges.push(`<span class="pill pill-blue">V2 #${v2.rank_primary}</span>`);
-          badges.push(pitBadge(v2.pit_vetoed, v2.pit_neut_ridge));
+        if (v3) {
+          badges.push(`<span class="pill pill-green">V3 #${v3.rank_primary}</span>`);
+        }
+        if (hasC2) {
+          const c2Rk = rk.rank_fused != null ? rk.rank_fused : rk.rank_d10;
+          badges.push(`<span class="pill pill-blue">C2增强 #${c2Rk}</span>`);
+        }
+        if (v3) {
+          badges.push(pitBadge(v3.pit_vetoed, v3.pit_neut_ridge));
+        } else if (rk.p_g44_pit_veto_mask != null) {
+          badges.push(pitBadge(Number(rk.p_g44_pit_veto_mask) > 0.5, rk.p_g44_pit_neut_ridge));
         }
         $('detail-badges').innerHTML = badges.join('');
 
-        $('detail-d10').textContent = pct(rk.predicted_return_d10, 2, true);
-        $('detail-d10').className = dirClass(rk.predicted_return_d10);
-        $('detail-d1').textContent = pct(rk.predicted_return_d1, 2, true);
-        $('detail-d1').className = dirClass(rk.predicted_return_d1);
+        $('detail-d10').textContent = hasC2 ? pct(rk.predicted_return_d10, 2, true) : '待 C2 跑批';
+        $('detail-d10').className = hasC2 ? dirClass(rk.predicted_return_d10) : 'muted';
+        $('detail-d1').textContent = hasC2 ? pct(rk.predicted_return_d1, 2, true) : '—';
+        $('detail-d1').className = hasC2 ? dirClass(rk.predicted_return_d1) : 'muted';
 
         $('detail-close').textContent = price(res.close_asof);
-        $('detail-v1-rank').textContent = rk.rank_fused != null ? `综合 #${rk.rank_fused}（C2 #${rk.rank_d10}）` : `#${rk.rank_d10}`;
 
-        if (v2) {
-          $('detail-v2-row').hidden = false;
-          $('detail-v2-rank').textContent = `#${v2.rank_primary}（${topRankPctText(v2.rank_primary, v2.eligible_count, v2.rank_percentile_primary)}）`;
+        if (v3) {
+          $('detail-v3-row').hidden = false;
+          $('detail-v3-rank').textContent = `#${v3.rank_primary}（${topRankPctText(v3.rank_primary, v3.eligible_count, v3.rank_percentile_primary)}）`;
           $('detail-pit-row').hidden = false;
-          $('detail-pit-health').innerHTML = pitBadge(v2.pit_vetoed, v2.pit_neut_ridge);
+          $('detail-pit-health').innerHTML = pitBadge(v3.pit_vetoed, v3.pit_neut_ridge);
         } else {
-          $('detail-v2-row').hidden = true;
+          $('detail-v3-row').hidden = true;
           $('detail-pit-row').hidden = true;
         }
 
-        const leadPct = v2?.rank_percentile_primary ?? (rk.rank_percentile_fused ?? rk.rank_percentile_d10);
+        if (hasC2) {
+          $('detail-c2-row').hidden = false;
+          const c2Rk = rk.rank_fused != null ? rk.rank_fused : rk.rank_d10;
+          $('detail-c2-rank').textContent = `#${c2Rk}`;
+        } else {
+          $('detail-c2-row').hidden = true;
+        }
+
+        const leadPct = v3?.rank_percentile_primary ?? (rk.rank_percentile_fused ?? rk.rank_percentile_d10);
         const inBuf = Number(leadPct) >= 0.70;
         $('detail-buffer').innerHTML = Number.isFinite(Number(leadPct))
-          ? (inBuf ? '<span class="pill pill-green">前 30%（可继续持有）</span>' : '<span class="pill pill-yellow">跌出 30%（注意换仓）</span>')
+          ? (inBuf ? '<span class="pill pill-green">前 30%（安全保留区）</span>' : '<span class="pill pill-yellow">跌出 30%（注意轮换）</span>')
           : '—';
         $('detail-size').textContent = pct(res.size_percentile, 0);
 
@@ -1645,9 +2108,11 @@
         const finalPt = predictions[predictions.length - 1];
         $('detail-range').textContent = hist.length && finalPt
           ? `${hist.length}日 ${price(hist[0].close)} → D10 ${price(finalPt.close_p50)}`
-          : (finalPt ? `${price(res.close_asof)} → ${price(finalPt.close_p50)}` : '—');
+          : (finalPt ? `${price(res.close_asof)} → ${price(finalPt.close_p50)}` : (hist.length ? `近 ${hist.length} 交易日历史 K 线` : '—'));
         const note = res.history_note ? ` ${res.history_note}。` : '';
-        $('detail-note').textContent = `基于 ${res.model?.sample_count || 16} 条蒙特卡洛路径中位数与 P10–P90 区间。横向排名仅供参考，不代表确定收益。${note}`.trim();
+        $('detail-note').textContent = predictions.length
+          ? `K 线扇形区间基于 C2 Best ${res.model?.sample_count || 16} 条蒙特卡洛路径中位数与 P10–P90 区间；横向排名与概率区间仅供参考。${note}`.trim()
+          : `当前展示截至信号日的历史 K 线与 V3 正式版横截面评估。${note}`.trim();
 
         state.chartResult = res;
         drawChart(res);
@@ -1664,7 +2129,8 @@
       const anchor = Number(result.close_asof);
       const lastH = Number(history.length ? history[history.length - 1].close : NaN);
       const join = Number.isFinite(lastH) ? lastH : anchor;
-      const forecast = [{ close_p10: join, close_p50: join, close_p90: join, timestamp: result.asof }, ...predictions];
+      const hasPred = predictions.length > 0;
+      const forecast = hasPred ? [{ close_p10: join, close_p50: join, close_p90: join, timestamp: result.asof }, ...predictions] : [];
       const values = [
         ...history.flatMap(i => [i.low, i.high, i.close]),
         ...forecast.flatMap(i => [i.close_p10, i.close_p50, i.close_p90]),
@@ -1682,7 +2148,7 @@
       const lo = min - pad, hi = max + pad;
       const y = v => top + (hi - v) * (height - top - bottom) / (hi - lo);
       const hasHist = history.length > 0;
-      const histRight = left + plotW * (hasHist ? 0.70 : 0);
+      const histRight = left + plotW * (hasHist ? (hasPred ? 0.70 : 1.0) : 0);
       const xHist = i => history.length <= 1 ? left + (histRight - left) / 2 : left + i * (histRight - left) / (history.length - 1);
       const xPred = i => {
         const s = hasHist ? histRight : left;
@@ -1692,26 +2158,21 @@
       const grid = [0, 0.5, 1].map(r => {
         const gy = top + r * (height - top - bottom);
         const val = hi - r * (hi - lo);
-        return `<line x1="${left}" y1="${gy}" x2="${width - right}" y2="${gy}" stroke="#e2e7ee"/><text x="${left + 2}" y="${gy - 4}" fill="#667485" font-size="9">${val.toFixed(2)}</text>`;
+        return `<line x1="${left}" y1="${gy}" x2="${width - right}" y2="${gy}" stroke="#e2e7ee"/><text x="${left + 2}" y="${gy - 4}" fill="#64748b" font-size="9">${val.toFixed(2)}</text>`;
       }).join('');
 
-      const cw = Math.min(4.2, Math.max(1.15, (histRight - left) / Math.max(history.length, 1) * 0.68));
+      const cw = Math.min(4.4, Math.max(1.2, (histRight - left) / Math.max(history.length, 1) * 0.68));
       const candles = history.map((it, idx) => {
         const o = Number(it.open), h = Number(it.high), l = Number(it.low), c = Number(it.close);
         if (![o, h, l, c].every(Number.isFinite)) {
-          return Number.isFinite(c) ? `<circle cx="${xHist(idx).toFixed(1)}" cy="${y(c).toFixed(1)}" r="1.4" fill="#667485"/>` : '';
+          return Number.isFinite(c) ? `<circle cx="${xHist(idx).toFixed(1)}" cy="${y(c).toFixed(1)}" r="1.4" fill="#64748b"/>` : '';
         }
-        const cx = xHist(idx), col = c >= o ? '#c33d37' : '#167956';
+        const cx = xHist(idx), col = c >= o ? '#c63932' : '#147a56';
         const bt = y(Math.max(o, c)), bh = Math.max(1, y(Math.min(o, c)) - bt);
         return `<line x1="${cx.toFixed(1)}" y1="${y(h).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${y(l).toFixed(1)}" stroke="${col}" stroke-width="1"/><rect x="${(cx - cw / 2).toFixed(1)}" y="${bt.toFixed(1)}" width="${cw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${col}"/>`;
       }).join('');
 
-      const line = k => forecast.map((it, i) => `${i ? 'L' : 'M'}${xPred(i).toFixed(1)},${y(Number(it[k])).toFixed(1)}`).join(' ');
-      const upper = forecast.map((it, i) => `${i ? 'L' : 'M'}${xPred(i).toFixed(1)},${y(Number(it.close_p90)).toFixed(1)}`).join(' ');
-      const lower = [...forecast].reverse().map((it, ri) => `L${xPred(forecast.length - 1 - ri).toFixed(1)},${y(Number(it.close_p10)).toFixed(1)}`).join(' ');
       const mx = hasHist ? histRight : left;
-      const fBg = hasHist ? `<rect x="${histRight.toFixed(1)}" y="${top}" width="${(width - right - histRight).toFixed(1)}" height="${height - top - bottom}" fill="rgba(18,107,88,.06)"/>` : '';
-      const marker = hasHist ? `<line x1="${mx.toFixed(1)}" y1="${top}" x2="${mx.toFixed(1)}" y2="${height - bottom}" stroke="#9a6510" stroke-width="1.1" stroke-dasharray="3 3"/>` : '';
       const cp = Number.isFinite(anchor) ? anchor : join;
       const ay = y(cp);
       const ly = Number.isFinite(ay) ? (ay - top > 14 ? ay - 5 : ay + 11) : 0;
@@ -1719,19 +2180,32 @@
       const baseline = Number.isFinite(ay)
         ? `<line x1="${left}" y1="${ay.toFixed(1)}" x2="${width - right}" y2="${ay.toFixed(1)}" stroke="#ffffff" stroke-width="2.8" stroke-dasharray="5 4" opacity=".92"/><line x1="${left}" y1="${ay.toFixed(1)}" x2="${width - right}" y2="${ay.toFixed(1)}" stroke="#9a6510" stroke-width="1.3" stroke-dasharray="5 4"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="end" fill="#9a6510" font-size="9" font-weight="600" stroke="#f8fafc" stroke-width="3.5" paint-order="stroke">${price(cp)}</text>`
         : '';
-      const lLbl = hasHist ? shortDate(history[0].timestamp) : '信号日';
-      const rLbl = predictions.length ? (shortDate(predictions[predictions.length - 1].timestamp) || 'D10') : 'D10';
-      const midLbl = hasHist ? `<text x="${mx.toFixed(1)}" y="${height - 7}" text-anchor="middle" fill="#9a6510" font-size="9">信号日</text>` : '';
 
-      svg.innerHTML = `${fBg}${grid}${candles}<path d="${upper} ${lower} Z" fill="rgba(18,107,88,.16)"/><path d="${line('close_p50')}" fill="none" stroke="#126b58" stroke-width="2.1"/>${baseline}${marker}<text x="${left}" y="${height - 7}" fill="#667485" font-size="9">${lLbl}</text>${midLbl}<text x="${width - right}" y="${height - 7}" text-anchor="end" fill="#667485" font-size="9">${rLbl}</text>`;
+      let fanSvg = '';
+      let fBg = '';
+      let marker = '';
+      if (hasPred) {
+        const line = k => forecast.map((it, i) => `${i ? 'L' : 'M'}${xPred(i).toFixed(1)},${y(Number(it[k])).toFixed(1)}`).join(' ');
+        const upper = forecast.map((it, i) => `${i ? 'L' : 'M'}${xPred(i).toFixed(1)},${y(Number(it.close_p90)).toFixed(1)}`).join(' ');
+        const lower = [...forecast].reverse().map((it, ri) => `L${xPred(forecast.length - 1 - ri).toFixed(1)},${y(Number(it.close_p10)).toFixed(1)}`).join(' ');
+        fBg = hasHist ? `<rect x="${histRight.toFixed(1)}" y="${top}" width="${(width - right - histRight).toFixed(1)}" height="${height - top - bottom}" fill="rgba(15,107,88,.06)"/>` : '';
+        marker = hasHist ? `<line x1="${mx.toFixed(1)}" y1="${top}" x2="${mx.toFixed(1)}" y2="${height - bottom}" stroke="#9a6510" stroke-width="1.1" stroke-dasharray="3 3"/>` : '';
+        fanSvg = `<path d="${upper} ${lower} Z" fill="rgba(15,107,88,.16)"/><path d="${line('close_p50')}" fill="none" stroke="#0f6b58" stroke-width="2.1"/>`;
+      }
+
+      const lLbl = hasHist ? shortDate(history[0].timestamp) : '信号日';
+      const rLbl = hasPred ? (shortDate(predictions[predictions.length - 1].timestamp) || 'D10') : (hasHist ? shortDate(history[history.length - 1].timestamp) : '信号日');
+      const midLbl = (hasHist && hasPred) ? `<text x="${mx.toFixed(1)}" y="${height - 7}" text-anchor="middle" fill="#9a6510" font-size="9">信号日</text>` : '';
+
+      svg.innerHTML = `${fBg}${grid}${candles}${fanSvg}${baseline}${marker}<text x="${left}" y="${height - 7}" fill="#64748b" font-size="9">${lLbl}</text>${midLbl}<text x="${width - right}" y="${height - 7}" text-anchor="end" fill="#64748b" font-size="9">${rLbl}</text>`;
     }
 
     /* Navigation & Events */
     const VIEW_TITLES = {
-      today: ['今日决策', '盘后 30 秒看清仓位建议、Top-10 精选篮子与自选股体检'],
-      screener: ['全市场选股', '一键切换 V2 风控版与 V1 现网，按行业、市值、财务风险快速筛选'],
-      consensus: ['连续强势', '连续 2–3 个交易日稳定上榜的持续强势标的'],
-      system: ['系统与验收', '12 月封存盲测验收进度、风控规则速查与每日批次监控'],
+      today: ['今日决策', '盘后 30 秒看清市场温度护盾、Top-10 精选篮子与自选股排雷体检'],
+      screener: ['全市场选股', '仅保留 V3 正式交付版与 C2 预测增强版两套方法，支持代码/简称、行业与财务排雷筛选'],
+      consensus: ['连续强势', '连续 2–3 个交易日稳定上榜的持续强势标的（支持双引擎切换）'],
+      system: ['双引擎与风控', 'Modal T4 GPU 双引擎架构说明、G_BREADTH 护盾纪律与每日推拉监控'],
     };
 
     function switchView(view) {
@@ -1743,6 +2217,8 @@
       $('page-title').textContent = VIEW_TITLES[view][0];
       $('page-subtitle').textContent = VIEW_TITLES[view][1];
       $('date-select').hidden = (view === 'consensus' || view === 'system');
+      $('screener-mode-seg').style.display = (view === 'system') ? 'none' : 'inline-flex';
+      syncMethodButtons();
 
       if (view === 'today') loadTodayPage();
       else if (view === 'screener') loadScreener(false);
@@ -1755,6 +2231,7 @@
     $('date-select').addEventListener('change', e => {
       state.date = e.target.value;
       closeDetail();
+      syncMethodButtons();
       if (state.view === 'today') loadTodayPage();
       else if (state.view === 'screener') loadScreener(true);
     });
@@ -1765,13 +2242,11 @@
       else if (state.view === 'screener') await loadScreener(false);
       else if (state.view === 'consensus') await loadConsensus();
       else renderSystemPage();
-      toast('已刷新最新数据');
+      toast('已同步最新云端数据');
     });
 
-    $('today-strategy-seg').querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      state.todayStrategy = btn.dataset.strategy;
-      loadTodayPage();
+    $('screener-mode-seg').querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      if (!btn.disabled) setActiveMethod(btn.dataset.method);
     }));
 
     $('today-pool-select').addEventListener('change', e => {
@@ -1780,12 +2255,6 @@
     });
     $('today-pool-manage').addEventListener('click', () => openPoolDialog(state.pool));
     $('scr-pool-manage').addEventListener('click', () => openPoolDialog($('scr-pool-select').value));
-
-    $('screener-mode-seg').querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      state.screenerMode = btn.dataset.mode;
-      loadScreener(true);
-    }));
 
     let scrSearchTimer;
     $('search-form').addEventListener('submit', e => {
@@ -1842,7 +2311,7 @@
         renderPoolSelects();
         $('pool-dialog').close();
         await Promise.all([loadWatchlistHealth(), state.view === 'screener' ? loadScreener(true) : Promise.resolve()]);
-        toast(`已保存自选股池“${name}”`);
+        toast(`已保存股池“${name}”`);
       } catch (err) { toast(err.message); }
     });
 
@@ -1853,7 +2322,7 @@
         await loadMeta();
         await loadTodayPage();
       } catch (err) {
-        $('today-basket-body').innerHTML = `<tr><td colspan="8" class="empty">${escapeHtml(err.message)}</td></tr>`;
+        $('today-basket-body').innerHTML = `<tr><td colspan="9" class="empty">${escapeHtml(err.message)}</td></tr>`;
         toast(err.message);
       }
       if (window.lucide) lucide.createIcons();
