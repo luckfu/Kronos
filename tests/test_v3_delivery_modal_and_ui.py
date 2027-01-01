@@ -252,6 +252,209 @@ def test_webui_v3_delivery_and_dual_method_endpoints(tmp_path: Path, monkeypatch
     assert det_json["close_asof"] == pytest.approx(1520.0)
 
 
+def test_daily_ranking_detail_sanitizes_nan_and_falls_back_to_v3(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import importlib.util
+    import types
+
+    if importlib.util.find_spec("flask") is None:
+        pytest.skip("flask not installed in active Python environment")
+    if importlib.util.find_spec("plotly") is None:
+        plotly_stub = types.ModuleType("plotly")
+        plotly_go = types.ModuleType("plotly.graph_objects")
+        plotly_io = types.ModuleType("plotly.io")
+        plotly_sub = types.ModuleType("plotly.subplots")
+        plotly_go.Figure = object
+        plotly_sub.make_subplots = lambda *a, **kw: None
+        plotly_stub.graph_objects = plotly_go
+        plotly_stub.io = plotly_io
+        monkeypatch.setitem(sys.modules, "plotly", plotly_stub)
+        monkeypatch.setitem(sys.modules, "plotly.graph_objects", plotly_go)
+        monkeypatch.setitem(sys.modules, "plotly.io", plotly_io)
+        monkeypatch.setitem(sys.modules, "plotly.subplots", plotly_sub)
+
+    from webui import app as web_app
+
+    monkeypatch.setattr(web_app, "DAILY_PREDICTION_ROOT", tmp_path)
+    monkeypatch.setattr(
+        web_app,
+        "_fetch_ranking_history_remote",
+        lambda *args, **kwargs: (pd.DataFrame(columns=web_app.MARKET_DATA_COLUMNS), None),
+    )
+    monkeypatch.setattr(web_app, "query_remote_stock_name", lambda symbol, **kwargs: None)
+
+    dt = "2026-12-28"
+    c2_dir = tmp_path / dt / "full_market"
+    c2_dir.mkdir(parents=True)
+    (c2_dir / "summary.json").write_text(json.dumps({
+        "status": "complete",
+        "prediction_count": 1,
+        "batch_count": 1,
+        "fusion": {"enabled": True, "method": "FUSE_VAL_1E4_G44_VETO10"},
+    }), encoding="utf-8")
+    pd.DataFrame([{
+        "asof": dt, "code": "sh.600519", "sector_id": 15, "sector_label": "C15酒、饮料",
+        "size_percentile": 0.99, "close_asof": 1520.0, "predicted_return_d1": 0.01,
+        "predicted_return_d10": 0.05, "rank_d10": 1, "rank_fused": 1,
+        "score_fused": 0.95, "score_hidden": float("nan"), "p_g44_pit_neut_ridge": float("nan"),
+    }]).to_csv(c2_dir / "ranking.csv", index=False)
+    (c2_dir / "predictions.jsonl").write_text(json.dumps({
+        "asof": dt, "code": "sh.600519", "close_asof": 1520.0, "predictions": [],
+    }) + "\n", encoding="utf-8")
+
+    v3_dir = tmp_path / dt / "v3_delivery"
+    v3_dir.mkdir(parents=True)
+    (v3_dir / "summary.json").write_text(json.dumps({
+        "schema_version": 3, "status": "complete", "asof": dt, "eligible_count": 2,
+    }), encoding="utf-8")
+    pd.DataFrame([
+        {
+            "asof": dt, "rank_primary": 1, "code": "sh.600519", "sector_id": 15,
+            "sector_label": "C15酒、饮料", "size_percentile": 0.99, "close": 1520.0,
+            "vol20": 0.014, "primary_score": 0.98, "rank_percentile_primary": 1.0,
+            "p_g44_pit_neut_ridge": float("nan"), "p_g44_pit_veto_mask": 0.0,
+        },
+        {
+            "asof": dt, "rank_primary": 2, "code": "sz.000858", "sector_id": 15,
+            "sector_label": "C15酒、饮料", "size_percentile": 0.95, "close": 138.0,
+            "vol20": 0.018, "primary_score": 0.90, "rank_percentile_primary": 0.5,
+            "p_g44_pit_neut_ridge": 0.4, "p_g44_pit_veto_mask": 0.0,
+        },
+    ]).to_csv(v3_dir / "ranking_v3.csv", index=False)
+
+    def _reject_constant(token: str):
+        raise AssertionError(f"Non-standard JSON constant emitted: {token}")
+
+    client = web_app.app.test_client()
+    resp = client.get(f"/api/daily-rankings/{dt}/sh.600519")
+    assert resp.status_code == 200
+    parsed = json.loads(resp.get_data(as_text=True), parse_constant=_reject_constant)
+    assert parsed["ranking"]["score_hidden"] is None
+    assert parsed["ranking"]["p_g44_pit_neut_ridge"] is None
+    assert parsed["v3_delivery"]["pit_neut_ridge"] is None
+
+    # Symbol present in V3 but missing from C2 ranking.csv gracefully falls back to V3-only detail
+    resp_v3_only = client.get(f"/api/daily-rankings/{dt}/sz.000858")
+    assert resp_v3_only.status_code == 200
+    parsed_v3 = json.loads(resp_v3_only.get_data(as_text=True), parse_constant=_reject_constant)
+    assert parsed_v3["has_c2_forecast"] is False
+    assert parsed_v3["v3_delivery"]["rank_primary"] == 2
+
+
+def test_daily_rankings_top10_c2_handles_null_veto_and_keeps_sectors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import importlib.util
+    import types
+
+    if importlib.util.find_spec("flask") is None:
+        pytest.skip("flask not installed in active Python environment")
+    if importlib.util.find_spec("plotly") is None:
+        plotly_stub = types.ModuleType("plotly")
+        plotly_go = types.ModuleType("plotly.graph_objects")
+        plotly_io = types.ModuleType("plotly.io")
+        plotly_sub = types.ModuleType("plotly.subplots")
+        plotly_go.Figure = object
+        plotly_sub.make_subplots = lambda *a, **kw: None
+        plotly_stub.graph_objects = plotly_go
+        plotly_stub.io = plotly_io
+        monkeypatch.setitem(sys.modules, "plotly", plotly_stub)
+        monkeypatch.setitem(sys.modules, "plotly.graph_objects", plotly_go)
+        monkeypatch.setitem(sys.modules, "plotly.io", plotly_io)
+        monkeypatch.setitem(sys.modules, "plotly.subplots", plotly_sub)
+
+    from webui import app as web_app
+
+    monkeypatch.setattr(web_app, "DAILY_PREDICTION_ROOT", tmp_path)
+    monkeypatch.setattr(web_app, "query_remote_stock_name", lambda symbol, **kwargs: None)
+
+    dt = "2026-12-28"
+    c2_dir = tmp_path / dt / "full_market"
+    c2_dir.mkdir(parents=True)
+    (c2_dir / "summary.json").write_text(json.dumps({
+        "status": "complete",
+        "prediction_count": 2,
+        "batch_count": 1,
+        "fusion": {"enabled": True, "method": "FUSE_VAL_1E4_G44_VETO10"},
+    }), encoding="utf-8")
+    pd.DataFrame([
+        {
+            "asof": dt, "code": "sh.600519", "sector_id": 15, "sector_label": "C15酒、饮料",
+            "size_percentile": 0.99, "close_asof": 1520.0, "predicted_return_d1": 0.01,
+            "predicted_return_d10": 0.05, "rank_d10": 1, "rank_fused": 1,
+            "score_fused": 0.95, "score_val1e4": 0.95, "p_g44_pit_veto_mask": None,
+        },
+        {
+            "asof": dt, "code": "sz.000001", "sector_id": 66, "sector_label": "J66货币金融",
+            "size_percentile": 0.90, "close_asof": 11.2, "predicted_return_d1": -0.01,
+            "predicted_return_d10": -0.02, "rank_d10": 2, "rank_fused": 2,
+            "score_fused": 0.50, "score_val1e4": 0.50, "p_g44_pit_veto_mask": 0.0,
+        },
+    ]).to_csv(c2_dir / "ranking.csv", index=False)
+    (c2_dir / "top10_c2_enhanced.json").write_text(json.dumps({
+        "asof": dt,
+        "top10": [
+            {"rank": 1, "code": "sh.600519", "p_g44_pit_veto_mask": None, "note": "null-safe"},
+            {"rank": 2, "code": "sz.000001", "p_g44_pit_veto_mask": "not-a-number"},
+        ],
+    }), encoding="utf-8")
+
+    client = web_app.app.test_client()
+    resp = client.get(f"/api/daily-rankings?asof={dt}&sector=C15酒、饮料")
+    assert resp.status_code == 200
+    payload = resp.get_json()
+    assert payload["total"] == 1
+    assert payload["sectors"] == ["C15酒、饮料", "J66货币金融"]
+    assert len(payload["top10"]) == 2
+    assert payload["top10"][0]["rank_d10_market"] == 1
+
+
+def test_system_shield_aligns_exposure_to_g_breadth_on_rapid_drop(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import importlib.util
+    import types
+
+    if importlib.util.find_spec("flask") is None:
+        pytest.skip("flask not installed in active Python environment")
+    if importlib.util.find_spec("plotly") is None:
+        plotly_stub = types.ModuleType("plotly")
+        plotly_go = types.ModuleType("plotly.graph_objects")
+        plotly_io = types.ModuleType("plotly.io")
+        plotly_sub = types.ModuleType("plotly.subplots")
+        plotly_go.Figure = object
+        plotly_sub.make_subplots = lambda *a, **kw: None
+        plotly_stub.graph_objects = plotly_go
+        plotly_stub.io = plotly_io
+        monkeypatch.setitem(sys.modules, "plotly", plotly_stub)
+        monkeypatch.setitem(sys.modules, "plotly.graph_objects", plotly_go)
+        monkeypatch.setitem(sys.modules, "plotly.io", plotly_io)
+        monkeypatch.setitem(sys.modules, "plotly.subplots", plotly_sub)
+
+    from webui import app as web_app
+
+    monkeypatch.setattr(web_app, "DAILY_PREDICTION_ROOT", tmp_path)
+    monkeypatch.setattr(web_app, "WEBUI_READINESS_JSON_PATH", tmp_path / "missing_readiness.json")
+    for dt, b20 in [
+        ("2026-12-18", 0.55),
+        ("2026-12-21", 0.54),
+        ("2026-12-22", 0.52),
+        ("2026-12-23", 0.48),
+        ("2026-12-24", 0.43),
+        ("2026-12-25", 0.38),
+    ]:
+        d_full = tmp_path / dt / "full_market"
+        d_full.mkdir(parents=True)
+        (d_full / "summary.json").write_text(json.dumps({
+            "status": "complete",
+            "prediction_count": 100,
+            "regime": {"breadth_ma20": b20},
+        }), encoding="utf-8")
+
+    resp = web_app.app.test_client().get("/api/system/shield-and-readiness")
+    assert resp.status_code == 200
+    shield = resp.get_json()["shield"]
+    assert shield["G_BREADTH"] == 1
+    assert shield["G_HYBRID_MIN"] == 0
+    assert shield["active_rule"] == "G_BREADTH"
+    assert shield["target_exposure_ratio"] == 0.5
+
+
 def test_no_secrets_or_file_urls_in_new_files() -> None:
     kg_prefix = "KGAT" + "_"
     pg_prefix = "postgresql" + "://"

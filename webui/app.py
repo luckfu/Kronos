@@ -2377,6 +2377,8 @@ def system_shield_and_readiness():
             dtype=float,
         )
         shield = {'available': True, **CausalRegimeShield.decide_asof_tier(b_series)}
+        shield['active_rule'] = 'G_BREADTH'
+        shield['target_exposure_ratio'] = {0: 0.0, 1: 0.5, 2: 1.0}[int(shield['G_BREADTH'])]
 
     readiness = None
     if WEBUI_READINESS_JSON_PATH.is_file():
@@ -2881,6 +2883,65 @@ def v3_delivery_rankings():
         return jsonify({'error': str(exc)}), 400
 
 
+def _clean_json_scalar(value):
+    if value is None:
+        return None
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, float) and not np.isfinite(value):
+        return None
+    if not isinstance(value, (list, dict, tuple, set, str, bytes, bool)) and pd.isna(value):
+        return None
+    return value
+
+
+def _annotate_c2_ranking(frame, fusion, has_fused):
+    """Explain the published market ranks before applying pool, page or V3 health joins."""
+    # Keep this separate: rank_d10 is reassigned inside custom pools.
+    frame['rank_d10_market'] = frame['rank_d10']
+    if 'score_hidden' in frame:
+        hidden = pd.to_numeric(frame['score_hidden'], errors='coerce').replace([np.inf, -np.inf], np.nan)
+        frame['rank_hidden'] = hidden.rank(ascending=False, method='average')
+    else:
+        frame['rank_hidden'] = None
+
+    method = fusion.get('method')
+    pit = fusion.get('pit_veto_status') or {}
+    native_mask = 'p_g44_pit_veto_mask' in frame
+    veto = pd.to_numeric(frame['p_g44_pit_veto_mask'], errors='coerce').gt(0.5) if native_mask else None
+    applied = None
+    if not has_fused:
+        applied = False
+    elif native_mask and 'score_val1e4' in frame and veto.any():
+        # Historical enrichment updates the CSV, not the original FUSE_RIDGE_C2 summary.
+        # A veto shifts the percentile down by 1; a health badge alone isn't proof.
+        scores = pd.to_numeric(frame['score_fused'], errors='coerce')
+        if scores[veto].le(0).all() and scores[~veto].gt(0).all():
+            applied = True
+        elif scores[veto].gt(0).all():
+            applied = False
+    elif isinstance(pit.get('enabled'), bool):
+        applied = pit['enabled']
+    elif method == 'FUSE_VAL_1E4_G44_VETO10':
+        applied = True
+    elif method in ('FUSE_RIDGE_C2', 'FUSE_VAL_1E4'):
+        applied = False
+
+    # score_fused can be a post-veto percentile (including negative values).
+    # Only the unpenalized 50/50 score belongs in the 0–100 display column.
+    if has_fused and 'score_val1e4' in frame:
+        frame['score_composite'] = frame['score_val1e4']
+    elif has_fused and applied is False:
+        frame['score_composite'] = frame['score_fused']
+    else:
+        frame['score_composite'] = None
+    return {
+        'g44_applied': applied,
+        'veto_count': (int(veto.sum()) if native_mask else pit.get('veto_count')) if applied else None,
+        'health_source': 'c2' if native_mask else None,
+    }
+
+
 @app.route('/api/daily-rankings')
 def daily_rankings():
     try:
@@ -2903,6 +2964,7 @@ def daily_rankings():
             and pd.to_numeric(frame['score_fused'], errors='coerce').notna().any()
         )
         active_sort = 'fused' if (has_fused and sort_mode == 'fused') else 'c2'
+        c2_ranking = _annotate_c2_ranking(frame, summary.get('fusion') or {}, has_fused)
         pool_raw = request.args.get('pool', '').strip()
         pool_symbols = []
         if pool_raw:
@@ -2913,7 +2975,6 @@ def daily_rankings():
             pool_symbols = list(dict.fromkeys(pool_symbols))
             if not pool_symbols:
                 raise ValueError('自定义股池没有有效的 A 股代码')
-            frame = frame[frame['code'].astype(str).str.lower().isin(pool_symbols)]
         exclude_veto = request.args.get('exclude_veto', '').strip().lower() in ('1', 'true', 'yes')
         # Cross-reference PIT health from same-day V3 delivery if ranking.csv predates G44 columns
         if 'p_g44_pit_veto_mask' not in frame.columns:
@@ -2925,8 +2986,13 @@ def daily_rankings():
                     if len(pit_cols) > 1:
                         pit_df = pd.read_csv(v3_csv, usecols=pit_cols)
                         frame = frame.merge(pit_df, on='code', how='left')
+                        c2_ranking['health_source'] = 'v3'
                 except (OSError, ValueError):
                     pass
+        # The sector-constrained basket can contain stocks outside the first page.
+        market_frame = frame
+        if pool_raw:
+            frame = frame[frame['code'].astype(str).str.lower().isin(pool_symbols)]
         if exclude_veto and 'p_g44_pit_veto_mask' in frame.columns:
             frame = frame[pd.to_numeric(frame['p_g44_pit_veto_mask'], errors='coerce').fillna(0.0) <= 0.5]
         if query:
@@ -3001,22 +3067,39 @@ def daily_rankings():
         if top10_c2_path.is_file():
             try:
                 t10_doc = json.loads(top10_c2_path.read_text(encoding='utf-8'))
-                for item in t10_doc.get('top10') or []:
-                    it = dict(item)
+                items = t10_doc.get('top10') or []
+                if t10_doc.get('asof', asof) != asof:
+                    items = []
+                fields = ['rank_d10_market', 'rank_hidden', 'score_composite', 'rank_fused',
+                          'rank_percentile_fused', 'p_g44_pit_veto_mask', 'p_g44_pit_neut_ridge']
+                item_codes = [item.get('code') for item in items if item.get('code')]
+                matched = market_frame[market_frame['code'].isin(item_codes)]
+                market = {row['code']: row for row in matched.to_dict('records')}
+                for item in items:
+                    it = {k: _clean_json_scalar(v) for k, v in item.items()}
+                    source = market.get(it.get('code'), {})
+                    for key in fields:
+                        num_val = _json_number(source.get(key))
+                        if num_val is not None:
+                            it[key] = int(num_val) if key in ('rank_d10_market', 'rank_fused') else num_val
+                    veto_num = _json_number(it.get('p_g44_pit_veto_mask'))
+                    if veto_num is not None:
+                        it['pit_vetoed'] = bool(veto_num > 0.5)
                     it['name'] = ranking_row_stock_name(it)
                     top10_c2.append(it)
             except (OSError, json.JSONDecodeError):
                 top10_c2 = []
         sectors = sorted(
-            value for value in pd.read_csv(path / 'ranking.csv', usecols=['sector_label'])['sector_label'].dropna().unique()
+            value for value in market_frame['sector_label'].dropna().unique()
             if value and str(value).lower() != 'unknown'
-        )
+        ) if 'sector_label' in market_frame.columns else []
         return jsonify({
             'asof': asof,
             'status': summary.get('status'),
             'method': 'c2_enhanced',
             'model': summary.get('model') or {},
             'fusion': summary.get('fusion'),
+            'c2_ranking': c2_ranking,
             'regime': summary.get('regime'),
             'fusion_available': bool(has_fused),
             'sort': active_sort,
@@ -3204,6 +3287,31 @@ def daily_ranking_consensus():
         return jsonify({'error': str(exc)}), 400
 
 
+def _build_v3_only_detail(asof, normalized, v3_rec_raw, v3_info):
+    chart_history = ranking_chart_history(normalized, asof)
+    close_val = _json_number(v3_rec_raw.get('close')) if 'close' in v3_rec_raw else None
+    if (close_val is None or close_val <= 0) and chart_history['history']:
+        close_val = _json_number(chart_history['history'][-1].get('close'))
+    sec_id = _json_number(v3_rec_raw.get('sector_id')) if 'sector_id' in v3_rec_raw else None
+    return {
+        'asof': asof,
+        'code': normalized,
+        'name': ranking_row_stock_name({'code': normalized}),
+        'sector_id': int(sec_id) if sec_id is not None else None,
+        'sector_label': str(v3_rec_raw.get('sector_label') or ''),
+        'size_percentile': _json_number(v3_rec_raw.get('size_percentile')) if 'size_percentile' in v3_rec_raw else None,
+        'close_asof': close_val,
+        'has_c2_forecast': False,
+        'predictions': [],
+        'ranking': {},
+        'model': {'model_release': 'v3-g62-g44-modal-gpu'},
+        'history': chart_history['history'],
+        'history_source': chart_history['history_source'],
+        'history_note': chart_history['history_note'],
+        'v3_delivery': v3_info,
+    }
+
+
 @app.route('/api/daily-rankings/<asof>/<symbol>')
 def daily_ranking_detail(asof, symbol):
     try:
@@ -3233,18 +3341,20 @@ def daily_ranking_detail(asof, symbol):
                     v3_hit = v3_df[v3_df['code'].astype(str) == normalized]
                     if not v3_hit.empty:
                         v3_rec_raw = v3_hit.iloc[0].to_dict()
-                        veto_v = v3_rec_raw.get('p_g44_pit_veto_mask')
+                        veto_v = _json_number(v3_rec_raw.get('p_g44_pit_veto_mask'))
+                        rk_primary = _json_number(v3_rec_raw.get('rank_primary'))
+                        rk_backup = _json_number(v3_rec_raw.get('rank_backup')) if 'rank_backup' in v3_rec_raw else None
                         v3_info = {
                             'primary_signal': v3_meta.get('primary_signal') or 'G62_FULL_G44_VETO10',
                             'active_backbone': v3_meta.get('active_backbone') or 'G62_FULL',
                             'eligible_count': int(v3_meta.get('eligible_count', 0)),
-                            'rank_primary': int(v3_rec_raw['rank_primary']) if pd.notna(v3_rec_raw.get('rank_primary')) else None,
-                            'rank_backup': int(v3_rec_raw['rank_backup']) if 'rank_backup' in v3_rec_raw and pd.notna(v3_rec_raw.get('rank_backup')) else None,
-                            'rank_percentile_primary': float(v3_rec_raw['rank_percentile_primary']) if pd.notna(v3_rec_raw.get('rank_percentile_primary')) else None,
-                            'primary_score': float(v3_rec_raw['primary_score']) if pd.notna(v3_rec_raw.get('primary_score')) else None,
-                            'vol20': float(v3_rec_raw['vol20']) if 'vol20' in v3_rec_raw and pd.notna(v3_rec_raw.get('vol20')) else None,
-                            'pit_neut_ridge': float(v3_rec_raw['p_g44_pit_neut_ridge']) if 'p_g44_pit_neut_ridge' in v3_rec_raw and pd.notna(v3_rec_raw.get('p_g44_pit_neut_ridge')) else None,
-                            'pit_vetoed': bool(veto_v is not None and pd.notna(veto_v) and float(veto_v) > 0.5),
+                            'rank_primary': int(rk_primary) if rk_primary is not None else None,
+                            'rank_backup': int(rk_backup) if rk_backup is not None else None,
+                            'rank_percentile_primary': _json_number(v3_rec_raw.get('rank_percentile_primary')),
+                            'primary_score': _json_number(v3_rec_raw.get('primary_score')),
+                            'vol20': _json_number(v3_rec_raw.get('vol20')) if 'vol20' in v3_rec_raw else None,
+                            'pit_neut_ridge': _json_number(v3_rec_raw.get('p_g44_pit_neut_ridge')) if 'p_g44_pit_neut_ridge' in v3_rec_raw else None,
+                            'pit_vetoed': bool(veto_v is not None and veto_v > 0.5),
                         }
             except (OSError, ValueError, json.JSONDecodeError):
                 v3_info = None
@@ -3258,27 +3368,7 @@ def daily_ranking_detail(asof, symbol):
                 raise
 
         if not c2_available:
-            chart_history = ranking_chart_history(normalized, asof)
-            close_val = float(v3_rec_raw['close']) if 'close' in v3_rec_raw and pd.notna(v3_rec_raw.get('close')) else None
-            if (close_val is None or close_val <= 0) and chart_history['history']:
-                close_val = float(chart_history['history'][-1]['close'])
-            return jsonify({
-                'asof': asof,
-                'code': normalized,
-                'name': ranking_row_stock_name({'code': normalized}),
-                'sector_id': int(v3_rec_raw['sector_id']) if 'sector_id' in v3_rec_raw and pd.notna(v3_rec_raw.get('sector_id')) else None,
-                'sector_label': str(v3_rec_raw.get('sector_label') or ''),
-                'size_percentile': float(v3_rec_raw['size_percentile']) if 'size_percentile' in v3_rec_raw and pd.notna(v3_rec_raw.get('size_percentile')) else None,
-                'close_asof': close_val,
-                'has_c2_forecast': False,
-                'predictions': [],
-                'ranking': {},
-                'model': {'model_release': 'v3-g62-g44-modal-gpu'},
-                'history': chart_history['history'],
-                'history_source': chart_history['history_source'],
-                'history_note': chart_history['history_note'],
-                'v3_delivery': v3_info,
-            })
+            return jsonify(_build_v3_only_detail(asof, normalized, v3_rec_raw, v3_info))
 
         ranking = pd.read_csv(path / 'ranking.csv')
         pool_raw = request.args.get('pool', '').strip()
@@ -3303,6 +3393,8 @@ def daily_ranking_detail(asof, symbol):
                 ranking['rank_fused'] = np.arange(1, len(ranking) + 1)
         matches = ranking[ranking['code'] == normalized]
         if matches.empty:
+            if v3_info is not None and v3_rec_raw is not None:
+                return jsonify(_build_v3_only_detail(asof, normalized, v3_rec_raw, v3_info))
             return jsonify({'error': f'{normalized} 未进入 {asof} 预测截面'}), 404
         prediction = None
         with (path / 'predictions.jsonl').open() as stream:
@@ -3315,7 +3407,7 @@ def daily_ranking_detail(asof, symbol):
             return jsonify({'error': f'{normalized} 缺少预测详情'}), 404
         rank = matches.iloc[0].to_dict()
         prediction['ranking'] = {
-            key: value.item() if isinstance(value, np.generic) else value
+            key: _clean_json_scalar(value)
             for key, value in rank.items()
         }
         prediction['name'] = ranking_row_stock_name(rank)
@@ -3342,16 +3434,17 @@ def daily_ranking_detail(asof, symbol):
                     v2_hit = v2_df[v2_df['code'].astype(str) == normalized]
                     if not v2_hit.empty:
                         rec = v2_hit.iloc[0].to_dict()
-                        veto_v = rec.get('p_g44_pit_veto_mask')
+                        veto_v = _json_number(rec.get('p_g44_pit_veto_mask'))
+                        v2_rk = _json_number(rec.get('rank_primary'))
                         prediction['v2_shadow'] = {
                             'primary_signal': v2_meta.get('primary_signal'),
                             'eligible_count': int(v2_meta.get('eligible_count', 0)),
-                            'rank_primary': int(rec['rank_primary']) if pd.notna(rec.get('rank_primary')) else None,
-                            'rank_percentile_primary': float(rec['rank_percentile_primary']) if pd.notna(rec.get('rank_percentile_primary')) else None,
-                            'primary_score': float(rec['primary_score']) if pd.notna(rec.get('primary_score')) else None,
-                            'vol20': float(rec['vol20']) if pd.notna(rec.get('vol20')) else None,
-                            'pit_neut_ridge': float(rec['p_g44_pit_neut_ridge']) if 'p_g44_pit_neut_ridge' in rec and pd.notna(rec.get('p_g44_pit_neut_ridge')) else None,
-                            'pit_vetoed': bool(veto_v is not None and pd.notna(veto_v) and float(veto_v) > 0.5),
+                            'rank_primary': int(v2_rk) if v2_rk is not None else None,
+                            'rank_percentile_primary': _json_number(rec.get('rank_percentile_primary')),
+                            'primary_score': _json_number(rec.get('primary_score')),
+                            'vol20': _json_number(rec.get('vol20')),
+                            'pit_neut_ridge': _json_number(rec.get('p_g44_pit_neut_ridge')) if 'p_g44_pit_neut_ridge' in rec else None,
+                            'pit_vetoed': bool(veto_v is not None and veto_v > 0.5),
                         }
             except (OSError, ValueError, json.JSONDecodeError):
                 pass

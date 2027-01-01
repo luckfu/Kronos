@@ -13,19 +13,19 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f2f5f9;
+      --bg: #f3f6f7;
       --surface: #ffffff;
-      --surface-2: #f7f9fc;
+      --surface-2: #f7f9fa;
       --surface-3: #eef3f8;
-      --text: #101924;
+      --text: #122733;
       --text-soft: #334155;
-      --muted: #64748b;
-      --line: #dfe6ef;
+      --muted: #60717c;
+      --line: #e2e8eb;
       --line-soft: #edf1f7;
-      --accent: #0f6b58;
+      --accent: #0c6a58;
       --accent-dark: #0a5243;
       --accent-soft: #e5f4f0;
-      --accent-ring: rgba(15, 107, 88, .16);
+      --accent-ring: rgba(12, 106, 88, .16);
       --blue: #1c58cf;
       --blue-soft: #e9f0ff;
       --gold: #b7740b;
@@ -38,18 +38,17 @@
       --warn-soft: #fdf4e3;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .03);
       --shadow: 0 14px 36px rgba(15, 25, 38, .08);
-      --radius: 13px;
+      --radius: 12px;
       --radius-sm: 9px;
       font-family: Inter, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
+    [hidden], #page-subtitle:empty { display: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     body {
       margin: 0;
       color: var(--text);
-      background:
-        radial-gradient(960px 380px at 18% -6%, rgba(15, 107, 88, .065), transparent 65%),
-        radial-gradient(840px 340px at 88% -8%, rgba(28, 88, 207, .055), transparent 62%),
-        var(--bg);
+      background: var(--bg);
       font-size: 14px;
       -webkit-font-smoothing: antialiased;
     }
@@ -59,7 +58,7 @@
     /* App Shell */
     .app { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
     .sidebar {
-      background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+      background: #ffffff;
       border-right: 1px solid var(--line);
       padding: 20px 15px 18px;
       display: flex;
@@ -113,32 +112,12 @@
     .nav button:hover { background: var(--surface-2); color: var(--text); }
     .nav button.active {
       color: var(--accent);
-      background: linear-gradient(90deg, var(--accent-soft), rgba(229, 244, 240, .45));
-      border-color: rgba(15, 107, 88, .16);
+      background: var(--accent-soft);
+      border-color: transparent;
       font-weight: 700;
-      box-shadow: 0 2px 6px rgba(15, 107, 88, .06);
+      box-shadow: none;
     }
     .nav svg { width: 17px; height: 17px; flex: 0 0 auto; }
-
-    .engine-card-mini {
-      margin-top: 18px;
-      padding: 12px;
-      border-radius: 11px;
-      background: linear-gradient(145deg, #f5faf8 0%, #f7f9fd 100%);
-      border: 1px solid rgba(15, 107, 88, .15);
-      font-size: 11px;
-      line-height: 1.55;
-      color: var(--text-soft);
-    }
-    .engine-card-mini strong {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--accent-dark);
-      font-size: 12px;
-      margin-bottom: 4px;
-    }
-    .engine-card-mini svg { width: 14px; height: 14px; color: var(--accent); }
 
     .sidebar-status {
       margin-top: auto;
@@ -159,9 +138,7 @@
     .main { min-width: 0; display: flex; flex-direction: column; }
     .topbar {
       min-height: 68px;
-      background: rgba(255, 255, 255, .88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: #ffffff;
       border-bottom: 1px solid var(--line);
       padding: 10px 26px;
       display: flex;
@@ -211,23 +188,10 @@
     }
     .method-switch button.active[data-method="c2_enhanced"] {
       background: var(--surface);
-      color: var(--blue);
+      color: var(--accent);
       font-weight: 700;
       box-shadow: 0 1px 4px rgba(15, 25, 38, .10);
     }
-    .method-tag {
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 99px;
-      font-weight: 700;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .method-switch button[data-method="c2_enhanced"] .method-tag {
-      background: var(--blue-soft);
-      color: var(--blue);
-    }
-
     .control, .icon-button, .btn {
       height: 36px;
       border: 1px solid var(--line);
@@ -281,7 +245,7 @@
 
     /* Stage & Pages */
     .stage {
-      padding: 22px 26px 40px;
+      padding: 20px 26px 40px;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 18px;
@@ -324,106 +288,6 @@
     .card-title p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
-    /* Hero Market Temperature & Shield Card */
-    .hero-shield {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-sm);
-      padding: 20px 22px;
-      margin-bottom: 18px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 18px 26px;
-      align-items: center;
-      position: relative;
-      overflow: hidden;
-      border-left: 5px solid var(--accent);
-    }
-    .hero-shield.tier-0 {
-      border-left-color: var(--up);
-      background: linear-gradient(105deg, rgba(198, 57, 50, .055) 0%, #ffffff 48%);
-    }
-    .hero-shield.tier-1 {
-      border-left-color: var(--warn);
-      background: linear-gradient(105deg, rgba(154, 101, 16, .065) 0%, #ffffff 48%);
-    }
-    .hero-shield.tier-2 {
-      border-left-color: var(--down);
-      background: linear-gradient(105deg, rgba(20, 122, 86, .065) 0%, #ffffff 48%);
-    }
-    .hero-kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
-    .hero-headline {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .hero-headline small { font-size: 13px; font-weight: 600; color: var(--muted); }
-    .hero-desc { margin: 8px 0 0; color: var(--text-soft); font-size: 13px; line-height: 1.58; }
-
-    /* Temperature Gauge */
-    .breadth-gauge { margin-top: 13px; max-width: 480px; }
-    .gauge-track {
-      position: relative;
-      height: 8px;
-      border-radius: 99px;
-      background: linear-gradient(90deg,
-        rgba(198, 57, 50, .28) 0%,
-        rgba(198, 57, 50, .28) 30%,
-        rgba(183, 116, 11, .30) 30%,
-        rgba(183, 116, 11, .30) 45%,
-        rgba(20, 122, 86, .30) 45%,
-        rgba(20, 122, 86, .30) 100%);
-      border: 1px solid rgba(15, 23, 42, .06);
-    }
-    .gauge-tick {
-      position: absolute;
-      top: -3px;
-      bottom: -3px;
-      width: 1.5px;
-      background: rgba(15, 23, 42, .25);
-    }
-    .gauge-pin {
-      position: absolute;
-      top: 50%;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: var(--text);
-      border: 2.5px solid #fff;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, .30);
-      transform: translate(-50%, -50%);
-      transition: left .3s ease;
-    }
-    .gauge-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 5px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .mini-stat {
-      padding: 11px 13px;
-      background: rgba(247, 249, 252, .9);
-      border: 1px solid var(--line-soft);
-      border-radius: 10px;
-    }
-    .mini-stat span { display: block; color: var(--muted); font-size: 11px; font-weight: 600; margin-bottom: 4px; }
-    .mini-stat strong { display: block; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .mini-stat small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
     /* Pills & Rank Medals */
     .pill {
       display: inline-flex;
@@ -437,6 +301,7 @@
     }
     .pill-green { background: var(--down-soft); color: var(--down); }
     .pill-yellow { background: var(--warn-soft); color: var(--warn); }
+    .pill-orange { background: #fff0e3; color: #a4420a; }
     .pill-red { background: var(--up-soft); color: var(--up); }
     .pill-blue { background: var(--blue-soft); color: var(--blue); }
     .pill-gold { background: var(--gold-soft); color: var(--gold); }
@@ -459,12 +324,6 @@
     .rank-badge.top-1 { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border-color: #fcd34d; }
     .rank-badge.top-2 { background: linear-gradient(135deg, #f1f5f9, #e2e8f0); color: #334155; border-color: #cbd5e1; }
     .rank-badge.top-3 { background: linear-gradient(135deg, #ffedd5, #fed7aa); color: #9a3412; border-color: #fdba74; }
-
-    /* Weight Bar inside Basket */
-    .weight-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 78px; }
-    .weight-bar { width: 68px; height: 5px; background: var(--line-soft); border-radius: 99px; overflow: hidden; }
-    .weight-fill { height: 100%; border-radius: 99px; background: var(--accent); }
-    .weight-fill.muted-fill { background: #cbd5e1; }
 
     /* Segmented Controls */
     .segmented {
@@ -618,6 +477,16 @@
     .pager button:disabled { opacity: .42; cursor: default; }
 
     /* Watchlist Health Summary Bar */
+    .rank-band { display: inline-grid; justify-items: start; gap: 3px; vertical-align: middle; }
+    .rank-band small { color: var(--muted); font-size: 11px; font-weight: 500; white-space: nowrap; }
+    #detail-buffer .rank-band { justify-items: end; }
+    #detail-buffer-note { margin: -2px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    #watchlist-content td small { display: block; }
+    #watchlist-health-bar strong { overflow-wrap: anywhere; }
+    @media (max-width: 600px) {
+      #watchlist-content :is(th, td) { padding-inline: 8px; }
+      #watchlist-content .stock-cell small { max-width: 96px; white-space: normal; }
+    }
     .health-bar {
       padding: 11px 20px;
       background: var(--surface-2);
@@ -739,7 +608,7 @@
     .legend-close i { border-top: 2px dashed var(--warn); background: transparent; }
     .detail-facts { padding: 13px 18px; display: grid; gap: 9px; font-size: 12px; }
     .fact { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .fact span { color: var(--muted); }
+    .fact > span { color: var(--muted); }
     .fact strong { text-align: right; font-weight: 700; }
     .detail-note {
       margin: 0;
@@ -805,7 +674,6 @@
         overflow-y: auto;
         z-index: 25;
       }
-      .hero-shield { grid-template-columns: minmax(0, 1fr); }
       .sys-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 820px) {
@@ -822,17 +690,222 @@
         background: rgba(255, 255, 255, .96);
         backdrop-filter: blur(10px);
       }
-      .brand, .nav-label, .engine-card-mini, .sidebar-status { display: none; }
+      .brand, .nav-label, .sidebar-status { display: none; }
       .nav { width: 100%; grid-template-columns: repeat(4, 1fr); gap: 2px; }
       .nav button { flex-direction: column; justify-content: center; gap: 3px; font-size: 11px; min-height: 52px; padding: 4px 2px; text-align: center; }
       .topbar { padding: 10px 14px; height: auto; flex-wrap: wrap; }
       .stage { padding: 14px 12px 24px; }
-      .hero-shield { padding: 16px; }
-      .hero-metrics { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .mini-stat { padding: 9px 10px; }
       .consensus-table-wrap { display: none; }
       .consensus-cards { display: grid; }
       .detail { inset: auto 10px 72px 10px; width: auto; max-height: 76vh; }
+    }
+
+    /* Today: size the content by the space left after opening the detail drawer. */
+    body[data-view="today"] #page-subtitle { color: #875308; font-weight: 600; }
+    .unavailable .status-dot { background: var(--warn); box-shadow: none; }
+    .detail[aria-busy="true"] > :not(.detail-head) { visibility: hidden; }
+    .fact[hidden], .health-bar[hidden] { display: none; }
+    #page-today { container: today ranking / inline-size; }
+    #page-screener { container: ranking / inline-size; }
+    #page-today .card { margin-bottom: 16px; box-shadow: 0 2px 2px #12273304; }
+    #page-today .card-head { padding: 12px 24px; }
+    #page-today .hero-shield {
+      display: grid;
+      grid-template-columns: minmax(276px, 1.42fr) 2fr 1fr 1fr;
+      align-items: stretch;
+      padding: 24px 0;
+      min-height: 136px;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric { display: grid; grid-template-rows: auto 1fr; gap: 10px; padding: 4px clamp(16px, 2.35cqi, 36px) 0; }
+    .metric + .metric { border-left: 1px solid var(--line); }
+    .metric h2 { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .metric small { display: inline-block; padding-left: 8px; margin-left: 4px; border-left: 1px solid var(--line); font-size: 12px; font-weight: 400; }
+    .metric-value { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+    .metric-value strong { color: var(--text); font-size: 28px; line-height: 1.1; letter-spacing: -.025em; }
+    #hero-headline { font-size: 48px; letter-spacing: -.045em; }
+    .tier-label { padding: 5px 9px; margin-left: 6px; border-radius: 6px; background: #eff3f5; font-size: 13px; font-weight: 600; }
+    .tier-label.tier-0, .tier-label.tier-1 { background: #fff3dc; color: #875308; }
+    .tier-label.tier-2 { background: var(--accent-soft); color: var(--accent); }
+    .breadth .metric-value { gap: 16px; }
+    .gauge-track {
+      flex: 1; min-width: 178px; height: 6px; position: relative; border-radius: 4px;
+      background: linear-gradient(90deg,#dee6e9 0 30%,#e8b45f 30% 45%,#c7dfd9 45% 100%);
+    }
+    .gauge-track span { position: absolute; top: 11px; transform: translateX(-50%); font-size: 11px; }
+    .gauge-track span::before { content: ''; display: block; margin: -3px auto 1px; width: 1px; height: 4px; background: #a2b4ba; }
+    #hero-gauge-pin { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 13px; height: 13px; border-radius: 50%; background: var(--text); border: 2px solid white; box-shadow: 0 1px 3px #12273340; }
+    #today-notice:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-radius: 9px; background: #fff3dc; color: #784906; margin: 0 0 16px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+    #basket-card .card-head { padding-block: 9px; }
+    #basket-card h2 { margin: 0; font-size: 18px; }
+    #basket-card h2 small { margin-left: 5px; color: var(--accent); font-size: 15px; font-weight: 600; }
+    #basket-card .card-actions { gap: 16px; }
+    #basket-card button { cursor: pointer; background: none; border: 0; padding: 0; }
+    #basket-card .card-actions button { font-size: 13px; color: var(--muted); min-height: 40px; }
+    #basket-card .card-actions button::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+    #basket-card button[aria-expanded="true"]::after { transform: rotate(225deg); margin-bottom: 0; }
+    #basket-card .card-actions button:is(:hover, [aria-expanded="true"]) { color: var(--accent); }
+    #basket-card button:disabled { opacity: .55; cursor: default; }
+    #basket-rules { margin: 0; padding: 14px 24px; color: var(--text-soft); line-height: 1.85; font-size: 13px; border-bottom: 1px solid var(--line); }
+    #today-basket { min-width: 0; }
+    #today-basket th { font-size: 12px; font-weight: 600; padding: 11px 12px; }
+    #today-basket td { font-size: 14px; }
+    #today-basket tr[data-code] td { padding: 4px 12px; height: 54px; }
+    #today-basket :is(th, td):first-child:not([colspan]) { padding-left: 24px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    #today-basket :is(th, td):last-child:not([colspan]) { padding-right: 24px; }
+    #today-basket td:nth-child(3) { white-space: normal; overflow-wrap: anywhere; max-width: 160px; color: var(--text-soft); }
+    #today-basket .stock-link { display: block; text-align: left; line-height: 1.35; min-height: 44px; }
+    #today-basket .stock-link strong { display: block; max-width: 10em; font-size: 15px; white-space: normal; overflow-wrap: anywhere; }
+    #today-basket .stock-link small { font-size: 12px; color: var(--muted); }
+    #today-basket .stock-link:hover strong { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    #today-basket .pill { font-size: 12px; font-weight: 500; }
+    #today-basket :is(.pill-green, .pill-blue) { color: var(--accent); background: none; padding: 0; }
+    #today-basket :is(.pill-green, .pill-blue)::before { content: '✓'; padding-right: 2px; }
+    #basket-card[data-basket="v3"] th:nth-child(5), .weight-cell { color: var(--accent); }
+    .weight-cell { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; }
+    .weight-cell strong { min-width: 6.2ch; }
+    .weight-bar { width: 58px; height: 5px; background: #e8efee; border-radius: 6px; }
+    .weight-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+    #today-basket .empty { height: 164px; white-space: normal; }
+    #today-basket[aria-busy="true"] .empty { height: 540px; vertical-align: top; }
+    #hero-shield[aria-busy="true"] strong { background: var(--surface-3); color: transparent; min-width: 2em; border-radius: 5px; }
+    .basket-extra, .compact-info { display: none; }
+    #basket-card.expanded[data-basket="v3"] .basket-extra { display: table-row; }
+    #today-basket .basket-extra td { padding: 10px 24px; background: var(--surface-2); color: var(--muted); font-size: 12px; text-align: left; }
+    .basket-extra td > div { display: flex; gap: 8px 28px; flex-wrap: wrap; }
+    .basket-extra b { margin-left: 4px; color: var(--text); font-weight: 600; }
+    @container today (min-width: 760px) {
+      #basket-card[data-basket="c2_enhanced"] #basket-more { display: none; }
+    }
+    @container today (max-width: 959px) {
+      #page-today .hero-shield { grid-template-columns: 1fr 1.4fr; row-gap: 20px; padding: 20px 0; }
+      .metric { gap: 6px; padding: 0 20px; }
+      .metric:nth-child(3) { border-left: 0; }
+      .metric-value { min-height: 34px; }
+      #hero-headline { font-size: 40px; }
+      .metric-value strong { font-size: 24px; }
+      #today-basket tr[data-code] td, #today-basket th { padding-inline: 8px; }
+      .weight-bar { width: 36px; }
+    }
+    @container today (max-width: 759px) {
+      #page-today .card-head { padding-inline: 16px; }
+      #today-basket tr[data-code] td:is(:nth-child(3), :nth-child(4), :nth-child(n+7)),
+      #today-basket th:is(:nth-child(3), :nth-child(4), :nth-child(n+7)) { display: none; }
+      #basket-card.expanded .basket-extra { display: table-row; }
+      #basket-card.expanded[data-basket="c2_enhanced"] .c2-parts td { border-bottom: 0; }
+      .compact-info { display: inline; }
+      #today-basket :is(th, td):nth-child(6) { padding-right: 16px; }
+      #today-basket :is(th, td):first-child:not([colspan]) { padding-left: 16px; }
+      #today-basket .basket-extra td { padding: 10px 16px; }
+    }
+    @container today (max-width: 580px) {
+      #page-today .hero-shield { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 16px; padding: 16px 0; }
+      .metric { padding: 0 15px; gap: 4px; }
+      .metric h2 { font-size: 13px; }
+      .metric-value strong { font-size: 22px; }
+      .metric.exposure, .metric.breadth { grid-column: 1/-1; border: 0; }
+      .metric.exposure { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+      #hero-headline { font-size: 36px; }
+      .tier-label { font-size: 12px; padding: 4px 6px; margin-left: 1px; }
+      .metric.breadth { padding-bottom: 12px; }
+      #basket-card .card-head { padding: 4px 12px; gap: 4px; }
+      #basket-card h2 { font-size: 15px; }
+      #basket-card h2 small { margin-left: 1px; font-size: 13px; }
+      #basket-card .card-actions { gap: 12px; }
+      #basket-card .card-actions button { font-size: 12px; min-height: 44px; }
+      #basket-rules { padding: 12px; }
+      #today-basket th, #today-basket tr[data-code] td { padding-inline: 4px; }
+      #today-basket :is(th, td):first-child:not([colspan]) { padding-left: 10px; }
+      #today-basket :is(th, td):nth-child(6) { padding-right: 10px; }
+      #today-basket .stock-link strong { max-width: 7em; font-size: 14px; }
+      #today-basket .stock-link small { font-size: 11px; }
+      .weight-bar { display: none; }
+      .weight-cell { font-size: 14px; }
+      #today-basket th:first-child .rank-prefix { display: none; }
+      #today-basket .basket-extra td { padding: 10px 12px; }
+      .basket-extra td > div { gap: 8px 14px; }
+      #today-pool-select { max-width: 45vw; }
+    }
+    /* C2 score components stay visible even when the main table is compact. */
+    .c2-info:not([hidden]) {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px;
+      padding: 9px 20px; color: var(--muted); font-size: 12px; line-height: 1.6;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .c2-info strong { color: var(--text-soft); font-weight: 600; }
+    .c2-info .pill { font-size: 12px; }
+    .c2-score { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .c2-parts, .v3-parts { display: none; }
+    .c2-parts b { font-variant-numeric: tabular-nums; }
+    .c2-mobile-warning { display: none; }
+    #page-screener .card-title p { max-width: 65ch; }
+    #page-screener .c2-table :is(th, td) { padding-inline: 10px; }
+    #page-screener .c2-table .sector-chip { max-width: 130px; }
+    #basket-card[data-basket="c2_enhanced"] #today-basket tr[data-code] td:nth-child(3) { max-width: 9em; }
+    @container ranking (max-width: 1099px) {
+      .c2-factor { display: none; }
+      .c2-info:not([hidden]) { padding-inline: 12px; }
+      .c2-parts { display: table-row; cursor: pointer; }
+      #today-basket .c2-parts td, #page-screener .c2-parts td {
+        padding: 0 12px 10px; font-size: 12px; color: var(--muted); white-space: normal;
+      }
+      .c2-parts div { display: flex; flex-wrap: wrap; gap: 5px 12px; align-items: center; justify-content: space-between; }
+      .c2-parts span { white-space: nowrap; }
+      .c2-parts b:not(.c2-score) { color: var(--text-soft); }
+      #basket-card[data-basket="c2_enhanced"] tr[data-code] td, .c2-table tr[data-code] td { border-bottom: 0; }
+      tr.selected + .c2-parts { background: var(--accent-soft); }
+    }
+    @container ranking (max-width: 759px) {
+      .c2-mobile-warning { display: inline-block; margin-left: 4px; color: var(--up); font-size: 11px; font-weight: 600; }
+      #page-screener .c2-table, #page-screener .v3-table { min-width: 0; }
+      #page-screener .c2-table :is(th,td):is(:nth-child(3), :nth-child(4), :nth-child(5), :nth-child(11)) { display: none; }
+      #page-screener .v3-table :is(th,td):is(:nth-child(3), :nth-child(6), :nth-child(7)) { display: none; }
+      #page-screener .c2-table :is(th,td), #page-screener .v3-table :is(th,td) { padding-inline: 5px; }
+      #page-screener .v3-table .pill { font-size: 11px; padding: 2px 6px; }
+      #page-screener .c2-table .stock-cell strong, #page-screener .v3-table .stock-cell strong { white-space: normal; overflow-wrap: anywhere; }
+      #page-screener .c2-table .rank-prefix, #page-screener .v3-table .rank-prefix { display: none; }
+      #page-screener .v3-table .rank-sub { display: none; }
+      #page-screener .v3-table tr[data-code] td { border-bottom: 0; }
+      #page-screener .v3-parts { display: table-row; cursor: pointer; }
+      #page-screener .v3-parts td { padding: 0 8px 10px; font-size: 12px; color: var(--muted); white-space: normal; text-align: left; }
+      #page-screener .v3-parts .compact-info { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+      tr.selected + .v3-parts { background: var(--accent-soft); }
+      #page-screener .c2-parts .compact-info { display: flex; width: 100%; white-space: normal; text-align: left; gap: 5px; align-items: center; justify-content: space-between; }
+      #page-screener .toolbar { gap: 8px; padding: 12px; }
+      #page-screener .filter { max-width: 46cqi; }
+      #page-screener .card-head { padding: 12px; }
+      .c2-info:not([hidden]) { gap: 5px 10px; }
+    }
+    @container ranking (max-width: 480px) {
+      .c2-parts div { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; }
+      .c2-parts div > span { text-align: center; }
+      .c2-parts div > span + span:not(.compact-info) { border-left: 1px solid var(--line); }
+      .c2-parts div > span b { display: block; margin-top: 2px; font-size: 14px; }
+      .c2-parts .compact-info { grid-column: 1/-1; }
+      .c2-info strong { order: 1; width: 100%; }
+    }
+    @media (min-width: 1181px) {
+      .detail { max-height: calc(100dvh - 100px); overflow-y: auto; }
+    }
+    @media (max-width: 820px) {
+      .topbar { display: grid; grid-template-columns: minmax(0, 1fr) 44px auto; gap: 6px 8px; padding: 8px 12px; }
+      .top-actions { display: contents; }
+      .topbar:has(#screener-mode-seg[style*="none"]) .title { grid-column: 1 / -1; }
+      .method-switch { grid-area: 1 / 2 / 2 / 4; justify-self: end; padding: 1px; }
+      .method-switch button { padding: 0 10px; }
+      .title p { font-size: 11px; }
+      .control { min-width: 0; width: 100%; grid-column: 1 / 3; }
+      .icon-button { grid-column: 2; justify-self: end; }
+      .topbar:not(:has(.logout-link)) .icon-button { grid-column: 3; justify-self: end; }
+      .topbar:has(.logout-link) .control { grid-column: 1; }
+      .logout-link { grid-column: 3; justify-content: center; }
+      .logout-user { display: none; }
+      .stage { padding-top: 12px; }
+      :is(button, select, .logout-link) { min-height: 44px; min-width: 44px; }
+      .detail-head { position: sticky; top: 0; z-index: 1; }
+      .app { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+      .sidebar { height: calc(62px + env(safe-area-inset-bottom)); padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+      .detail { bottom: calc(72px + env(safe-area-inset-bottom)); max-height: min(76dvh, calc(100dvh - 84px - env(safe-area-inset-bottom))); }
     }
   </style>
 </head>
@@ -841,7 +914,7 @@
     <aside class="sidebar">
       <div class="brand">
         <img class="brand-mark" src="{{ url_for('static', filename='logo-64.png', v=kronos_icon_v) }}" srcset="{{ url_for('static', filename='logo-128.png', v=kronos_icon_v) }} 2x" width="42" height="42" alt="Kronos">
-        <div><strong>Kronos</strong><small>2027 双引擎智能决策台</small></div>
+        <div><strong>Kronos</strong><small>智能决策台</small></div>
       </div>
       <div class="nav-label">核心工作区</div>
       <nav class="nav" aria-label="主导航">
@@ -850,12 +923,6 @@
         <button type="button" data-view="consensus"><i data-lucide="layers-3"></i>连续强势</button>
         <button type="button" data-view="system"><i data-lucide="cpu"></i>双引擎与风控</button>
       </nav>
-
-      <div class="engine-card-mini">
-        <strong><i data-lucide="zap"></i>Modal T4 云端双引擎</strong>
-        <div>1. <b>V3 正式交付版</b>：G62 机构三树+DCN + G44 排雷</div>
-        <div style="margin-top:3px">2. <b>C2 预测增强版</b>：C2 Best + 隐藏头 + G44 排雷</div>
-      </div>
 
       <div class="sidebar-status">
         <div class="status-line"><span class="status-dot"></span><span id="side-status">正在同步云端数据…</span></div>
@@ -867,21 +934,17 @@
       <header class="topbar">
         <div class="title">
           <h1 id="page-title">今日决策</h1>
-          <p id="page-subtitle">盘后 30 秒看清市场温度护盾、Top-10 精选篮子与自选股排雷体检</p>
+          <p id="page-subtitle"></p>
         </div>
         <div class="top-actions">
           <div class="method-switch" id="screener-mode-seg" role="group" aria-label="全局预测方法切换">
-            <button class="active" type="button" data-method="v3">
-              V3 正式交付版 <span class="method-tag">主推</span>
-            </button>
-            <button type="button" data-method="c2_enhanced">
-              C2 预测增强版 <span class="method-tag">路径</span>
-            </button>
+            <button class="active" type="button" data-method="v3" aria-label="V3 标准 · V3 正式交付版" aria-pressed="true">V3 标准</button>
+            <button type="button" data-method="c2_enhanced" aria-label="C2 增强 · C2 预测增强版" aria-pressed="false">C2 增强</button>
           </div>
           <select id="date-select" class="control" aria-label="信号日"></select>
           <button id="refresh-button" class="icon-button" type="button" aria-label="刷新数据" title="刷新最新信号"><i data-lucide="refresh-cw"></i></button>
           {% if kronos_auth_enabled|default(false) %}
-          <a class="logout-link" href="{{ kronos_logout_url }}">退出{% if kronos_user %} {{ kronos_user }}{% endif %}</a>
+          <a class="logout-link" href="{{ kronos_logout_url }}">退出{% if kronos_user %}<span class="logout-user">&nbsp;{{ kronos_user }}</span>{% endif %}</a>
           {% endif %}
         </div>
       </header>
@@ -891,76 +954,58 @@
 
           <!-- PAGE 1: 今日决策 -->
           <section class="page active" id="page-today">
-            <div class="hero-shield" id="hero-shield">
-              <div>
-                <div class="hero-kicker">
-                  <span class="pill pill-gray" id="hero-pill">正在评估市场温度…</span>
-                  <span class="pill pill-gray" id="hero-asof-pill">—</span>
-                  <span class="pill pill-green" id="hero-engine-pill">V3 正式交付版 · Modal GPU</span>
-                </div>
-                <h2 class="hero-headline" id="hero-headline">正在读取最新决策信号…</h2>
-                <p class="hero-desc" id="hero-desc">汇总全市场 MA20 温度护盾（G_BREADTH）与 G44 因果财报排雷状态。</p>
-                <div class="breadth-gauge" aria-hidden="true">
-                  <div class="gauge-track">
-                    <span class="gauge-tick" style="left:30%" title="30% 空仓保护线"></span>
-                    <span class="gauge-tick" style="left:45%" title="45% 满仓进攻线"></span>
-                    <span class="gauge-pin" id="hero-gauge-pin" style="left:30%"></span>
-                  </div>
-                  <div class="gauge-labels">
-                    <span>0% 超跌保护</span>
-                    <span>30% 半仓线</span>
-                    <span>45% 满仓线</span>
-                    <span>100%</span>
-                  </div>
-                </div>
+            <section class="hero-shield card" id="hero-shield" aria-label="策略与市场摘要" aria-busy="true" aria-live="polite">
+              <div class="metric exposure">
+                <h2 id="hero-exposure-label">策略目标仓位</h2>
+                <div class="metric-value"><strong id="hero-headline">—</strong><span class="tier-label" id="hero-pill">读取中</span></div>
               </div>
-              <div class="hero-metrics">
-                <div class="mini-stat">
-                  <span>市场温度（MA20）</span>
+              <div class="metric breadth">
+                <h2>市场温度 <small>站上 20 日均线的股票占比</small></h2>
+                <div class="metric-value">
                   <strong id="hero-breadth">—</strong>
-                  <small id="hero-breadth-sub">20日均线上方占比</small>
-                </div>
-                <div class="mini-stat">
-                  <span>近3日温度变化</span>
-                  <strong id="hero-vel">—</strong>
-                  <small id="hero-vel-sub">短期广度斜率</small>
-                </div>
-                <div class="mini-stat">
-                  <span>G44 财务排雷</span>
-                  <strong id="hero-veto">—</strong>
-                  <small id="hero-veto-sub">剔除基本面最差10%</small>
-                </div>
-                <div class="mini-stat">
-                  <span>当前预测引擎</span>
-                  <strong id="hero-engine-name">V3 正式版</strong>
-                  <small id="hero-engine-sub">G62_FULL + G44 排雷</small>
+                  <div class="gauge-track" aria-hidden="true">
+                    <span style="left:30%">30%</span><span style="left:45%">45%</span>
+                    <i id="hero-gauge-pin" hidden></i>
+                  </div>
                 </div>
               </div>
-            </div>
+              <div class="metric">
+                <h2>近 3 日变化</h2>
+                <div class="metric-value"><strong id="hero-vel">—</strong><span id="hero-vel-unit" hidden>个百分点</span></div>
+              </div>
+              <div class="metric">
+                <h2 id="hero-veto-label">财务排雷</h2>
+                <div class="metric-value"><span id="hero-veto-prefix" hidden>剔除</span><strong id="hero-veto">—</strong><span id="hero-veto-unit" hidden>只已剔除</span></div>
+              </div>
+            </section>
 
-            <div class="card">
+            <div id="today-notice" role="status" hidden>
+              <span id="today-message"></span>
+              <button id="today-retry" type="button" class="btn" hidden>重试</button>
+            </div>
+            <section class="card" id="basket-card" aria-labelledby="today-basket-title">
               <div class="card-head">
-                <div class="card-title">
-                  <h2 id="today-basket-title">今日 Top-10 精选篮子（V3 正式交付版）</h2>
-                  <p id="today-basket-desc">单行业上限 2 只 · 反波动率配权 · 同屏输出满仓参考配比与 G_BREADTH 实操仓位（点击任意行查看 K 线）</p>
-                </div>
+                <h2><span id="today-basket-title">今日精选</span> <small id="basket-count"></small></h2>
                 <div class="card-actions">
-                  <span class="pill pill-green" id="today-basket-badge">V3 正式交付版</span>
+                  <button type="button" id="basket-more" aria-expanded="false" aria-controls="today-basket-body" hidden>更多指标</button>
+                  <button type="button" id="basket-rules-button" aria-expanded="false" aria-controls="basket-rules" disabled>查看规则</button>
                 </div>
               </div>
+              <div class="c2-info" id="basket-c2-info" role="status" hidden></div>
+              <p id="basket-rules" hidden></p>
               <div class="table-wrap">
-                <table aria-label="今日 Top-10 精选篮子">
+                <table id="today-basket" aria-labelledby="today-basket-title" aria-busy="true">
                   <thead id="today-basket-thead"></thead>
-                  <tbody id="today-basket-body"><tr><td colspan="9" class="loading">正在加载今日 Top-10 精选篮子…</td></tr></tbody>
+                  <tbody id="today-basket-body"></tbody>
                 </table>
               </div>
-            </div>
+            </section>
 
             <div class="card">
               <div class="card-head">
                 <div class="card-title">
-                  <h2>我的自选股 / 关注股池体检</h2>
-                  <p>同时对比 V3 正式版与 C2 预测增强版排位、30% 安全保留区及 G44 财务排雷结论</p>
+                  <h2>自选股体检</h2>
+                  <p>按所选模型的全市场排名分层。前 30% 仅作老仓调仓缓冲，不是买入信号，也不代表不会下跌。</p>
                 </div>
                 <div class="card-actions">
                   <select id="today-pool-select" class="filter" aria-label="选择自选股池"></select>
@@ -989,6 +1034,7 @@
                   <span class="pill pill-green" id="screener-method-badge">V3 正式交付版</span>
                 </div>
               </div>
+              <div class="c2-info" id="scr-c2-info" role="status" hidden></div>
               <div class="toolbar">
                 <div class="filters">
                   <select id="scr-pool-select" class="filter" aria-label="自选股池"><option value="">全市场</option></select>
@@ -1098,9 +1144,9 @@
                     <div class="engine-spec c2-spec">
                       <div class="engine-spec-head">
                         <strong>方法二：C2 预测增强版（个股路径）</strong>
-                        <span class="pill pill-blue">C2 + val_1e4 + G44 排雷</span>
+                        <span class="pill pill-blue">C2 + val_1e4</span>
                       </div>
-                      <p>基于 <code>Kronos-small-0.1-Cosine-C2-Best</code> 16 路蒙特卡洛路径，唯一保留融合 <code>val_1e4</code> 隐藏头与 <code>G44</code> 财报排雷后的增强综合排序，并提供个股 1日/10日涨跌幅与 K 线扇形预测图。</p>
+                      <p>10 日预测涨幅分位与隐藏层评分分位各占 50%。G44 是否参与排序以当日批次为准，单独显示财务体检不代表已排雷。1 日预测不计入综合分。</p>
                     </div>
                   </div>
                 </div>
@@ -1117,8 +1163,8 @@
                   <div class="kv-list">
                     <div class="kv-row"><span>总仓位护盾（G_BREADTH）</span><strong>&lt;30% 空仓 · 30–45% 半仓 · ≥45% 满仓</strong></div>
                     <div class="kv-row"><span>组合分散与配权规则</span><strong>Top-10 精选 · 单行业≤2只 · 反波动率配权</strong></div>
-                    <div class="kv-row"><span>G44 因果财报一票否决</span><strong>按 pub_date≤信号日 剔除全市场最差 10%</strong></div>
-                    <div class="kv-row"><span>换仓缓冲与成本控制</span><strong>10 交易日轮动 · 老持仓前 30% 保留区免换</strong></div>
+                    <div class="kv-row"><span>G44 财务排雷</span><strong>V3 剔除预警股；C2 是否调整排名见当日榜单</strong></div>
+                    <div class="kv-row"><span>换仓缓冲</span><strong>每 10 个交易日复核 · 前 30% 的老仓仍需检查仓位和财务风险</strong></div>
                     <div class="kv-row"><span>当前 V3 主信号 / 热备</span><strong id="sys-v3-signal">G62_FULL_G44_VETO10</strong></div>
                   </div>
                 </div>
@@ -1139,7 +1185,7 @@
                       <th class="left">信号日</th>
                       <th class="left">V3 正式交付版（主推）</th>
                       <th class="left">C2 预测增强版（路径）</th>
-                      <th class="left">G44 财务排雷</th>
+                      <th class="left">V3 财务排雷</th>
                       <th>当日护盾挡位</th>
                     </tr>
                   </thead>
@@ -1177,10 +1223,11 @@
           </div>
           <div class="detail-facts">
             <div class="fact"><span>信号日收盘</span><strong id="detail-close">—</strong></div>
-            <div class="fact" id="detail-v3-row" hidden><span>V3 正式版排位</span><strong id="detail-v3-rank">—</strong></div>
-            <div class="fact" id="detail-c2-row"><span>C2 增强版排位</span><strong id="detail-c2-rank">—</strong></div>
+            <div class="fact" id="detail-v3-row" hidden><span>V3 全市场排名</span><strong id="detail-v3-rank">—</strong></div>
+            <div class="fact" id="detail-c2-row"><span id="detail-c2-label">C2 增强全市场排名</span><strong id="detail-c2-rank">—</strong></div>
             <div class="fact" id="detail-pit-row" hidden><span>G44 财务体检</span><strong id="detail-pit-health">—</strong></div>
-            <div class="fact"><span>30% 保留区判断</span><strong id="detail-buffer">—</strong></div>
+            <div class="fact"><span>老仓调仓参考</span><strong id="detail-buffer">—</strong></div>
+            <p id="detail-buffer-note"></p>
             <div class="fact"><span>市值分位</span><strong id="detail-size">—</strong></div>
           </div>
           <p class="detail-note" id="detail-note">排名为同一信号日的全市场横向对比，概率区间仅供参考，不构成确定收益承诺。</p>
@@ -1228,11 +1275,16 @@
       cockpit: null,
       screenerPage: 1,
       screenerPages: 1,
+      screenerReq: 0,
       pools: {},
       pool: '',
       consensusDays: 3,
       consensusTop: 10,
       consensusReq: 0,
+      todayReq: 0,
+      watchlistReq: 0,
+      detailReq: 0,
+      latestDate: null,
       selectedCode: null,
       chartResult: null,
     };
@@ -1255,9 +1307,14 @@
     function escapeHtml(v) {
       return String(v ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
     }
+    function numeric(value) {
+      if (typeof value !== 'number' && !(typeof value === 'string' && value.trim())) return null;
+      const n = Number(value);
+      return Number.isFinite(n) ? n : null;
+    }
     function pct(v, digits = 2, signed = false) {
-      const n = Number(v);
-      if (!Number.isFinite(n)) return '—';
+      const n = numeric(v);
+      if (n === null) return '—';
       return `${signed && n >= 0 ? '+' : ''}${(n * 100).toFixed(digits)}%`;
     }
     function price(v) {
@@ -1283,14 +1340,11 @@
       const cls = n === 1 ? ' top-1' : (n === 2 ? ' top-2' : (n === 3 ? ' top-3' : ''));
       return `<span class="rank-badge${cls}">#${n}</span>`;
     }
-    function weightBarHtml(w, muted = false) {
-      const n = Number(w);
-      if (!Number.isFinite(n)) return '—';
-      const barPct = Math.min(100, Math.max(0, n * 100 * 3.5));
-      return `<div class="weight-cell">
-        <strong class="${n > 0 && !muted ? 'positive' : (muted ? '' : 'muted')}">${pct(n, 1)}</strong>
-        <div class="weight-bar"><div class="weight-fill ${muted || n === 0 ? 'muted-fill' : ''}" style="width:${barPct.toFixed(1)}%"></div></div>
-      </div>`;
+    function weightBarHtml(weight, maxWeight) {
+      const n = numeric(weight);
+      if (n === null || n < 0 || n > 1) return '—';
+      const width = maxWeight > 0 ? 100 * n / maxWeight : 0;
+      return `<span class="weight-cell"><span class="weight-bar" aria-hidden="true"><span style="width:${width}%"></span></span><strong>${pct(n, 2)}</strong></span>`;
     }
     function volBadge(vol) {
       const n = Number(vol);
@@ -1302,18 +1356,47 @@
       return `<span class="pill pill-yellow" title="20日日均波动率 ${p}">偏高 ${p}</span>`;
     }
     function pitBadge(vetoed, zScore) {
-      const z = Number(zScore);
-      const zTxt = Number.isFinite(z) ? `G44 因果财报得分 ${z >= 0 ? '+' : ''}${z.toFixed(2)}` : '财报正常';
-      if (vetoed) return `<span class="pill pill-red" title="${zTxt}（处于全市场最差10%否决区）">财务预警</span>`;
+      const z = numeric(zScore);
+      const zTxt = Number.isFinite(z) ? `G44 因果财报得分 ${z >= 0 ? '+' : ''}${z.toFixed(2)}` : 'G44 财务体检';
+      if (vetoed) return `<span class="pill pill-red" title="${zTxt}（处于财务预警区）">财务预警</span>`;
       if (Number.isFinite(z) && z >= 0.60) return `<span class="pill pill-blue" title="${zTxt}">财报优良</span>`;
-      if (Number.isFinite(z)) return `<span class="pill pill-green" title="${zTxt}">排雷通过</span>`;
+      if (Number.isFinite(z)) return `<span class="pill pill-green" title="${zTxt}">未预警</span>`;
       return '<span class="pill pill-gray">—</span>';
     }
+    // Only the published market percentile determines the band, never the pool rank.
+    const rankBands = {
+      strong:  { label: '强势区', color: 'green', range: '全市场前 10%', note: '相对排名靠前，不代表股价不会下跌。' },
+      hold:    { label: '保留区', color: 'green', range: '全市场 10%–20%', note: '老仓可继续观察，仍需核对仓位和财务风险。' },
+      buffer:  { label: '缓冲观察区', color: 'yellow', range: '全市场 20%–30%', note: '排名接近前 30% 的边界，仍在老仓调仓缓冲范围内。' },
+      rotate:  { label: '轮换观察区', color: 'orange', range: '全市场前 30% 以外', note: '调仓日再评估是否轮换，不是立即卖出信号。' },
+      risk:    { label: '财务风险', color: 'red', range: 'G44 预警优先', note: '已触发同日 G44 财务预警，优先于排名分层。' },
+      missing: { label: '暂无排名', color: 'gray', range: '缺少全市场分位', note: '当前模型缺少有效分位，不用池内名次或其他模型替代。' },
+    };
+    function c2RankSource(row) {
+      // Legacy dates have a D10 ranking only. A broken fused percentile is not a D10 signal.
+      const raw = row && row.rank_fused == null && row.score_fused == null && row.rank_percentile_fused == null
+        && (row.rank_d10 != null || row.rank_percentile_d10 != null);
+      return raw ? { label: 'C2 原始 D10', rank: row.rank_d10, pct: row.rank_percentile_d10 }
+        : { label: 'C2 增强', rank: row?.rank_fused, pct: row?.rank_percentile_fused };
+    }
+    function rankAssessment(method, v3, c2) {
+      const source = method === 'v3' ? { label: 'V3', pct: v3?.rank_percentile_primary } : c2RankSource(c2);
+      const p = numeric(source.pct);
+      const veto = [v3, c2].some(row => row?.pit_vetoed === true || numeric(row?.p_g44_pit_veto_mask) > 0.5);
+      const band = veto ? 'risk' : p === null || p < 0 || p > 1 ? 'missing'
+        : p >= 0.90 ? 'strong' : p >= 0.80 ? 'hold' : p >= 0.70 ? 'buffer' : 'rotate';
+      const { label, color, range, note } = rankBands[band];
+      const html = `<span class="rank-band" data-band="${band}" title="${note}"><span class="pill pill-${color}">${label}</span><small>${source.label} · ${range}</small></span>`;
+      return { band, html, veto, note };
+    }
     function topRankPctText(rank, total, pctVal) {
-      const p = Number(pctVal);
-      if (Number.isFinite(p)) {
+      const p = numeric(pctVal);
+      if (p !== null && p >= 0 && p <= 1) {
         const topPct = Math.max(0.1, (1 - p) * 100);
-        return `前 ${topPct < 10 ? topPct.toFixed(1) : Math.round(topPct)}%`;
+        // Don't round a name just outside a boundary back into the stronger band.
+        const rounded = Number(topPct.toFixed(1));
+        const outside = [10, 20, 30].includes(rounded) && p < 1 - rounded / 100;
+        return `前 ${(outside ? rounded + 0.1 : rounded).toFixed(1)}%`;
       }
       if (rank && total) {
         const topPct = Math.max(0.1, (Number(rank) / Number(total)) * 100);
@@ -1374,13 +1457,9 @@
         b.disabled = !ok;
         b.title = ok ? '' : (m === 'v3' ? '该历史日期暂无 V3 正式版数据' : '该日期 C2 预测增强版尚未落盘');
         b.classList.toggle('active', m === state.method);
+        b.setAttribute('aria-pressed', String(m === state.method));
       });
       const isV3 = state.method === 'v3';
-      const b1 = $('today-basket-badge');
-      if (b1) {
-        b1.textContent = isV3 ? 'V3 正式交付版' : 'C2 预测增强版';
-        b1.className = `pill ${isV3 ? 'pill-green' : 'pill-blue'}`;
-      }
       const b2 = $('screener-method-badge');
       if (b2) {
         b2.textContent = isV3 ? 'V3 正式交付版' : 'C2 预测增强版';
@@ -1390,6 +1469,8 @@
 
     function setActiveMethod(nextMethod) {
       if (nextMethod !== 'v3' && nextMethod !== 'c2_enhanced') return;
+      if (state.method === nextMethod) return;
+      closeDetail();
       state.method = nextMethod;
       syncMethodButtons();
       if (state.view === 'today') loadTodayPage();
@@ -1490,6 +1571,7 @@
 
     /* Core Data Bootstrapping */
     async function loadMeta() {
+      legacyC2Checks.clear();
       const [datesRes, v3DatesRes, cockpitRes] = await Promise.all([
         getJson(api('/api/daily-rankings/dates')),
         getJson(api('/api/v3-delivery/dates')).catch(() => ({ dates: [] })),
@@ -1506,17 +1588,21 @@
       sel.innerHTML = state.dates.map(d => {
         const hasV3 = Boolean(state.v3DatesMap[d.asof] || d.has_v3);
         const hasC2 = d.has_c2 !== false;
-        const tag = hasV3 && hasC2 ? ' · V3 + C2' : (hasV3 ? ' · V3' : ' · C2');
+        const tag = hasV3 === hasC2 ? '' : (hasV3 ? ' · V3' : ' · C2');
         return `<option value="${escapeHtml(d.asof)}">${escapeHtml(d.asof)}${tag}</option>`;
       }).join('');
-      if (!state.dates.length) throw new Error('暂无已发布的每日预测数据');
+      state.latestDate = datesRes.latest || state.dates[0]?.asof || null;
+      if (!state.dates.length) {
+        state.date = null;
+        throw new Error('暂无已发布的每日预测数据');
+      }
       if (!state.date || !state.dates.some(d => d.asof === state.date)) {
-        state.date = datesRes.latest;
+        state.date = state.latestDate;
       }
       sel.value = state.date;
 
       const v3Cnt = cockpitRes?.v3_delivery?.completed_count || Object.keys(state.v3DatesMap).length;
-      $('side-status').textContent = 'Modal 云端数据已同步';
+      $('side-status').textContent = '已获取信号日期';
       $('side-meta').textContent = v3Cnt
         ? `最新 ${state.dates[0].asof} · V3 累计 ${v3Cnt} 交易日`
         : `最新 ${state.dates[0].asof} · C2 增强版已就绪`;
@@ -1526,191 +1612,327 @@
     }
 
     /* PAGE 1: 今日决策 */
+    // Never infer a V3 position from another method, a rounded gauge or a server fallback.
+    function readShield(shield, date) {
+      if (!shield || shield.available === false) return { error: '风控不可用' };
+      if ((shield.asof_date ?? shield.asof ?? date) !== date) return { error: '风控日期不符' };
+      const rawTier = shield.G_BREADTH ?? shield.G_HYBRID_MIN ?? shield.level;
+      const tier = numeric(rawTier);
+      const ratio = numeric(shield.target_exposure_ratio);
+      if (rawTier == null && shield.target_exposure_ratio == null) return { error: '暂无风控数据' };
+      if ((rawTier != null && ![0, 1, 2].includes(tier)) ||
+          (shield.target_exposure_ratio != null && ![0, 0.5, 1].includes(ratio)) ||
+          (tier !== null && ratio !== null && tier !== ratio * 2)) {
+        return { error: '仓位数据不一致' };
+      }
+      const breadth = numeric(shield.breadth_ma20);
+      return {
+        tier: tier ?? ratio * 2,
+        exposure: ratio ?? tier / 2,
+        breadth: breadth !== null && breadth >= 0 && breadth <= 1 ? breadth : null,
+        change: numeric(shield.delta_b20_3d),
+        change5: numeric(shield.delta_b20_5d),
+      };
+    }
+
+    function todayShield(v3, c2) {
+      const risk = readShield(v3?.shield_status, state.date);
+      if (state.method === 'v3') {
+        if (risk.exposure === 0 && v3.top10?.some(row => numeric(row.target_weight) > 0)) {
+          return { error: '仓位数据不一致' };
+        }
+        return risk;
+      }
+      // C2 shows a market reference, not a portfolio allocation.
+      if (!risk.error) return risk;
+      if (c2?.regime?.available) return readShield(c2.regime, state.date);
+      const global = state.cockpit?.shield;
+      if (global?.available && global.asof_date === state.date) {
+        return readShield(
+          global.active_rule === 'G_BREADTH' ? global : { ...global, target_exposure_ratio: null },
+          state.date
+        );
+      }
+      return { error: '暂无风控数据' };
+    }
+
+    function renderHeroShield(risk, pit) {
+      const valid = !risk.error;
+      const tm = valid ? tierMeta(risk.tier) : null;
+      $('hero-exposure-label').textContent = state.method === 'v3' ? '策略目标仓位' : '市场风控参考';
+      $('hero-headline').textContent = valid ? pct(risk.exposure, 0) : '—';
+      $('hero-pill').textContent = tm ? tm.label : risk.error;
+      $('hero-pill').className = 'tier-label ' + (tm?.cls || '');
+      $('hero-breadth').textContent = pct(risk.breadth, 1);
+      $('hero-gauge-pin').hidden = risk.breadth == null;
+      if (risk.breadth != null) $('hero-gauge-pin').style.left = `${risk.breadth * 100}%`;
+      const velPp = risk.change == null ? null : Math.round(risk.change * 1000) / 10;
+      $('hero-vel').textContent = velPp === null ? '—' : `${velPp > 0 ? '+' : ''}${(velPp === 0 ? 0 : velPp).toFixed(1)}`;
+      $('hero-vel-unit').hidden = risk.change == null;
+      const c2 = state.method === 'c2_enhanced';
+      $('hero-veto-label').textContent = c2 ? 'G44 财务预警' : '财务排雷';
+      const count = numeric(pit?.veto_count);
+      const counted = pit?.enabled === true && Number.isInteger(count) && count >= 0;
+      const inactive = c2 ? (pit?.health_source ? '仅提示' : '未参与排序') : '未启用';
+      const active = c2 ? '已参与排序' : '已启用';
+      const status = pit?.enabled === true ? active : (pit?.enabled === false ? inactive : '—');
+      $('hero-veto').textContent = counted ? String(count) : status;
+      $('hero-veto-prefix').hidden = c2 || !counted || count !== 0;
+      $('hero-veto-unit').hidden = !counted;
+      $('hero-veto-unit').textContent = count === 0 ? '只' : (c2 ? '只排至榜尾' : '只已剔除');
+    }
+
+    const c2FactorLabels = ['10 日涨幅排名', '隐藏层排名', '综合分'];
+    const c2FactorHeaders = c2FactorLabels.map(label => `<th class="c2-factor" scope="col">${label}</th>`).join('');
+    const rawC2 = data => data.sort === 'c2' || data.fusion_available === false;
+    const legacyC2Checks = new Map();
+
+    // Older responses lack c2_ranking. A V3 badge alone says nothing about C2 sorting.
+    // Only the backfilled format has a separate base score and no G44 metadata.
+    async function checkLegacyC2(asof, count) {
+      if (!Number.isInteger(count) || count < 1) return null;
+      const url = `/api/daily-rankings?asof=${encodeURIComponent(asof)}&sort=fused&page_size=10`;
+      const options = { signal: AbortSignal.timeout?.(3000) };
+      const clean = await requestJson(api(`${url}&exclude_veto=1`), options);
+      if (clean.asof !== asof || !Number.isInteger(clean.total) || clean.total <= 0 || clean.total >= count) return null;
+      // Verify the first position after the clean universe on the unfiltered list.
+      const page = Math.floor(clean.total / 10) + 1;
+      const full = await requestJson(api(`${url}&page=${page}`), options);
+      if (full.asof !== asof || full.total !== count || rawC2(full)) return null;
+      const first = full.rows?.find(row => row.rank_fused === clean.total + 1);
+      const score = numeric(first?.score_fused);
+      if (!first?.pit_vetoed || score === null || score > 0 || numeric(first.score_val1e4) === null) return null;
+      return { g44_applied: true, veto_count: count - clean.total, health_source: 'c2' };
+    }
+
+    async function withC2Ranking(data) {
+      if (!data || data.c2_ranking || rawC2(data) || data.fusion?.pit_veto_status || data.fusion?.method !== 'FUSE_RIDGE_C2') return data;
+      const row = data.rows?.[0];
+      if (!row || numeric(row.score_fused) === null) return data;
+      if (!('score_val1e4' in row)) {
+        // The original 50/50 batch has only one score. Its health columns are joined from V3.
+        const health = row.p_g44_pit_veto_mask != null || row.p_g44_pit_neut_ridge != null;
+        return { ...data, c2_ranking: { g44_applied: false, health_source: health ? 'v3' : null } };
+      }
+      if (!legacyC2Checks.has(data.asof)) {
+        legacyC2Checks.set(data.asof, checkLegacyC2(data.asof, data.prediction_count).catch(() => null));
+      }
+      // A missing check must not prevent the stock table from rendering.
+      return { ...data, c2_ranking: await legacyC2Checks.get(data.asof) };
+    }
+
+    function c2RankingInfo(id, data) {
+      const node = $(id);
+      node.hidden = !data;
+      node.replaceChildren();
+      if (!data) return;
+      const raw = rawC2(data);
+      const ranking = data.c2_ranking;
+      const pit = data.fusion?.pit_veto_status;
+      const applied = raw ? false : (ranking ? ranking.g44_applied : pit?.enabled);
+      const label = applied === true ? 'G44 已参与排序' : applied === false ? 'G44 未参与排序' : 'G44 排序状态未知';
+      const method = raw ? '按 10 日预测涨幅排序' : '综合分（百分制）：10 日涨幅分位和隐藏层分位各占 50%';
+      let note = '';
+      if (applied === true) note = '显示排雷前综合分，预警股排至榜尾';
+      else if (applied === false && ranking?.health_source) note = ranking.health_source === 'v3' ? '同日 V3 财务预警仅作提示' : '财务预警仅作提示';
+      else if (applied == null) note = '不能仅凭财务预警判断是否调整过排名';
+      node.innerHTML = `<span class="pill ${applied === true ? 'pill-green' : 'pill-gray'}">${label}</span>
+        <strong>${method}</strong>${note ? `<span>${note}</span>` : ''}`;
+      return { ...pit, enabled: applied, health_source: ranking?.health_source, veto_count: ranking ? ranking.veto_count : pit?.veto_count };
+    }
+
+    function c2Factors(row, data, compactInfo = '') {
+      const rankText = v => numeric(v) > 0 ? String(Number(v)) : '—';
+      const n = numeric(data.prediction_count);
+      const raw = rawC2(data);
+      const d10 = numeric(row.rank_percentile_d10);
+      const plain = data.c2_ranking?.g44_applied === false || (!data.c2_ranking && data.fusion?.pit_veto_status?.enabled === false);
+      const score = raw ? null : numeric(row.score_composite ?? row.score_val1e4 ?? (plain ? row.score_fused : null));
+      let rank10 = numeric(row.rank_d10_market ?? (data.pool_count ? null : row.rank_d10));
+      let hidden = numeric(row.rank_hidden);
+      // On legacy 50/50 batches recover the missing market percentile, never rank a page or pool.
+      if (Number.isInteger(n) && n > 0 && d10 > 0 && d10 <= 1) {
+        rank10 ??= Math.round(1 + n * (1 - d10));
+        if (hidden === null && score !== null && numeric(row.score_hidden) !== null && data.fusion?.method === 'FUSE_RIDGE_C2') {
+          const value = 1 + n * (1 - (2 * score - d10));
+          const nearest = Math.round(value * 2) / 2;
+          if (nearest >= 1 && nearest <= n && Math.abs(value - nearest) < 1e-5) hidden = nearest;
+        }
+      }
+      const values = [rankText(rank10), rankText(hidden),
+        score !== null && score >= 0 && score <= 1 ? (score * 100).toFixed(2) : '—'];
+      return {
+        cells: values.map((v, i) => `<td class="c2-factor${i === 2 ? ' c2-score' : ''}">${v}</td>`).join(''),
+        strip: `<tr class="c2-parts"><td colspan="11"><div>${values.map((v, i) =>
+          `<span>${c2FactorLabels[i]} <b class="${i === 2 ? 'c2-score' : ''}">${v}</b></span>`
+        ).join('')}${compactInfo}</div></td></tr>`,
+      };
+    }
+
+    function todayNotice(text = '', retry = false) {
+      $('today-notice').hidden = !text;
+      $('today-message').textContent = text;
+      $('today-retry').hidden = !retry;
+    }
+
+    function prepareBasket(loading = true) {
+      const v3 = state.method === 'v3';
+      const historical = state.date && state.date !== state.latestDate;
+      $('page-subtitle').textContent = historical ? `历史信号 · ${state.date}` : '';
+      $('today-basket-title').textContent = historical ? '当日精选' : '今日精选';
+      $('basket-count').textContent = '';
+      c2RankingInfo('basket-c2-info', null);
+      $('basket-card').dataset.basket = state.method;
+      $('basket-card').classList.remove('expanded');
+      $('basket-more').setAttribute('aria-expanded', 'false');
+      $('basket-more').hidden = true;
+      $('basket-rules').hidden = true;
+      $('basket-rules-button').setAttribute('aria-expanded', 'false');
+      $('basket-rules-button').disabled = true;
+      $('today-basket').setAttribute('aria-busy', String(loading));
+      $('hero-shield').setAttribute('aria-busy', String(loading));
+      const headers = [v3 ? '排名' : '<span class="rank-prefix">增强</span>排名', '股票 / 代码', '行业', '收盘价',
+        ...(v3 ? ['目标仓位', '满仓参考配比'] : ['1 日预测', '10 日预测', '全市场排位'])];
+      $('today-basket-thead').innerHTML = '<tr>' + headers.map((name, i) =>
+        `<th scope="col" class="${i < 3 ? 'left' : ''}">${name}</th>`).join('') +
+        (v3 ? '' : c2FactorHeaders) + '<th scope="col">财务体检</th></tr>';
+      renderHeroShield({ error: loading ? '读取中' : '暂无数据' });
+      basketPlaceholder(loading ? '正在读取精选榜单…' : '暂无可用数据');
+      todayNotice();
+    }
+
+    function basketPlaceholder(message) {
+      const columns = $('today-basket-thead').rows[0].cells.length;
+      $('today-basket-body').innerHTML = `<tr><td colspan="${columns}" class="empty">${escapeHtml(message)}</td></tr>`;
+    }
+
     async function loadTodayPage() {
-      if (!state.date) return;
+      if (!state.date || state.view !== 'today') return false;
       syncMethodButtons();
-      const { hasV3, hasC2 } = dateAvailability(state.date);
-      let v3Data = null;
-      let c2Data = null;
-
-      try {
-        const [rV3, rC2] = await Promise.all([
-          hasV3 ? getJson(api(`/api/v3-delivery?asof=${encodeURIComponent(state.date)}&page_size=10`)) : Promise.resolve(null),
-          hasC2 ? getJson(api(`/api/daily-rankings?asof=${encodeURIComponent(state.date)}&top=10&page_size=10&sort=fused`)) : Promise.resolve(null),
-        ]);
-        v3Data = rV3;
-        c2Data = rC2;
-      } catch (err) {
-        toast(err.message);
-      }
-
-      renderHeroShield(c2Data, v3Data);
-      renderTodayBasket(c2Data, v3Data);
-      await loadWatchlistHealth();
-    }
-
-    function renderHeroShield(c2Data, v3Data) {
-      const hero = $('hero-shield');
-      const shieldV3 = v3Data?.shield_status;
-      const shieldGlobal = state.cockpit?.shield;
-      const regimeC2 = c2Data?.regime;
-
-      let tier = null;
-      let breadth = null;
-      let d3 = null;
-      let d5 = null;
-
-      if (shieldV3 && (shieldV3.G_BREADTH != null || shieldV3.G_HYBRID_MIN != null)) {
-        tier = Number(shieldV3.G_BREADTH ?? shieldV3.G_HYBRID_MIN);
-        breadth = shieldV3.breadth_ma20;
-        d3 = shieldV3.delta_b20_3d;
-        d5 = shieldV3.delta_b20_5d;
-      } else if (regimeC2 && regimeC2.available) {
-        tier = Number(regimeC2.level);
-        breadth = regimeC2.breadth_ma20;
-      } else if (shieldGlobal && shieldGlobal.available && shieldGlobal.asof_date === state.date) {
-        tier = Number(shieldGlobal.G_BREADTH ?? shieldGlobal.G_HYBRID_MIN);
-        breadth = shieldGlobal.breadth_ma20;
-        d3 = shieldGlobal.delta_b20_3d;
-        d5 = shieldGlobal.delta_b20_5d;
-      }
-
-      const tm = tierMeta(tier ?? 1);
-      hero.className = `hero-shield ${tm.cls}`;
-      $('hero-pill').className = `pill ${tm.pillCls}`;
-      $('hero-pill').textContent = `G_BREADTH 护盾 · ${tm.label}`;
-      $('hero-asof-pill').textContent = `信号日 ${state.date}`;
-
-      const isV3 = state.method === 'v3' && Boolean(v3Data);
-      const engPill = $('hero-engine-pill');
-      engPill.className = `pill ${isV3 ? 'pill-green' : 'pill-blue'}`;
-      engPill.textContent = isV3 ? '当前：V3 正式交付版 · Modal GPU' : '当前：C2 预测增强版 · Modal GPU';
-
-      $('hero-engine-name').textContent = isV3 ? 'V3 正式交付版' : 'C2 预测增强版';
-      $('hero-engine-sub').textContent = isV3
-        ? `${v3Data?.active_backbone || 'G62_FULL'} + G44 排雷`
-        : 'C2 Best + val_1e4 + G44 排雷';
-
-      $('hero-headline').innerHTML = `今日标准实操仓位：${tm.ratio} <small>${tm.label}（同屏提供 100% 满仓参考配比）</small>`;
-
-      const pinPct = breadth != null ? Math.min(98, Math.max(2, Number(breadth) * 100)) : 30;
-      $('hero-gauge-pin').style.left = `${pinPct.toFixed(1)}%`;
-
-      const parts = [];
-      if (breadth != null) {
-        const bp = (Number(breadth) * 100).toFixed(1);
-        const zone = Number(breadth) < 0.30 ? '低于 30% 空仓保护线' : (Number(breadth) < 0.45 ? '处于 30%–45% 半仓防守区' : '站上 45% 满仓进攻区');
-        parts.push(`全市场 MA20 温度 ${bp}%（${zone}）`);
-      }
-      if (d3 != null && Number.isFinite(Number(d3))) {
-        const s3 = (Number(d3) * 100).toFixed(1);
-        parts.push(`近 3 日温度变化 ${Number(d3) >= 0 ? '+' : ''}${s3}%`);
-      }
-      const pit = v3Data?.pit_veto_status || c2Data?.fusion?.pit_veto_status;
-      if (pit?.enabled) {
-        parts.push(`G44 因果财报已一票否决最差 ${pit.veto_count} 只风险股`);
-      }
-      $('hero-desc').textContent = parts.length ? parts.join(' · ') + '。' : '云端风控与选股数据已同步，请参考下方精选篮子。';
-
-      $('hero-breadth').textContent = breadth != null ? pct(breadth, 1) : '—';
-      $('hero-breadth-sub').textContent = breadth != null
-        ? (Number(breadth) < 0.30 ? '超跌保护区（<30%）' : Number(breadth) < 0.45 ? '震荡半仓区（30–45%）' : '强势满仓区（≥45%）')
-        : '20日均线上方占比';
-      $('hero-vel').textContent = d3 != null ? pct(d3, 1, true) : '—';
-      $('hero-vel').className = d3 != null ? dirClass(d3) : '';
-      $('hero-vel-sub').textContent = d5 != null ? `近 5 日 ${pct(d5, 1, true)}` : '短期广度斜率';
-
-      if (pit && pit.enabled) {
-        $('hero-veto').textContent = `剔除 ${pit.veto_count} 只`;
-        $('hero-veto-sub').textContent = `覆盖 ${Math.round((pit.valid_ratio || 1) * 100)}% · 末位 ${Number(pit.veto_rate_pct || 10).toFixed(1)}%`;
+      const requestId = ++state.todayReq;
+      const { date, method } = state;
+      const { hasV3, hasC2 } = dateAvailability(date);
+      const isV3 = method === 'v3';
+      closeDetail();
+      prepareBasket();
+      $('side-status').textContent = '正在读取信号…';
+      loadWatchlistHealth();
+      const signalDay = encodeURIComponent(date);
+      const fetchDay = async url => {
+        const data = await getJson(api(url));
+        if (data?.asof !== date) throw new Error('返回的信号日不匹配');
+        return data;
+      };
+      const [v3Result, c2Result] = await Promise.allSettled([
+        hasV3 ? fetchDay(`/api/v3-delivery?asof=${signalDay}&page_size=10`) : null,
+        hasC2 ? fetchDay(`/api/daily-rankings?asof=${signalDay}&top=10&page_size=10&sort=fused`).then(data => isV3 ? data : withC2Ranking(data)) : null,
+      ]);
+      if (requestId !== state.todayReq || date !== state.date || method !== state.method || state.view !== 'today') return false;
+      const failures = [];
+      let note = '';
+      if (v3Result.status === 'rejected') failures.push(`V3 加载失败：${v3Result.reason.message}`);
+      if (c2Result.status === 'rejected') failures.push(`C2 加载失败：${c2Result.reason.message}`);
+      const v3 = v3Result.value, c2 = c2Result.value;
+      const data = isV3 ? v3 : c2;
+      $('hero-shield').setAttribute('aria-busy', 'false');
+      $('today-basket').setAttribute('aria-busy', 'false');
+      if (!data) {
+        renderHeroShield({ error: failures.length ? '加载失败' : '暂无数据' });
+        basketPlaceholder(failures.length ? '当前方法的榜单暂不可用' : '该信号日暂无数据');
       } else {
-        $('hero-veto').textContent = v3Data ? '未触发' : '历史批次';
-        $('hero-veto-sub').textContent = '因果财报排雷监控';
+        const risk = todayShield(v3, c2);
+        const pit = isV3 ? v3.pit_veto_status : c2RankingInfo('basket-c2-info', c2);
+        renderHeroShield(risk, pit);
+        renderTodayBasket(data, risk, pit);
+        if (isV3 && risk.error) failures.push(`${risk.error}，暂不展示目标仓位。满仓配比仅供对照。`);
+        if (isV3 && risk.exposure === 0) note = `${date === state.latestDate ? '今日' : '当日'}目标为零，满仓配比仅供对照。`;
       }
+      todayNotice([...failures, note].filter(Boolean).join(' · '), failures.length > 0);
+      $('side-status').textContent = failures.length ? '部分数据不可用' : (data ? '信号数据已同步' : '暂无信号');
+      $('side-status').parentElement.classList.toggle('unavailable', Boolean(failures.length || !data));
+      return Boolean(data && !failures.length);
     }
 
-    function renderTodayBasket(c2Data, v3Data) {
-      const thead = $('today-basket-thead');
-      const tbody = $('today-basket-body');
-
-      if (state.method === 'v3' && v3Data) {
-        $('today-basket-title').textContent = '今日 Top-10 精选篮子（V3 正式交付版）';
-        const isZero = Number(v3Data.shield_status?.target_exposure_ratio ?? 0) === 0;
-        $('today-basket-desc').textContent = isZero
-          ? '单行业上限 2 只 · 反波动率配权 · 今日 G_BREADTH 护盾为 0% 空仓保护，“参考配比（满仓）”供对照观察（点击任意行查看 K 线）'
-          : '单行业上限 2 只 · 波动越低配权越高 · 已同屏列出 100% 满仓参考配比与 G_BREADTH 实操仓位（点击任意行查看 K 线）';
-
-        thead.innerHTML = `<tr>
-          <th class="left">序号</th>
-          <th class="left">股票</th>
-          <th class="left">行业</th>
-          <th>收盘价</th>
-          <th>20日波动</th>
-          <th>参考配比（满仓）</th>
-          <th>今日实操仓位</th>
-          <th>C2 10日参考</th>
-          <th>财务体检</th>
-        </tr>`;
-        const top10 = v3Data.top10 || [];
-        tbody.innerHTML = top10.length
-          ? top10.map(item => `<tr data-code="${escapeHtml(item.code)}" class="${state.selectedCode === item.code ? 'selected' : ''}">
-              <td class="left">${rankBadgeHtml(item.rank)}${item.c2_rank ? `<span class="rank-sub">C2增强 #${item.c2_rank}</span>` : ''}</td>
-              <td class="left stock-cell"><strong>${escapeHtml(item.name || item.code)}</strong><small>${escapeHtml(item.code)}</small></td>
-              <td class="left"><span class="sector-chip" title="${escapeHtml(stripSector(item.sector_label))}">${escapeHtml(stripSector(item.sector_label))}</span></td>
-              <td><strong>${price(item.close)}</strong></td>
-              <td>${volBadge(item.vol20)}</td>
-              <td>${weightBarHtml(item.weight_inv_vol_unscaled, true)}</td>
-              <td>${weightBarHtml(item.target_weight, false)}</td>
-              <td class="${item.c2_d10 != null ? dirClass(item.c2_d10) : 'muted'}">${pct(item.c2_d10, 2, true)}</td>
-              <td>${pitBadge(item.pit_vetoed, item.pit_neut_ridge)}</td>
-            </tr>`).join('')
-          : '<tr><td colspan="9" class="empty">当日暂无 V3 正式交付版 Top-10 篮子数据</td></tr>';
-      } else {
-        $('today-basket-title').textContent = '今日 Top-10 精选篮子（C2 预测增强版）';
-        $('today-basket-desc').textContent = '唯一保留 C2 Best + val_1e4 隐藏头 + G44 财报排雷综合排序，保留个股 1日/10日路径预测（点击任意行查看 K 线与预测区间）';
-        thead.innerHTML = `<tr>
-          <th class="left">增强排名</th>
-          <th class="left">股票</th>
-          <th class="left">行业</th>
-          <th>收盘价</th>
-          <th>1日预测</th>
-          <th>10日预测</th>
-          <th>全市场排位</th>
-          <th>财务体检</th>
-        </tr>`;
-        const rows = (c2Data?.top10 && c2Data.top10.length) ? c2Data.top10 : (c2Data?.rows || []);
-        const totalCnt = Number(c2Data?.prediction_count || 4300);
-        tbody.innerHTML = rows.length
-          ? rows.map((row, idx) => {
-              const rk = row.rank != null ? row.rank : (row.rank_fused != null ? row.rank_fused : (row.rank_d10 ?? (idx + 1)));
-              const lp = row.rank_percentile_fused != null ? row.rank_percentile_fused : row.rank_percentile_d10;
-              const cls = row.close_asof != null ? row.close_asof : row.close;
-              return `<tr data-code="${escapeHtml(row.code)}" class="${state.selectedCode === row.code ? 'selected' : ''}">
-                <td class="left">${rankBadgeHtml(rk)}</td>
-                <td class="left stock-cell"><strong>${escapeHtml(row.name || row.code)}</strong><small>${escapeHtml(row.code)}</small></td>
-                <td class="left"><span class="sector-chip" title="${escapeHtml(stripSector(row.sector_label))}">${escapeHtml(stripSector(row.sector_label))}</span></td>
-                <td><strong>${price(cls)}</strong></td>
-                <td class="${dirClass(row.predicted_return_d1)}">${pct(row.predicted_return_d1, 2, true)}</td>
-                <td class="${dirClass(row.predicted_return_d10)}">${pct(row.predicted_return_d10, 2, true)}</td>
-                <td><span class="pill pill-blue">${lp != null ? topRankPctText(rk, totalCnt, lp) : `Top ${rk}`}</span></td>
-                <td>${pitBadge(row.pit_vetoed, row.p_g44_pit_neut_ridge ?? row.pit_neut_ridge)}</td>
-              </tr>`;
-            }).join('')
-          : '<tr><td colspan="8" class="empty">当日暂无 C2 预测增强版排名数据</td></tr>';
+    function renderTodayBasket(data, risk, pit) {
+      const isV3 = state.method === 'v3';
+      const rows = (data.top10?.length ? data.top10 : (isV3 ? [] : data.rows || [])).slice(0, 10);
+      const maxWeight = Math.max(0, ...rows.map(r => numeric(r.target_weight) || 0));
+      // Top 10 is a sector-constrained basket. Its row number is not a market rank.
+      const marketRows = new Map((data.rows || []).map(item => [item.code, item]));
+      const raw = !isV3 && rawC2(data);
+      if (!isV3) {
+        $('today-basket-thead').querySelector('.rank-prefix').textContent = data.top10?.length ? '精选' : (raw ? '涨幅' : '增强');
       }
-
-      tbody.querySelectorAll('tr[data-code]').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.code)));
+      const rules = isV3
+        ? `单行业最多 ${data.max_per_sector ?? 2} 只，按 20 日波动率的倒数配权。目标仓位为各股占组合总资产的比例，短条按榜内最大目标等比绘制。满仓参考配比假设组合仓位为 100%，不代表账户持仓。`
+        : `${data.top10?.length ? '首列为精选篮子内的序号，并非全市场排名。' : '本批次直接展示全市场榜单前列。'}${raw ? '未发布融合结果，按 10 日预测涨幅排序。' : '10 日涨幅排名和隐藏层排名均以当日全市场为准，数字越小越强。综合分为两个排名分位的等权平均值 × 100，不是上涨概率；1 日预测不参与打分。'}市场风控仅供参考，不是个股配权。`;
+      const context = ['市场温度为站上 20 日均线的股票占比。低于 30% 为空仓区，30% 至不足 45% 为半仓区，45% 及以上为满仓区。',
+        '近 3 日变化为市场温度与 3 个交易日前之差。点击股票可查看 K 线。'];
+      if (risk.change5 != null) context.push(`近 5 日温度变化 ${(risk.change5 * 100).toFixed(1)} 个百分点。`);
+      if (pit?.enabled && numeric(pit.valid_ratio) !== null) context.push(`财报覆盖率 ${pct(pit.valid_ratio, 1)}。`);
+      $('basket-rules').textContent = [rules, ...context].join(' ');
+      $('basket-rules-button').disabled = false;
+      if (!rows.length) return basketPlaceholder('该信号日暂无精选股票');
+      $('basket-count').textContent = `Top ${rows.length}`;
+      $('basket-more').hidden = false;
+      const forecast = n => `<td class="${numeric(n) == null ? 'muted' : dirClass(n)}">${pct(n, 2, true)}</td>`;
+      $('today-basket-body').innerHTML = rows.map((row, i) => {
+        const rank = isV3 || data.top10?.length ? (row.rank ?? i + 1) : (raw ? row.rank_d10 : row.rank_fused);
+        const code = escapeHtml(row.code);
+        const sector = escapeHtml(stripSector(row.sector_label));
+        const close = price(row.close_asof ?? row.close);
+        const market = marketRows.get(row.code);
+        const vetoed = row.pit_vetoed ?? market?.pit_vetoed;
+        const pitHtml = pitBadge(vetoed, row.p_g44_pit_neut_ridge ?? row.pit_neut_ridge ?? market?.p_g44_pit_neut_ridge);
+        const warning = !isV3 && vetoed ? '<span class="c2-mobile-warning">预警</span>' : '';
+        const marketRank = numeric(raw ? row.rank_d10_market ?? market?.rank_d10 : row.rank_fused ?? market?.rank_fused);
+        const percentile = numeric(raw ? row.rank_percentile_d10 ?? market?.rank_percentile_d10 : row.rank_percentile_fused ?? market?.rank_percentile_fused);
+        const position = percentile !== null || marketRank !== null
+          ? topRankPctText(marketRank, data.prediction_count, percentile ?? undefined) : '—';
+        const factors = isV3 ? null : c2Factors({ ...market, ...row }, data);
+        const fields = isV3
+          ? `<td>${weightBarHtml(risk.error ? null : row.target_weight, maxWeight)}</td><td class="muted">${pct(row.weight_inv_vol_unscaled, 2)}</td>`
+          : `${forecast(row.predicted_return_d1)}${forecast(row.predicted_return_d10)}<td>${position}</td>${factors.cells}`;
+        const extra = isV3
+          ? `<span>20 日波动 <b>${pct(row.vol20, 2)}</b></span><span>C2 10 日参考 <b>${pct(row.c2_d10, 2, true)}</b></span><span>C2 增强排名 <b>${row.c2_rank == null ? '—' : '#' + escapeHtml(row.c2_rank)}</b></span>`
+          : `<span>全市场排位 <b>${position}</b></span>`;
+        return `<tr data-code="${code}">
+          <td class="left">${rank == null ? '—' : escapeHtml(String(rank).padStart(2, '0'))}</td>
+          <td class="left"><button type="button" class="stock-link" aria-controls="detail-panel"><strong>${escapeHtml(row.name || row.code)}${warning}</strong><small>${code}</small></button></td>
+          <td class="left">${sector}</td><td>${close}</td>${fields}<td>${pitHtml}</td>
+        </tr>${factors?.strip ?? ''}<tr class="basket-extra"><td colspan="${isV3 ? 7 : 11}"><div>
+          <span class="compact-info">${sector}</span><span class="compact-info">收盘价 <b>${close}</b></span>
+          ${extra}<span class="compact-info">财务体检 ${pitHtml}</span>
+        </div></td></tr>`;
+      }).join('');
     }
+
+    $('today-basket-body').addEventListener('click', event => {
+      const row = event.target.closest('tr[data-code]') || event.target.closest('.c2-parts')?.previousElementSibling;
+      if (row) openDetail(row.dataset.code, null, row.querySelector('.stock-link'));
+    });
+    $('basket-more').addEventListener('click', event => {
+      const open = $('basket-card').classList.toggle('expanded');
+      event.currentTarget.setAttribute('aria-expanded', String(open));
+    });
+    $('basket-rules-button').addEventListener('click', event => {
+      const rules = $('basket-rules');
+      rules.hidden = !rules.hidden;
+      event.currentTarget.setAttribute('aria-expanded', String(!rules.hidden));
+    });
 
     async function loadWatchlistHealth() {
+      const requestId = ++state.watchlistReq;
+      const { date, method } = state;
       const box = $('watchlist-content');
       const bar = $('watchlist-health-bar');
+      bar.hidden = true;
       const poolName = state.pool;
       const symbols = poolName && state.pools[poolName] ? state.pools[poolName] : [];
       if (!symbols.length || !state.date) {
         bar.hidden = true;
         box.innerHTML = `<div class="empty-cta">
-          <span>尚未创建关注股池。添加关注的 A 股代码后，每日收盘自动完成双引擎排位、30%保留区与财务排雷体检。</span>
+          <span>添加关注的 A 股代码后，可对比两套排名、老仓调仓分层和财务风险。</span>
           <button id="watchlist-empty-add" class="btn primary" type="button"><i data-lucide="plus"></i>新建关注股池</button>
         </div>`;
         $('watchlist-empty-add').addEventListener('click', () => openPoolDialog(''));
@@ -1720,76 +1942,79 @@
 
       box.innerHTML = '<div class="loading">正在执行双引擎排位与 G44 财务风险体检…</div>';
       const poolCsv = encodeURIComponent(symbols.join(','));
-      const { hasV3, hasC2 } = dateAvailability(state.date);
+      const { hasV3, hasC2 } = dateAvailability(date);
+      // The two models sort the pool differently. Join by code only after reading all pages.
+      const readPool = async endpoint => {
+        const byCode = new Map();
+        const pageSize = 100;
+        const url = api(`/api/${endpoint}?asof=${encodeURIComponent(date)}&pool=${poolCsv}&page_size=${pageSize}`);
+        for (let page = 1; page <= Math.ceil(symbols.length / pageSize); page++) {
+          const res = await getJson(`${url}&page=${page}${endpoint === 'daily-rankings' ? '&sort=fused' : ''}`);
+          if (requestId !== state.watchlistReq) break;
+          if (res.asof !== date) throw new Error('体检信号日不匹配，请刷新');
+          for (const row of res.rows || []) byCode.set(row.code, row);
+          if (page >= (res.pages ?? 1)) break;
+        }
+        return byCode;
+      };
       try {
-        const [v3Res, c2Res] = await Promise.all([
-          hasV3 ? getJson(api(`/api/v3-delivery?asof=${encodeURIComponent(state.date)}&pool=${poolCsv}&page_size=100`)) : Promise.resolve(null),
-          hasC2 ? getJson(api(`/api/daily-rankings?asof=${encodeURIComponent(state.date)}&pool=${poolCsv}&page_size=100&sort=fused`)) : Promise.resolve(null),
+        const [v3Res, c2Res] = await Promise.allSettled([
+          hasV3 ? readPool('v3-delivery') : null,
+          hasC2 ? readPool('daily-rankings') : null,
         ]);
 
-        const v3ByCode = {};
-        (v3Res?.rows || []).forEach(r => { v3ByCode[r.code] = r; });
-        const c2ByCode = {};
-        (c2Res?.rows || []).forEach(r => { c2ByCode[r.code] = r; });
-        const allCodes = [...new Set([...Object.keys(v3ByCode), ...Object.keys(c2ByCode)])];
-        const v3Total = Number(v3Res?.eligible_count || 4300);
-        const c2Total = Number(c2Res?.prediction_count || 4300);
-
-        let safeCnt = 0, weakCnt = 0, vetoCnt = 0;
+        if (requestId !== state.watchlistReq || date !== state.date || method !== state.method) return;
+        const activeRes = method === 'v3' ? v3Res : c2Res;
+        const otherRes = method === 'v3' ? c2Res : v3Res;
+        if (activeRes.status === 'rejected') throw activeRes.reason;
+        const v3ByCode = v3Res.status === 'fulfilled' && v3Res.value ? v3Res.value : new Map();
+        const c2ByCode = c2Res.status === 'fulfilled' && c2Res.value ? c2Res.value : new Map();
+        const partialWarn = otherRes.status === 'rejected'
+          ? `<span class="pill pill-yellow" title="${escapeHtml(otherRes.reason?.message || '加载失败')}">${method === 'v3' ? 'C2 暂不可用' : 'V3 暂不可用'}</span>`
+          : '';
+        const [primary, secondary] = method === 'v3' ? [v3ByCode, c2ByCode] : [c2ByCode, v3ByCode];
+        const allCodes = [...new Set([...primary.keys(), ...secondary.keys()])];
+        const counts = {};
         const merged = allCodes.map(code => {
-          const v3 = v3ByCode[code] || null;
-          const c2 = c2ByCode[code] || null;
-          const c2Pct = c2 ? Number(c2.rank_percentile_fused ?? c2.rank_percentile_d10) : null;
-          const v3Pct = v3 && v3.rank_percentile_primary != null ? Number(v3.rank_percentile_primary) : null;
-          const effPct = (state.method === 'v3' && v3Pct != null) ? v3Pct : (c2Pct ?? v3Pct);
-          const vetoed = Boolean(v3?.pit_vetoed || c2?.pit_vetoed);
-          let statusHtml = '';
-          if (vetoed) {
-            vetoCnt++;
-            statusHtml = '<span class="pill pill-red">财务预警 · 一票否决</span>';
-          } else if (Number.isFinite(effPct) && effPct >= 0.70) {
-            safeCnt++;
-            statusHtml = '<span class="pill pill-green">前30% 强势保留区</span>';
-          } else {
-            weakCnt++;
-            statusHtml = '<span class="pill pill-yellow">跌出30% · 关注轮换</span>';
-          }
-          return { code, v3, c2, statusHtml };
+          const v3 = v3ByCode.get(code);
+          const c2 = c2ByCode.get(code);
+          const assessment = rankAssessment(method, v3, c2);
+          counts[assessment.band] = (counts[assessment.band] || 0) + 1;
+          return { code, v3, c2, assessment };
         });
 
         bar.hidden = false;
         bar.innerHTML = `
           <span><strong>${escapeHtml(poolName)}</strong> 命中 ${merged.length} / ${symbols.length} 只：</span>
-          <span class="pill pill-green">保留区 ${safeCnt} 只</span>
-          <span class="pill pill-yellow">偏弱观察 ${weakCnt} 只</span>
-          <span class="pill ${vetoCnt ? 'pill-red' : 'pill-gray'}">财务预警 ${vetoCnt} 只</span>
+          ${Object.entries(rankBands).filter(([key]) => counts[key]).map(([key, band]) =>
+            `<span class="pill pill-${band.color}">${band.label} ${counts[key]} 只</span>`).join('')}
+          ${partialWarn}
         `;
 
         box.innerHTML = merged.length
           ? `<div class="table-wrap"><table aria-label="自选股体检">
               <thead><tr>
                 <th class="left">股票</th>
-                <th class="left">体检结论</th>
-                <th>V3 正式版排位</th>
-                <th>C2 增强版排位</th>
+                <th class="left">老仓调仓参考</th>
+                <th>V3 全市场排名</th>
+                <th>C2 全市场分位 / 池内排名</th>
                 <th>10日预测（C2）</th>
                 <th>G44 财务体检</th>
               </tr></thead>
-              <tbody>${merged.map(({ code, v3, c2, statusHtml }) => {
+              <tbody>${merged.map(({ code, v3, c2, assessment }) => {
                 const nm = v3?.name || c2?.name || code;
                 const sec = stripSector(v3?.sector_label || c2?.sector_label);
-                const v3FullRk = v3 ? (v3.rank_full_market ?? v3.rank_primary) : null;
-                const c2Rk = c2 ? (c2.rank_fused ?? c2.rank_d10) : null;
+                const v3FullRk = numeric(v3?.rank_full_market);
+                const c2Rank = c2RankSource(c2);
                 const d10 = c2?.predicted_return_d10 ?? v3?.c2_d10;
                 const pitZ = v3?.p_g44_pit_neut_ridge ?? c2?.p_g44_pit_neut_ridge;
-                const pitV = Boolean(v3?.pit_vetoed || c2?.pit_vetoed);
                 return `<tr data-code="${escapeHtml(code)}" class="${state.selectedCode === code ? 'selected' : ''}">
                   <td class="left stock-cell"><strong>${escapeHtml(nm)}</strong><small>${escapeHtml(code)} · ${escapeHtml(sec)}</small></td>
-                  <td class="left">${statusHtml}</td>
-                  <td>${v3FullRk != null ? `<strong>#${v3FullRk}</strong> <span class="muted">(${topRankPctText(v3FullRk, v3Total, v3.rank_percentile_primary)})</span>` : '<span class="muted">—</span>'}</td>
-                  <td>${c2Rk != null ? `<strong>池内 #${c2Rk}</strong>` : '<span class="muted">—</span>'}</td>
+                  <td class="left">${assessment.html}</td>
+                  <td>${v3 ? `<strong>${v3FullRk ? '#' + v3FullRk : '—'}</strong><small class="muted">${topRankPctText(null, null, v3.rank_percentile_primary)}</small>` : '—'}</td>
+                  <td>${c2 ? `<strong>${topRankPctText(null, null, c2Rank.pct)}</strong><small class="muted">${c2Rank.label} · 池内 #${numeric(c2Rank.rank) ?? '—'}</small>` : '—'}</td>
                   <td class="${dirClass(d10)}">${pct(d10, 2, true)}</td>
-                  <td>${pitBadge(pitV, pitZ)}</td>
+                  <td>${pitBadge(assessment.veto, pitZ)}</td>
                 </tr>`;
               }).join('')}</tbody>
             </table></div>`
@@ -1797,6 +2022,7 @@
 
         box.querySelectorAll('tr[data-code]').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.code)));
       } catch (err) {
+        if (requestId !== state.watchlistReq) return;
         bar.hidden = true;
         box.innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
       }
@@ -1804,14 +2030,23 @@
 
     /* PAGE 2: 全市场选股 */
     async function loadScreener(resetPage = false) {
-      if (!state.date) return;
+      if (!state.date || state.view !== 'screener') return;
       if (resetPage) state.screenerPage = 1;
       syncMethodButtons();
 
+      const requestId = ++state.screenerReq;
       const isV3 = state.method === 'v3';
       const tbody = $('scr-tbody');
       const thead = $('scr-thead');
-      tbody.innerHTML = '<tr><td colspan="8" class="loading">正在筛选全市场股票…</td></tr>';
+      const columns = isV3 ? 8 : 11;
+      c2RankingInfo('scr-c2-info', null);
+      $('screener-title').textContent = isV3 ? '全市场选股（V3 正式交付版）' : '全市场选股（C2 预测增强版）';
+      $('screener-desc').textContent = '';
+      $('scr-result-count').textContent = '正在读取…';
+      tbody.closest('table').classList.toggle('c2-table', !isV3);
+      tbody.closest('table').classList.toggle('v3-table', isV3);
+      thead.replaceChildren();
+      tbody.innerHTML = `<tr><td colspan="${columns}" class="loading">正在筛选全市场股票…</td></tr>`;
 
       const poolName = $('scr-pool-select').value;
       const poolCsv = poolName && state.pools[poolName] ? state.pools[poolName].join(',') : '';
@@ -1831,17 +2066,18 @@
           if ($('scr-exclude-veto').checked) params.set('exclude_veto', '1');
 
           const res = await getJson(api(`/api/v3-delivery?${params.toString()}`));
+          if (requestId !== state.screenerReq || state.view !== 'screener') return;
+          if (res.asof !== state.date) throw new Error('返回的信号日不匹配');
           state.screenerPages = res.pages || 1;
           populateScreenerSectors(res.sectors || []);
-          $('screener-title').textContent = '全市场选股（V3 正式交付版）';
-          $('screener-desc').textContent = 'G62 机构三树 + DCN + G44 因果财报排雷（Modal T4 GPU）；点击任意股票查看 K 线与 10 日预测区间';
+          $('screener-desc').textContent = (poolCsv ? '首列为池内排名，全市场分位与 C2 排名仍按全市场口径展示。' : '') + 'G62 机构三树 + DCN + G44 因果财报排雷（Modal T4 GPU）；点击任意股票查看 K 线与 10 日预测区间';
           $('scr-result-count').textContent = `共 ${Number(res.total || 0).toLocaleString('zh-CN')} 只`;
           $('scr-page-label').textContent = `第 ${res.page || 1} / ${state.screenerPages} 页`;
           $('scr-prev').disabled = (res.page || 1) <= 1;
           $('scr-next').disabled = (res.page || 1) >= state.screenerPages;
 
           thead.innerHTML = `<tr>
-            <th class="left">V3 排名</th>
+            <th class="left"><span class="rank-prefix">${poolCsv ? '池内' : 'V3 '}</span>排名</th>
             <th class="left">股票</th>
             <th class="left">行业</th>
             <th>收盘价</th>
@@ -1852,16 +2088,23 @@
           </tr>`;
           const rows = res.rows || [];
           tbody.innerHTML = rows.length
-            ? rows.map(row => `<tr data-code="${escapeHtml(row.code)}" class="${state.selectedCode === row.code ? 'selected' : ''}">
+            ? rows.map(row => {
+                const pVal = numeric(row.rank_percentile_primary);
+                const pctCls = pVal !== null && pVal >= 0.80 ? 'pill-green' : (pVal !== null && pVal >= 0.70 ? 'pill-yellow' : 'pill-gray');
+                const secTxt = escapeHtml(stripSector(row.sector_label));
+                const volHtml = volBadge(row.vol20);
+                const c2Ref = row.c2_d10 != null ? `<span class="${dirClass(row.c2_d10)}">${pct(row.c2_d10, 2, true)}</span>` : '—';
+                return `<tr data-code="${escapeHtml(row.code)}" class="${state.selectedCode === row.code ? 'selected' : ''}">
                 <td class="left">${rankBadgeHtml(row.rank_primary)}${row.c2_rank ? `<span class="rank-sub">C2增强 #${row.c2_rank}</span>` : ''}</td>
                 <td class="left stock-cell"><strong>${escapeHtml(row.name || row.code)}</strong><small>${escapeHtml(row.code)}</small></td>
-                <td class="left"><span class="sector-chip" title="${escapeHtml(stripSector(row.sector_label))}">${escapeHtml(stripSector(row.sector_label))}</span></td>
+                <td class="left"><span class="sector-chip" title="${secTxt}">${secTxt}</span></td>
                 <td><strong>${price(row.close)}</strong></td>
-                <td><span class="pill pill-green">${topRankPctText(row.rank_full_market ?? row.rank_primary, res.eligible_count, row.rank_percentile_primary)}</span></td>
-                <td>${volBadge(row.vol20)}</td>
+                <td><span class="pill ${pctCls}">${topRankPctText(row.rank_full_market ?? row.rank_primary, res.eligible_count, row.rank_percentile_primary)}</span></td>
+                <td>${volHtml}</td>
                 <td class="${row.c2_d10 != null ? dirClass(row.c2_d10) : 'muted'}">${pct(row.c2_d10, 2, true)}</td>
                 <td>${pitBadge(row.pit_vetoed, row.p_g44_pit_neut_ridge)}</td>
-              </tr>`).join('')
+              </tr><tr class="v3-parts"><td colspan="8"><span class="compact-info"><span>${secTxt}</span><span>波动 ${volHtml}</span><span>C2 10日 ${c2Ref}</span></span></td></tr>`;
+              }).join('')
             : '<tr><td colspan="8" class="empty">当前筛选条件下没有匹配股票</td></tr>';
         } else {
           const params = new URLSearchParams({ asof: state.date, page: state.screenerPage, page_size: 50, sort: 'fused' });
@@ -1872,30 +2115,36 @@
           if (poolCsv) params.set('pool', poolCsv);
           if ($('scr-exclude-veto').checked) params.set('exclude_veto', '1');
 
-          const res = await getJson(api(`/api/daily-rankings?${params.toString()}`));
+          const res = await withC2Ranking(await getJson(api(`/api/daily-rankings?${params.toString()}`)));
+          if (requestId !== state.screenerReq || state.view !== 'screener') return;
+          if (res.asof !== state.date) throw new Error('返回的信号日不匹配');
           state.screenerPages = res.pages || 1;
           populateScreenerSectors(res.sectors || []);
-          $('screener-title').textContent = '全市场选股（C2 预测增强版）';
-          $('screener-desc').textContent = '唯一保留 C2 Best + val_1e4 隐藏头 + G44 财报排雷综合排序，附个股 1日 / 10日路径预测';
+          c2RankingInfo('scr-c2-info', res);
+          $('screener-desc').textContent = (poolCsv ? '首列为池内排名。' : '') + (rawC2(res)
+            ? '本批次未发布融合分。' : '涨幅和隐藏层排名均为全市场名次。综合分满分 100，不是上涨概率。');
           $('scr-result-count').textContent = `共 ${Number(res.total || 0).toLocaleString('zh-CN')} 只`;
           $('scr-page-label').textContent = `第 ${res.page || 1} / ${state.screenerPages} 页`;
           $('scr-prev').disabled = (res.page || 1) <= 1;
           $('scr-next').disabled = (res.page || 1) >= state.screenerPages;
 
           thead.innerHTML = `<tr>
-            <th class="left">增强排名</th>
+            <th class="left"><span class="rank-prefix">${poolCsv ? '池内' : rawC2(res) ? '涨幅' : '增强'}</span>排名</th>
             <th class="left">股票</th>
             <th class="left">行业</th>
             <th>市值分位</th>
             <th>收盘价</th>
             <th>1日预测</th>
             <th>10日预测</th>
+            ${c2FactorHeaders}
             <th>财务体检</th>
           </tr>`;
           const rows = res.rows || [];
           tbody.innerHTML = rows.length
             ? rows.map(row => {
-                const rk = row.rank_fused != null ? row.rank_fused : row.rank_d10;
+                const rk = rawC2(res) ? row.rank_d10 : row.rank_fused ?? row.rank_d10;
+                const pit = pitBadge(row.pit_vetoed, row.p_g44_pit_neut_ridge);
+                const factors = c2Factors(row, res, `<span class="compact-info">${escapeHtml(stripSector(row.sector_label))} · 市值 ${pct(row.size_percentile, 0)} · 收盘 ${price(row.close_asof)} ${pit}</span>`);
                 return `<tr data-code="${escapeHtml(row.code)}" class="${state.selectedCode === row.code ? 'selected' : ''}">
                   <td class="left">${rankBadgeHtml(rk)}</td>
                   <td class="left stock-cell"><strong>${escapeHtml(row.name || row.code)}</strong><small>${escapeHtml(row.code)}</small></td>
@@ -1904,17 +2153,23 @@
                   <td><strong>${price(row.close_asof)}</strong></td>
                   <td class="${dirClass(row.predicted_return_d1)}">${pct(row.predicted_return_d1, 2, true)}</td>
                   <td class="${dirClass(row.predicted_return_d10)}">${pct(row.predicted_return_d10, 2, true)}</td>
-                  <td>${pitBadge(row.pit_vetoed, row.p_g44_pit_neut_ridge)}</td>
-                </tr>`;
+                  ${factors.cells}<td>${pit}</td>
+                </tr>${factors.strip}`;
               }).join('')
-            : '<tr><td colspan="8" class="empty">当前筛选条件下没有匹配股票</td></tr>';
+            : '<tr><td colspan="11" class="empty">当前筛选条件下没有匹配股票</td></tr>';
         }
-        tbody.querySelectorAll('tr[data-code]').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.code)));
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty">${escapeHtml(err.message)}</td></tr>`;
+        if (requestId !== state.screenerReq || state.view !== 'screener') return;
+        $('scr-result-count').textContent = '加载失败';
+        tbody.innerHTML = `<tr><td colspan="${columns}" class="empty">${escapeHtml(err.message)}</td></tr>`;
         toast(err.message);
       }
     }
+
+    $('scr-tbody').addEventListener('click', event => {
+      const row = event.target.closest('tr[data-code]') || event.target.closest('.c2-parts, .v3-parts')?.previousElementSibling;
+      if (row) openDetail(row.dataset.code);
+    });
 
     function populateScreenerSectors(sectors) {
       const sel = $('scr-sector');
@@ -2008,9 +2263,10 @@
         const c2Cell = hasC2
           ? `<span class="pill pill-blue">完整可用</span> <span class="muted">${Number(item.prediction_count || 0).toLocaleString('zh-CN')} 只</span>`
           : '<span class="pill pill-gray">跑批中/未跑</span>';
-        const pitCell = v3Item && v3Item.pit_veto_enabled
-          ? `<span class="pill pill-green">剔除 ${Number(v3Item.pit_veto_rate_pct || 10).toFixed(1)}%</span>`
-          : (item.fusion?.pit_veto_status?.enabled ? '<span class="pill pill-green">已排雷</span>' : '<span class="muted">—</span>');
+        const rate = numeric(v3Item?.pit_veto_rate_pct);
+        const pitCell = v3Item?.pit_veto_enabled
+          ? `<span class="pill pill-green">${rate === null ? '已启用' : `剔除 ${rate.toFixed(1)}%`}</span>`
+          : '<span class="muted">—</span>';
         let shieldCell = '<span class="muted">—</span>';
         if (v3Item && v3Item.shield_tier != null) {
           const tm = tierMeta(v3Item.shield_tier);
@@ -2030,18 +2286,28 @@
     }
 
     /* UNIFIED DETAIL DRAWER */
-    function closeDetail() {
+    let detailTrigger = null;
+    function closeDetail(restoreFocus = false) {
+      state.detailReq++;
       state.selectedCode = null;
       state.chartResult = null;
       $('stage').classList.remove('detail-open');
       document.querySelectorAll('tr.selected').forEach(r => r.classList.remove('selected'));
+      if (restoreFocus && detailTrigger?.isConnected) detailTrigger.focus();
+      detailTrigger = null;
     }
 
-    async function openDetail(code, overrideAsof = null) {
+    async function openDetail(code, overrideAsof = null, trigger = null) {
       const asof = overrideAsof || state.date;
       if (!code || !asof) return;
+      const requestId = ++state.detailReq;
+      detailTrigger = trigger;
+      state.chartResult = null;
       state.selectedCode = code;
       $('stage').classList.add('detail-open');
+      $('detail-panel').setAttribute('aria-busy', 'true');
+      $('detail-panel').scrollTop = 0;
+      if (trigger) $('close-detail').focus({ preventScroll: true });
       $('detail-code').textContent = code;
       $('detail-sector').textContent = '正在读取历史 K 线与双引擎详情…';
       $('detail-badges').innerHTML = '';
@@ -2049,9 +2315,17 @@
 
       try {
         const res = await getJson(api(`/api/daily-rankings/${encodeURIComponent(asof)}/${encodeURIComponent(code)}`));
+        if (state.detailReq !== requestId) return;
+        if (!res || !res.code) throw new Error('个股详情数据为空，请重试');
+        if (res.asof && res.asof !== asof) throw new Error('个股详情信号日不匹配，请重试');
+        $('detail-panel').setAttribute('aria-busy', 'false');
         const rk = res.ranking || {};
         const v3 = res.v3_delivery || null;
         const hasC2 = res.has_c2_forecast !== false && (rk.rank_d10 != null || rk.rank_fused != null);
+        const c2Rank = c2RankSource(rk);
+        const assessment = rankAssessment(state.method, v3, res.has_c2_forecast === false ? null : rk);
+        const pitScore = v3?.pit_neut_ridge ?? rk.p_g44_pit_neut_ridge;
+        const health = pitBadge(assessment.veto, pitScore);
         const predictions = res.predictions || [];
 
         $('detail-code').textContent = res.name ? `${res.name} · ${res.code}` : res.code;
@@ -2059,17 +2333,13 @@
 
         const badges = [];
         if (v3) {
-          badges.push(`<span class="pill pill-green">V3 #${v3.rank_primary}</span>`);
+          badges.push(`<span class="pill pill-green">V3 #${numeric(v3.rank_primary) ?? '—'}</span>`);
         }
         if (hasC2) {
-          const c2Rk = rk.rank_fused != null ? rk.rank_fused : rk.rank_d10;
-          badges.push(`<span class="pill pill-blue">C2增强 #${c2Rk}</span>`);
+          badges.push(`<span class="pill pill-blue">${c2Rank.label} #${numeric(c2Rank.rank) ?? '—'}</span>`);
         }
-        if (v3) {
-          badges.push(pitBadge(v3.pit_vetoed, v3.pit_neut_ridge));
-        } else if (rk.p_g44_pit_veto_mask != null) {
-          badges.push(pitBadge(Number(rk.p_g44_pit_veto_mask) > 0.5, rk.p_g44_pit_neut_ridge));
-        }
+        const hasHealth = assessment.veto || numeric(pitScore) !== null;
+        if (hasHealth) badges.push(health);
         $('detail-badges').innerHTML = badges.join('');
 
         $('detail-d10').textContent = hasC2 ? pct(rk.predicted_return_d10, 2, true) : '待 C2 跑批';
@@ -2081,27 +2351,23 @@
 
         if (v3) {
           $('detail-v3-row').hidden = false;
-          $('detail-v3-rank').textContent = `#${v3.rank_primary}（${topRankPctText(v3.rank_primary, v3.eligible_count, v3.rank_percentile_primary)}）`;
-          $('detail-pit-row').hidden = false;
-          $('detail-pit-health').innerHTML = pitBadge(v3.pit_vetoed, v3.pit_neut_ridge);
+          $('detail-v3-rank').textContent = `#${numeric(v3.rank_primary) ?? '—'}（${topRankPctText(null, null, v3.rank_percentile_primary)}）`;
         } else {
           $('detail-v3-row').hidden = true;
-          $('detail-pit-row').hidden = true;
         }
+        $('detail-pit-row').hidden = !hasHealth;
+        $('detail-pit-health').innerHTML = health;
 
         if (hasC2) {
           $('detail-c2-row').hidden = false;
-          const c2Rk = rk.rank_fused != null ? rk.rank_fused : rk.rank_d10;
-          $('detail-c2-rank').textContent = `#${c2Rk}`;
+          $('detail-c2-label').textContent = `${c2Rank.label} 全市场排名`;
+          $('detail-c2-rank').textContent = `#${numeric(c2Rank.rank) ?? '—'}（${topRankPctText(null, null, c2Rank.pct)}）`;
         } else {
           $('detail-c2-row').hidden = true;
         }
 
-        const leadPct = v3?.rank_percentile_primary ?? (rk.rank_percentile_fused ?? rk.rank_percentile_d10);
-        const inBuf = Number(leadPct) >= 0.70;
-        $('detail-buffer').innerHTML = Number.isFinite(Number(leadPct))
-          ? (inBuf ? '<span class="pill pill-green">前 30%（安全保留区）</span>' : '<span class="pill pill-yellow">跌出 30%（注意轮换）</span>')
-          : '—';
+        $('detail-buffer').innerHTML = assessment.html;
+        $('detail-buffer-note').textContent = assessment.note;
         $('detail-size').textContent = pct(res.size_percentile, 0);
 
         const hist = res.history || [];
@@ -2117,8 +2383,9 @@
         state.chartResult = res;
         drawChart(res);
       } catch (err) {
+        if (state.detailReq !== requestId) return;
         toast(err.message);
-        closeDetail();
+        closeDetail(true);
       }
     }
 
@@ -2202,7 +2469,7 @@
 
     /* Navigation & Events */
     const VIEW_TITLES = {
-      today: ['今日决策', '盘后 30 秒看清市场温度护盾、Top-10 精选篮子与自选股排雷体检'],
+      today: ['今日决策', ''],
       screener: ['全市场选股', '仅保留 V3 正式交付版与 C2 预测增强版两套方法，支持代码/简称、行业与财务排雷筛选'],
       consensus: ['连续强势', '连续 2–3 个交易日稳定上榜的持续强势标的（支持双引擎切换）'],
       system: ['双引擎与风控', 'Modal T4 GPU 双引擎架构说明、G_BREADTH 护盾纪律与每日推拉监控'],
@@ -2236,14 +2503,37 @@
       else if (state.view === 'screener') loadScreener(true);
     });
 
-    $('refresh-button').addEventListener('click', async () => {
-      await loadMeta();
-      if (state.view === 'today') await loadTodayPage();
-      else if (state.view === 'screener') await loadScreener(false);
-      else if (state.view === 'consensus') await loadConsensus();
-      else renderSystemPage();
-      toast('已同步最新云端数据');
-    });
+    async function refreshView(announce = true) {
+      const button = $('refresh-button');
+      if (button.disabled) return;
+      button.disabled = true;
+      $('toast').style.display = 'none';
+      try {
+        await loadMeta();
+        if (state.view === 'today') {
+          if (!await loadTodayPage()) return;
+        } else if (state.view === 'screener') await loadScreener(false);
+        else if (state.view === 'consensus') await loadConsensus();
+        else renderSystemPage();
+        if (announce) toast('已同步最新云端数据');
+      } catch (err) {
+        if (state.view === 'today') {
+          state.todayReq++;
+          state.watchlistReq++;
+          closeDetail();
+          prepareBasket(false);
+          todayNotice(err.message, true);
+          $('side-status').textContent = '同步失败';
+          $('side-status').parentElement.classList.add('unavailable');
+          $('watchlist-health-bar').hidden = true;
+          $('watchlist-content').innerHTML = '<div class="empty">暂无体检结果</div>';
+        } else toast(err.message);
+      } finally {
+        button.disabled = false;
+      }
+    }
+    $('refresh-button').addEventListener('click', () => refreshView());
+    $('today-retry').addEventListener('click', () => refreshView(false));
 
     $('screener-mode-seg').querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
       if (!btn.disabled) setActiveMethod(btn.dataset.method);
@@ -2287,7 +2577,10 @@
       loadConsensus();
     }));
 
-    $('close-detail').addEventListener('click', closeDetail);
+    $('close-detail').addEventListener('click', () => closeDetail(true));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && state.selectedCode && !$('pool-dialog').open) closeDetail(true);
+    });
 
     /* Pool Dialog Events */
     $('pool-new-reset').addEventListener('click', () => { setPoolForm(''); $('pool-name').focus(); });
@@ -2317,15 +2610,10 @@
 
     /* Init */
     (async () => {
-      try {
-        await loadPools();
-        await loadMeta();
-        await loadTodayPage();
-      } catch (err) {
-        $('today-basket-body').innerHTML = `<tr><td colspan="9" class="empty">${escapeHtml(err.message)}</td></tr>`;
-        toast(err.message);
-      }
+      prepareBasket();
       if (window.lucide) lucide.createIcons();
+      await loadPools();
+      await refreshView(false);
     })();
   </script>
   {% include '_pwa_register.html' %}
